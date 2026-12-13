@@ -1,0 +1,110 @@
+# Tests the store, builds it as .rpm (MC OS, Fedora), .deb (Debian, Ubuntu) and Arch
+# package, and on a "v*" tag publishes all three as a GitHub release (exactly one .rpm per
+# release: MC-OS Update finds it there).
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: dnf -y install rpm-build rpmdevtools desktop-file-utils python3 python3-pyqt6 polkit
+      - name: Test
+        run: |
+          bash -n src/mcos-store-helper
+          python3 -m py_compile src/mcos-store src/mcos_store_catalog.py src/mcos_store_github.py
+          python3 -m unittest discover -s tests -v
+      - name: Build the .rpm
+        run: |
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            version=${GITHUB_REF_NAME#v}
+          else
+            version=0.0.$(date -u +%Y%m%d%H%M)
+          fi
+          rpmdev-setuptree
+          tar --exclude=./.git --exclude=./out --transform "s|^\.|mcos-store-$version|" \
+              -czf ~/rpmbuild/SOURCES/mcos-store-$version.tar.gz .
+          rpmbuild -bb --define "store_version $version" packaging/mcos-store.spec
+          mkdir -p out && cp ~/rpmbuild/RPMS/noarch/*.rpm out/
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcos-store-rpm
+          path: out/*.rpm
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Arch package
+        run: |
+          pacman -Syu --noconfirm --needed base-devel
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            version=${GITHUB_REF_NAME#v}
+          else
+            version=0.0.$(date -u +%Y%m%d%H%M)
+          fi
+          useradd -m builder
+          mkdir /tmp/pkg && cp packaging/arch/PKGBUILD /tmp/pkg/
+          sed -i "s/^pkgver=.*/pkgver=$version/" /tmp/pkg/PKGBUILD
+          chown -R builder /tmp/pkg
+          # nodeps: python-pyqt6 etc. are only needed to run it, not to pack it
+          su builder -c "cd /tmp/pkg && MCOS_STORE_SRC='$PWD' makepkg --nodeps --noconfirm"
+          mkdir -p out && cp /tmp/pkg/*.pkg.tar.zst out/
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcos-store-arch
+          path: out/*.pkg.tar.zst
+
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the .deb
+        run: |
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            version=${GITHUB_REF_NAME#v}
+          else
+            version=0.0.$(date -u +%Y%m%d%H%M)
+          fi
+          packaging/debian/build-deb.sh "$version"
+          dpkg-deb -I out/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcos-store-deb
+          path: out/*.deb
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [rpm, arch, deb]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l out
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "MCOS Store $GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,22 @@
+# Arch package of the MCOS Store. On Arch it installs the apps' .pkg.tar.zst packages.
+# Built by .github/workflows/build.yml from the repository's files (MCOS_STORE_SRC).
+pkgname=mcos-store
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="App store for MC OS"
+arch=(any)
+url="https://github.com/Kinggregv2/MCOS-store"
+license=(GPL-3.0-or-later)
+depends=(python python-pyqt6 polkit glib2)
+optdepends=('python-keyring: keep the GitHub sign-in in KDE Wallet')
+
+package() {
+    local src=${MCOS_STORE_SRC:-$startdir/../..}
+    install -Dm755 "$src/src/mcos-store" "$pkgdir/usr/bin/mcos-store"
+    install -Dm755 "$src/src/mcos-store-helper" "$pkgdir/usr/lib/mcos-store/mcos-store-helper"
+    install -Dm644 -t "$pkgdir/usr/share/mcos-store" "$src/src/mcos_store_catalog.py" "$src/src/mcos_store_github.py"
+    install -Dm644 "$src/data/mcos-store.desktop" "$pkgdir/usr/share/applications/mcos-store.desktop"
+    sed 's|/usr/libexec/mcos-store-helper|/usr/lib/mcos-store/mcos-store-helper|' "$src/data/org.mcos.store.policy" |
+        install -Dm644 /dev/stdin "$pkgdir/usr/share/polkit-1/actions/org.mcos.store.policy"
+    install -Dm644 "$src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

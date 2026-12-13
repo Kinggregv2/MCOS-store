@@ -1,0 +1,45 @@
+Name:           mcos-store
+Version:        %{?store_version}%{!?store_version:0.1.0}
+Release:        1%{?dist}
+Summary:        App store for MC OS
+License:        GPL-3.0-or-later
+URL:            https://github.com/Kinggregv2/MCOS-store
+Source0:        %{name}-%{version}.tar.gz
+BuildArch:      noarch
+BuildRequires:  desktop-file-utils
+Requires:       python3
+Requires:       python3-pyqt6
+Requires:       polkit
+Requires:       dnf
+Requires:       glib2
+# keeps the GitHub sign-in in KDE Wallet (else a private file in the home folder)
+Recommends:     python3-keyring
+
+%description
+Install and update apps made for MC OS, from the MCOperatingSystem organization
+on GitHub.
+
+%prep
+%autosetup
+
+%build
+
+%install
+install -Dm755 src/mcos-store %{buildroot}%{_bindir}/mcos-store
+install -Dm755 src/mcos-store-helper %{buildroot}%{_libexecdir}/mcos-store-helper
+install -Dm644 src/mcos_store_catalog.py %{buildroot}%{_datadir}/mcos-store/mcos_store_catalog.py
+install -Dm644 src/mcos_store_github.py %{buildroot}%{_datadir}/mcos-store/mcos_store_github.py
+install -Dm644 data/mcos-store.desktop %{buildroot}%{_datadir}/applications/mcos-store.desktop
+install -Dm644 data/org.mcos.store.policy %{buildroot}%{_datadir}/polkit-1/actions/org.mcos.store.policy
+
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/mcos-store.desktop
+
+%files
+%license LICENSE
+%doc README.md
+%{_bindir}/mcos-store
+%{_libexecdir}/mcos-store-helper
+%{_datadir}/mcos-store/
+%{_datadir}/applications/mcos-store.desktop
+%{_datadir}/polkit-1/actions/org.mcos.store.policy

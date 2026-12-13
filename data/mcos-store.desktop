@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MCOS Store
+GenericName=App store
+Comment=Install and update apps made for MC OS
+Exec=/usr/bin/mcos-store
+Icon=system-software-install
+Categories=System;PackageManager;
+Keywords=store;install;apps;minecraft;update;
