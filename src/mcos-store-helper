@@ -1,0 +1,50 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# MCOS Store helper. Runs as root through pkexec, started by mcos-store.
+#   install FILE    install (or update to) the downloaded .rpm FILE
+#   remove NAME     remove the package NAME
+# Lines starting "## " name the current stage for the window.
+set -uo pipefail
+export LANG=C.UTF-8
+
+stage() { echo "## $*"; }
+
+# Try up to 3 times: another updater (MC-OS Update, Discover's background check) may be
+# holding the package system for a moment.
+retry() {
+    local i
+    for i in 1 2 3; do
+        "$@" && return 0
+        (( i < 3 )) && { echo "(didn't work, trying again in 15 seconds)"; sleep 15; }
+    done
+    return 1
+}
+
+case ${1:-} in
+    install)
+        [[ $# -eq 2 && -f $2 && $2 == *.rpm ]] || { echo "not an .rpm file: ${2:-}"; exit 2; }
+        # root's own copy, so the file can't change between the check and the install
+        dir=$(mktemp -d) || exit 1
+        trap 'rm -rf -- "$dir"' EXIT
+        cp -- "$2" "$dir/" || exit 1
+        file="$dir/$(basename -- "$2")"
+        name=$(rpm -qp --qf '%{NAME}' -- "$file" 2>/dev/null) || { echo "the file isn't a readable .rpm"; exit 1; }
+        if rpm -q -- "$name" >/dev/null 2>&1; then
+            stage "Updating…"
+        else
+            stage "Installing…"
+        fi
+        # dnf also brings anything the app needs from Fedora's repositories
+        retry dnf -y install -- "$file"
+        ;;
+    remove)
+        [[ $# -eq 2 && $2 =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || { echo "not a package name: ${2:-}"; exit 2; }
+        rpm -q -- "$2" >/dev/null 2>&1 || exit 0
+        stage "Removing…"
+        retry dnf -y remove -- "$2"
+        ;;
+    *)
+        echo "usage: $0 install FILE | remove NAME" >&2
+        exit 2
+        ;;
+esac

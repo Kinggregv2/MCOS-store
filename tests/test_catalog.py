@@ -1,0 +1,115 @@
+import json
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+import mcos_store_catalog as c  # noqa: E402
+
+
+def asset(name):
+    return {"name": name, "browser_download_url": "https://github.com/x/releases/download/v1/" + name, "size": 10}
+
+
+class Versions(unittest.TestCase):
+    def test_rpmvercmp(self):
+        for a, b, want in [("1.0", "1.0", 0), ("1.0", "1.1", -1), ("1.10", "1.9", 1),
+                           ("1.0~rc1", "1.0", -1), ("1.0^git1", "1.0", 1), ("2", "1.9.9", 1),
+                           ("1.0a", "1.0", 1), ("1.a", "1.1", -1)]:
+            self.assertEqual(c.rpmvercmp(a, b), want, (a, b))
+
+    def test_evr(self):
+        self.assertEqual(c.compare_evr("1.2-2.fc45", "1.2-1.fc45"), 1)
+        self.assertEqual(c.compare_evr("1.2-1.fc45", "1.10-1.fc45"), -1)
+
+
+class Assets(unittest.TestCase):
+    def test_pick(self):
+        with mock.patch.object(c, "ARCH", "x86_64"):
+            got = c.pick_rpm([asset("app-1.0-1.src.rpm"), asset("app-1.0-1.aarch64.rpm"),
+                              asset("app-1.0-1.noarch.rpm"), asset("app-1.0-1.x86_64.rpm")])
+            self.assertEqual(got[0]["name"], "app-1.0-1.x86_64.rpm")
+            self.assertEqual(got[1:], ("app", "1.0-1"))
+            self.assertEqual(c.pick_rpm([asset("my-app-2.3-1.fc45.noarch.rpm")])[1:], ("my-app", "2.3-1.fc45"))
+            self.assertIsNone(c.pick_rpm([asset("app-1.0-1.aarch64.rpm"), asset("app.jar")]))
+
+    def test_mod(self):
+        jar = {"assets": [asset("mod-1.0+1.21-fabric.jar")]}
+        self.assertTrue(c.is_mod({}, jar))
+        self.assertTrue(c.is_mod({"topics": ["minecraft-mod"]}, None))
+        self.assertFalse(c.is_mod({}, {"assets": [asset("a.jar"), asset("a-1-1.noarch.rpm")]}))
+        self.assertFalse(c.is_mod({}, None))
+
+
+class Catalog(unittest.TestCase):
+    def setUp(self):
+        repos = [
+            {"name": "Cool-App", "full_name": "MCOperatingSystem/Cool-App", "description": "Does things", "topics": []},
+            {"name": "some-mod", "full_name": "MCOperatingSystem/some-mod", "description": "A mod", "topics": []},
+            {"name": "tagged-mod", "full_name": "MCOperatingSystem/tagged-mod", "topics": ["minecraft-mod"]},
+            {"name": "secret", "full_name": "MCOperatingSystem/secret", "topics": ["mcos-hidden"]},
+            {"name": ".github", "full_name": "MCOperatingSystem/.github", "topics": []},
+            {"name": "old", "full_name": "MCOperatingSystem/old", "archived": True},
+            {"name": "upcoming", "full_name": "MCOperatingSystem/upcoming", "description": None, "topics": []},
+        ]
+        answers = {
+            "/orgs/MCOperatingSystem/repos?type=public&sort=full_name&per_page=100&page=1": repos,
+            "/repos/MCOperatingSystem/Cool-App/releases/latest":
+                {"tag_name": "v1.2", "assets": [asset("cool-app-1.2-1.fc45.noarch.rpm")]},
+            "/repos/MCOperatingSystem/Cool-App/contents/": [
+                {"name": "README.md", "type": "file", "download_url": "u/readme"},
+                {"name": "Cover Image.jpg", "type": "file", "download_url": "u/cover.jpg"},
+                {"name": "cover image.png", "type": "file", "download_url": "u/cover.png"},
+            ],
+            "/repos/MCOperatingSystem/some-mod/releases/latest": {"tag_name": "v1", "assets": [asset("m.jar")]},
+            "/repos/MCOperatingSystem/some-mod/contents/": [],
+            "/repos/MCOperatingSystem/upcoming/releases/latest": None,
+            "/repos/MCOperatingSystem/upcoming/contents/": [{"name": "cover-image", "type": "file", "download_url": "u/c"}],
+        }
+        self.patch = mock.patch.object(c, "fetch_json", side_effect=lambda p: answers[p])
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+
+    def test_catalog(self):
+        apps = c.catalog()
+        self.assertEqual([a["name"] for a in apps], ["Cool-App", "upcoming"])
+        cool, upcoming = apps
+        self.assertEqual(cool["cover_url"], "u/cover.png")
+        self.assertEqual(cool["description"], "Does things")
+        self.assertEqual((cool["rpm"], cool["version"], cool["tag"]), ("cool-app", "1.2-1.fc45", "v1.2"))
+        self.assertEqual(upcoming["cover_url"], "u/c")
+        self.assertIsNone(upcoming["asset"])
+        self.assertEqual(c.state(upcoming), "unavailable")
+
+    def test_state(self):
+        cool = c.catalog()[0]
+        with mock.patch.object(c, "installed_version", return_value=None):
+            self.assertEqual(c.state(cool), "install")
+        with mock.patch.object(c, "installed_version", return_value="1.1-1.fc45"):
+            self.assertEqual(c.state(cool), "update")
+        with mock.patch.object(c, "installed_version", return_value="1.2-1.fc45"):
+            self.assertEqual(c.state(cool), "installed")
+
+
+class Cache(unittest.TestCase):
+    def test_offline_uses_cache(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c, "CACHE", tmp):
+            c._write_cache("https://api.github.com/x", {"etag": "e", "missing": False, "time": 0}, b'{"a": 1}')
+            with mock.patch("urllib.request.urlopen", side_effect=c.urllib.error.URLError("offline")):
+                self.assertEqual(json.loads(c.fetch("https://api.github.com/x")), {"a": 1})
+                with self.assertRaises(c.StoreError):
+                    c.fetch("https://api.github.com/never-seen")
+
+    def test_recent_answer_reused(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c, "CACHE", tmp):
+            c._write_cache("https://api.github.com/y", {"etag": "e", "missing": False, "time": c.time.time()}, b"1")
+            with mock.patch("urllib.request.urlopen", side_effect=AssertionError("asked GitHub")):
+                self.assertEqual(c.fetch("https://api.github.com/y"), b"1")
+
+
+if __name__ == "__main__":
+    unittest.main()
