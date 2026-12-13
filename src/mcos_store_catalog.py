@@ -6,10 +6,12 @@ Every repository of the organization is one store entry:
   description  the repository's description
   cover        the file named "cover image" in the repository's code (top folder;
                "cover image.png", ".jpg", ".jpeg", ".webp", also cover-image / cover_image)
-  download     the .rpm of the repository's newest release (for this computer, or noarch)
+  download     the newest release's package for this system: .rpm (MC OS, Fedora),
+               .deb (Debian, Ubuntu) or .pkg.tar.zst (Arch), for this computer's
+               processor or for all (noarch / all / any)
 
 Repositories that are Minecraft mods (topic "minecraft-mod", or a newest release with
-.jar files and no .rpm) belong to the MCOS launcher and are left out here. The topic
+.jar files and no package) belong to the MCOS launcher and are left out here. The topic
 "mcos-hidden" leaves a repository out of both.
 
 No Qt in here, so it can be tested on its own.
@@ -34,8 +36,38 @@ ARCH = os.uname().machine
 
 COVER_RE = re.compile(r"^cover[ _-]?image(?:\.(png|jpe?g|webp|gif|bmp))?$", re.IGNORECASE)
 COVER_ORDER = ["png", "jpg", "jpeg", "webp", "gif", "bmp", None]
-RPM_RE = re.compile(r"^(?P<name>.+)-(?P<version>[^-]+)-(?P<release>[^-]+)\.(?P<arch>[^.]+)\.rpm$")
+# name, "version-release" and processor out of each kind of package's file name
+PATTERNS = {
+    "rpm": re.compile(r"^(?P<name>.+)-(?P<version>[^-]+)-(?P<release>[^-]+)\.(?P<arch>[^.]+)\.rpm$"),
+    "deb": re.compile(r"^(?P<name>[^_]+)_(?P<version>[^_]+?)(?:-(?P<release>[^-_]+))?_(?P<arch>[^_.]+)\.deb$"),
+    "pacman": re.compile(r"^(?P<name>.+)-(?P<version>[^-]+)-(?P<release>[^-]+)-(?P<arch>[^-.]+)"
+                         r"\.pkg\.tar\.(?:zst|xz|gz)$"),
+}
+PACKAGE_ENDINGS = (".rpm", ".deb", ".pkg.tar.zst", ".pkg.tar.xz", ".pkg.tar.gz")
+FOR_ALL = ("noarch", "all", "any")
 ARCH_ALIASES = {"x86_64": {"x86_64", "amd64"}, "aarch64": {"aarch64", "arm64"}}
+
+
+def _system():
+    """Which kind of package this computer installs: "rpm", "deb" or "pacman"."""
+    ids = []
+    try:
+        with open("/etc/os-release") as f:
+            info = dict(line.rstrip("\n").split("=", 1) for line in f if "=" in line)
+        ids = (info.get("ID", "") + " " + info.get("ID_LIKE", "")).replace('"', "").split()
+    except OSError:
+        pass
+    for os_id, system in (("arch", "pacman"), ("debian", "deb"), ("ubuntu", "deb"),
+                          ("fedora", "rpm"), ("rhel", "rpm"), ("suse", "rpm")):
+        if os_id in ids:
+            return system
+    for tool, system in (("pacman", "pacman"), ("dpkg", "deb"), ("rpm", "rpm")):
+        if shutil.which(tool):
+            return system
+    return "rpm"
+
+
+SYSTEM = os.environ.get("MCOS_STORE_SYSTEM") or _system()
 
 MOD_TOPIC = "minecraft-mod"
 HIDDEN_TOPIC = "mcos-hidden"
@@ -191,21 +223,23 @@ def cover_file(url):
 
 
 def _arch_ok(arch):
-    return arch == "noarch" or arch in ARCH_ALIASES.get(ARCH, {ARCH})
+    return arch in FOR_ALL or arch in ARCH_ALIASES.get(ARCH, {ARCH})
 
 
-def pick_rpm(assets):
-    """The release's .rpm for this computer: (asset, name, "version-release"), or None."""
+def pick_package(assets, system=None):
+    """The release's package for this system and computer: (asset, name, version), or None."""
+    pattern = PATTERNS[system or SYSTEM]
     best = None
     for asset in assets or []:
         name = asset.get("name", "")
         if name.endswith(".src.rpm") or not asset.get("browser_download_url"):
             continue
-        m = RPM_RE.match(name)
+        m = pattern.match(name)
         if not m or not _arch_ok(m.group("arch")):
             continue
-        found = (asset, m.group("name"), f"{m.group('version')}-{m.group('release')}")
-        if best is None or m.group("arch") != "noarch":  # this computer's own build first
+        version = m.group("version") + (f"-{m.group('release')}" if m.group("release") else "")
+        found = (asset, m.group("name"), version)
+        if best is None or m.group("arch") not in FOR_ALL:  # this computer's own build first
             best = found
     return best
 
@@ -214,7 +248,7 @@ def is_mod(repo, release):
     if MOD_TOPIC in (repo.get("topics") or []):
         return True
     names = [a.get("name", "") for a in (release or {}).get("assets", [])]
-    return any(n.endswith(".jar") for n in names) and not any(n.endswith(".rpm") for n in names)
+    return any(n.endswith(".jar") for n in names) and not any(n.endswith(PACKAGE_ENDINGS) for n in names)
 
 
 def entry(repo):
@@ -233,13 +267,13 @@ def entry(repo):
         "description": repo.get("description") or "",
         "url": repo.get("html_url", ""),
         "cover_url": cover_url(repo["name"]),
-        "tag": None, "asset": None, "rpm": None, "version": None,
+        "tag": None, "asset": None, "package": None, "version": None,
     }
     if release:
         app["tag"] = release.get("tag_name")
-        picked = pick_rpm(release.get("assets"))
+        picked = pick_package(release.get("assets"))
         if picked:
-            asset, app["rpm"], app["version"] = picked
+            asset, app["package"], app["version"] = picked
             app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"],
                             "size": asset.get("size", 0)}
     return app
@@ -266,16 +300,24 @@ def catalog(progress=None):
 
 # ---------------------------------------------------------------------------- this computer
 
-def installed_version(rpm_name):
-    """"version-release" of the installed package, or None."""
-    if not rpm_name:
+def installed_version(package):
+    """The installed package's version ("version-release"), or None."""
+    if not package:
         return None
+    cmd = {"rpm": ["rpm", "-q", "--qf", "%{VERSION}-%{RELEASE}", "--", package],
+           "deb": ["dpkg-query", "-W", "-f", "${db:Status-Abbrev} ${Version}", "--", package],
+           "pacman": ["pacman", "-Q", "--", package]}[SYSTEM]
     try:
-        r = subprocess.run(["rpm", "-q", "--qf", "%{VERSION}-%{RELEASE}", "--", rpm_name],
-                           capture_output=True, text=True)
+        r = subprocess.run(cmd, capture_output=True, text=True)
     except OSError:
         return None
-    return r.stdout.strip() if r.returncode == 0 else None
+    out = r.stdout.strip()
+    if r.returncode != 0 or not out:
+        return None
+    if SYSTEM == "deb":
+        status, _, version = out.partition(" ")
+        return version.strip() if status.startswith("ii") else None  # (removed packages linger)
+    return out.split()[-1] if SYSTEM == "pacman" else out
 
 
 def _segments(s):
@@ -318,10 +360,50 @@ def rpmvercmp(a, b):
     return 0
 
 
-def compare_evr(a, b):
-    """Compares two "version-release" strings."""
-    va, _, ra = a.partition("-")
-    vb, _, rb = b.partition("-")
+def debvercmp_part(a, b):
+    """dpkg's comparison of one upstream version or revision."""
+    def order(ch):
+        if ch == "~":
+            return -1
+        if ch.isalpha():
+            return ord(ch)
+        return ord(ch) + 256 if ch else 0
+    i = j = 0
+    while i < len(a) or j < len(b):
+        first_diff = 0
+        while (i < len(a) and not a[i].isdigit()) or (j < len(b) and not b[j].isdigit()):
+            ac = order(a[i]) if i < len(a) and not a[i].isdigit() else 0
+            bc = order(b[j]) if j < len(b) and not b[j].isdigit() else 0
+            if ac != bc:
+                return 1 if ac > bc else -1
+            i += 1
+            j += 1
+        ni = i
+        while ni < len(a) and a[ni].isdigit():
+            ni += 1
+        nj = j
+        while nj < len(b) and b[nj].isdigit():
+            nj += 1
+        x, y = int(a[i:ni] or 0), int(b[j:nj] or 0)
+        if x != y:
+            first_diff = 1 if x > y else -1
+        if first_diff:
+            return first_diff
+        i, j = ni, nj
+    return 0
+
+
+def compare_evr(a, b, system=None):
+    """Compares two "[epoch:]version-release" strings the way this system's package manager does."""
+    ea, _, a = a.rpartition(":") if ":" in a else ("", "", a)
+    eb, _, b = b.rpartition(":") if ":" in b else ("", "", b)
+    epoch = rpmvercmp(ea or "0", eb or "0")
+    if epoch:
+        return epoch
+    va, _, ra = a.rpartition("-") if "-" in a else (a, "", "")
+    vb, _, rb = b.rpartition("-") if "-" in b else (b, "", "")
+    if (system or SYSTEM) == "deb":
+        return debvercmp_part(va, vb) or debvercmp_part(ra, rb)
     return rpmvercmp(va, vb) or rpmvercmp(ra, rb)
 
 
@@ -329,16 +411,18 @@ def state(app):
     """"unavailable", "install", "update" or "installed"."""
     if not app.get("asset"):
         return "unavailable"
-    have = installed_version(app["rpm"])
+    have = installed_version(app["package"])
     if have is None:
         return "install"
     return "update" if compare_evr(app["version"], have) > 0 else "installed"
 
 
-def launchers(rpm_name):
+def launchers(package):
     """The app menu entries the package brings (.desktop files)."""
+    cmd = {"rpm": ["rpm", "-ql", "--", package], "deb": ["dpkg", "-L", "--", package],
+           "pacman": ["pacman", "-Qlq", "--", package]}[SYSTEM]
     try:
-        r = subprocess.run(["rpm", "-ql", "--", rpm_name], capture_output=True, text=True)
+        r = subprocess.run(cmd, capture_output=True, text=True)
     except OSError:
         return []
     return [line for line in r.stdout.splitlines()
@@ -346,9 +430,9 @@ def launchers(rpm_name):
 
 
 def download(app, progress=None):
-    """Downloads the app's .rpm into the cache; returns its path."""
+    """Downloads the app's package into the cache; returns its path."""
     asset = app["asset"]
-    folder = os.path.join(CACHE, "downloads", app["rpm"])
+    folder = os.path.join(CACHE, "downloads", app["package"])
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(folder)
     target = os.path.join(folder, os.path.basename(asset["name"]))

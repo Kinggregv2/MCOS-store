@@ -21,19 +21,36 @@ class Versions(unittest.TestCase):
             self.assertEqual(c.rpmvercmp(a, b), want, (a, b))
 
     def test_evr(self):
-        self.assertEqual(c.compare_evr("1.2-2.fc45", "1.2-1.fc45"), 1)
-        self.assertEqual(c.compare_evr("1.2-1.fc45", "1.10-1.fc45"), -1)
+        self.assertEqual(c.compare_evr("1.2-2.fc45", "1.2-1.fc45", "rpm"), 1)
+        self.assertEqual(c.compare_evr("1.2-1.fc45", "1.10-1.fc45", "rpm"), -1)
+        self.assertEqual(c.compare_evr("1:1.0-1", "2.0-1", "pacman"), 1)
+
+    def test_deb(self):
+        for a, b, want in [("1.0", "1.0", 0), ("1.0", "1.00", 0), ("1.0~rc1", "1.0", -1), ("1.10", "1.9", 1),
+                           ("1.0a", "1.0", 1), ("1.0+b1", "1.0", 1), ("1.0-2", "1.0-10", -1), ("2.0", "1.9-9", 1)]:
+            self.assertEqual(c.compare_evr(a, b, "deb"), want, (a, b))
 
 
 class Assets(unittest.TestCase):
     def test_pick(self):
-        with mock.patch.object(c, "ARCH", "x86_64"):
-            got = c.pick_rpm([asset("app-1.0-1.src.rpm"), asset("app-1.0-1.aarch64.rpm"),
+        with mock.patch.object(c, "ARCH", "x86_64"), mock.patch.object(c, "SYSTEM", "rpm"):
+            got = c.pick_package([asset("app-1.0-1.src.rpm"), asset("app-1.0-1.aarch64.rpm"),
                               asset("app-1.0-1.noarch.rpm"), asset("app-1.0-1.x86_64.rpm")])
             self.assertEqual(got[0]["name"], "app-1.0-1.x86_64.rpm")
             self.assertEqual(got[1:], ("app", "1.0-1"))
-            self.assertEqual(c.pick_rpm([asset("my-app-2.3-1.fc45.noarch.rpm")])[1:], ("my-app", "2.3-1.fc45"))
-            self.assertIsNone(c.pick_rpm([asset("app-1.0-1.aarch64.rpm"), asset("app.jar")]))
+            self.assertEqual(c.pick_package([asset("my-app-2.3-1.fc45.noarch.rpm")])[1:], ("my-app", "2.3-1.fc45"))
+            self.assertIsNone(c.pick_package([asset("app-1.0-1.aarch64.rpm"), asset("app.jar")]))
+
+    def test_pick_other_systems(self):
+        assets = [asset("app-1.0-1.x86_64.rpm"), asset("app_1.0-1_amd64.deb"), asset("app_1.0-1_arm64.deb"),
+                  asset("app-1.0-1-x86_64.pkg.tar.zst")]
+        with mock.patch.object(c, "ARCH", "x86_64"):
+            deb = c.pick_package(assets, "deb")
+            self.assertEqual((deb[0]["name"],) + deb[1:], ("app_1.0-1_amd64.deb", "app", "1.0-1"))
+            arch = c.pick_package(assets, "pacman")
+            self.assertEqual((arch[0]["name"],) + arch[1:], ("app-1.0-1-x86_64.pkg.tar.zst", "app", "1.0-1"))
+            self.assertEqual(c.pick_package([asset("tool_2.1_all.deb")], "deb")[1:], ("tool", "2.1"))
+            self.assertEqual(c.pick_package([asset("tool-2.1-3-any.pkg.tar.zst")], "pacman")[1:], ("tool", "2.1-3"))
 
     def test_mod(self):
         jar = {"assets": [asset("mod-1.0+1.21-fabric.jar")]}
@@ -41,10 +58,14 @@ class Assets(unittest.TestCase):
         self.assertTrue(c.is_mod({"topics": ["minecraft-mod"]}, None))
         self.assertFalse(c.is_mod({}, {"assets": [asset("a.jar"), asset("a-1-1.noarch.rpm")]}))
         self.assertFalse(c.is_mod({}, None))
+        self.assertFalse(c.is_mod({}, {"assets": [asset("a.jar"), asset("a_1_all.deb")]}))
 
 
 class Catalog(unittest.TestCase):
     def setUp(self):
+        self.system = mock.patch.object(c, "SYSTEM", "rpm")
+        self.system.start()
+        self.addCleanup(self.system.stop)
         repos = [
             {"name": "Cool-App", "full_name": "MCOperatingSystem/Cool-App", "description": "Does things", "topics": []},
             {"name": "some-mod", "full_name": "MCOperatingSystem/some-mod", "description": "A mod", "topics": []},
@@ -80,7 +101,7 @@ class Catalog(unittest.TestCase):
         cool, upcoming = apps
         self.assertEqual(cool["cover_url"], "u/cover.png")
         self.assertEqual(cool["description"], "Does things")
-        self.assertEqual((cool["rpm"], cool["version"], cool["tag"]), ("cool-app", "1.2-1.fc45", "v1.2"))
+        self.assertEqual((cool["package"], cool["version"], cool["tag"]), ("cool-app", "1.2-1.fc45", "v1.2"))
         self.assertEqual(upcoming["cover_url"], "u/c")
         self.assertIsNone(upcoming["asset"])
         self.assertEqual(c.state(upcoming), "unavailable")

@@ -13,18 +13,22 @@ Every repository of the MCOperatingSystem organization is one app:
 | Name | the repository's name |
 | Description | the repository's description (the "About" text) |
 | Cover picture | a file named `cover image` in the repository's top folder: `cover image.png`, `.jpg`, `.jpeg` or `.webp` (`cover-image` and `cover_image` work too). Shown 16:9, cropped to the middle. |
-| Install / Update | the `.rpm` file of the repository's newest release |
+| Install / Update | the package in the repository's newest release that fits the computer: `.rpm` on MC OS and Fedora, `.deb` on Debian and Ubuntu, `.pkg.tar.zst` on Arch |
 
-- Put **one** `.rpm` in each release, named the usual rpm way:
-  `NAME-VERSION-RELEASE.ARCH.rpm` (for example `my-app-1.2.0-1.fc45.x86_64.rpm`, or
-  `noarch`). The version inside it decides when the store offers Update.
+- Put one package of each kind in each release, named the usual way for its kind:
+  - Fedora / MC OS: `NAME-VERSION-RELEASE.ARCH.rpm`, e.g. `my-app-1.2.0-1.fc45.x86_64.rpm` (or `noarch`)
+  - Debian / Ubuntu: `NAME_VERSION-REVISION_ARCH.deb`, e.g. `my-app_1.2.0-1_amd64.deb` (or `all`)
+  - Arch: `NAME-VERSION-REL-ARCH.pkg.tar.zst`, e.g. `my-app-1.2.0-1-x86_64.pkg.tar.zst` (or `any`)
+
+  Use the same NAME in all three. The version decides when the store offers Update.
+  A system with no package of its kind in the release shows "Not for this computer".
 - A repository without a release shows "Not released yet".
 - **Minecraft mods** are left out of the store (the MCOS launcher shows them): a repository
-  with the topic `minecraft-mod`, or whose newest release has `.jar` files and no `.rpm`.
+  with the topic `minecraft-mod`, or whose newest release has `.jar` files and no package.
 - The topic `mcos-hidden` hides a repository from the store and the launcher.
 - Archived repositories are left out.
 
-Installed apps are also kept up to date by MC-OS Update.
+On MC OS, installed apps are also kept up to date by MC-OS Update.
 
 ## Signing in and bug reports
 
@@ -53,12 +57,13 @@ Signed-in players can also ask GitHub 5000 questions an hour instead of 60.
 
 ## Building
 
-`.github/workflows/build.yml` tests the store and builds its `.rpm` (MC OS, Fedora)
-and an Arch package on every push. Push a tag like `v1.0.0` to publish a release with both.
+`.github/workflows/build.yml` tests the store and builds it as `.rpm` (MC OS, Fedora),
+`.deb` (Debian, Ubuntu) and Arch package on every push. Push a tag like `v1.0.0` to
+publish a release with all three.
 
-The Arch package is for trying the store on Arch: it lists the apps, signs in and reports
-bugs, but the apps themselves are Fedora `.rpm` packages and install on MC OS / Fedora only.
-Install it with `sudo pacman -U mcos-store-*.pkg.tar.zst`.
+Install on Arch with `sudo pacman -U mcos-store-*.pkg.tar.zst`, on Debian/Ubuntu with
+`sudo apt install ./mcos-store_*.deb`, on Fedora with `sudo dnf install ./mcos-store-*.rpm`.
+MC OS comes with it.
 
 The store's own icon isn't drawn yet; until it is, KDE's "system-software-install"
 icon is used (`data/mcos-store.desktop`).

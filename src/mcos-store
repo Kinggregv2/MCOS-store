@@ -4,13 +4,13 @@
 #
 # Each repository of the organization is one app in the store: its name, its
 # description, and its "cover image" file. Install downloads the newest release's
-# .rpm (MC OS is Fedora-based); when a newer release comes out, the app's button turns into Update.
+# package for this system (.rpm on MC OS and Fedora, .deb on Debian
+# and Ubuntu, .pkg.tar.zst on Arch); when a newer release comes out, the app's button turns into Update.
 # Installing is done by mcos-store-helper through pkexec. On MC OS, installed apps
 # are also kept up to date by MC-OS Update (mcos-github-apps), like any program
 # downloaded from GitHub.
 
 import os
-import shutil
 import subprocess
 import sys
 import threading
@@ -29,7 +29,7 @@ from PyQt6.QtWidgets import (  # noqa: E402
 )
 
 APP_NAME = "MCOS Store"
-# /usr/libexec on MC OS and Fedora, /usr/lib/mcos-store in the Arch test package
+# /usr/libexec on MC OS, Fedora and Debian; /usr/lib/mcos-store on Arch
 HELPER = os.environ.get("MCOS_STORE_HELPER") or next(
     (p for p in ("/usr/libexec/mcos-store-helper", "/usr/lib/mcos-store/mcos-store-helper") if os.path.exists(p)),
     "/usr/libexec/mcos-store-helper")
@@ -113,7 +113,7 @@ class Card(QFrame):
         self.report = QPushButton(QIcon.fromTheme("tools-report-bug"), "Report a bug")
         self.report.setFlat(True)
         self.report.clicked.connect(lambda: self.store.report_bug(
-            self.app["repo"], self.app["name"], catalog.installed_version(self.app["rpm"])))
+            self.app["repo"], self.app["name"], catalog.installed_version(self.app["package"])))
         self.report.setVisible(github.can_sign_in())
         inner.addWidget(self.report, 0, Qt.AlignmentFlag.AlignLeft)
         layout.addLayout(inner, 1)
@@ -134,7 +134,7 @@ class Card(QFrame):
 
     def refresh(self):
         self.state = catalog.state(self.app)
-        have = catalog.installed_version(self.app["rpm"])
+        have = catalog.installed_version(self.app["package"])
         self.remove.setVisible(self.state in ("installed", "update"))
         if self.state == "unavailable":
             self.main.setText("Not released yet" if not self.app["tag"] else "Not for this computer")
@@ -148,7 +148,7 @@ class Card(QFrame):
             self.main.setText("Update")
             self.note.setText(f"Version {self.app['tag'] or self.app['version']} is out (you have {have})")
         else:
-            self.main.setText("Open" if catalog.launchers(self.app["rpm"]) else "Installed")
+            self.main.setText("Open" if catalog.launchers(self.app["package"]) else "Installed")
             self.note.setText(f"Installed · version {have}")
         self.update_enabled()
 
@@ -163,7 +163,7 @@ class Card(QFrame):
         if self.state in ("install", "update"):
             self.store.install(self)
         elif self.state == "installed":
-            for desktop in catalog.launchers(self.app["rpm"])[:1]:
+            for desktop in catalog.launchers(self.app["package"])[:1]:
                 subprocess.Popen(["gio", "launch", desktop], start_new_session=True)
 
     def matches(self, text):
@@ -542,10 +542,6 @@ class Store(QMainWindow):
             card.update_enabled()
 
     def install(self, card):
-        if not shutil.which("dnf"):
-            QMessageBox.information(self, APP_NAME, "MCOS Store apps are Fedora packages (.rpm). They install "
-                                    "on MC OS and Fedora; this computer has no dnf to install them with.")
-            return
         card.busy = True
         self.set_working(True)
         card.bar.setRange(0, 0)
@@ -590,7 +586,7 @@ class Store(QMainWindow):
     def installed(self, card, path, updating, ok, output):
         if ok:
             # MC-OS Update keeps it updated too, from the same GitHub project
-            if os.access(GITHUB_APPS, os.X_OK):
+            if catalog.SYSTEM == "rpm" and os.access(GITHUB_APPS, os.X_OK):
                 subprocess.Popen([GITHUB_APPS, "remember", path, "rpm"], start_new_session=True)
         self.finish(card)
         if not ok:
@@ -606,7 +602,7 @@ class Store(QMainWindow):
         card.bar.setRange(0, 0)
         card.bar.show()
         card.note.setText("Removing…")
-        self.run_helper(card, ["remove", card.app["rpm"]], lambda ok, out: self.removed(card, ok, out))
+        self.run_helper(card, ["remove", card.app["package"]], lambda ok, out: self.removed(card, ok, out))
 
     def removed(self, card, ok, output):
         self.finish(card)

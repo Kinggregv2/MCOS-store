@@ -1,6 +1,6 @@
-# Tests the store, builds its .rpm (MC OS / Fedora) and an Arch package (for trying the
-# store on Arch), and on a "v*" tag publishes both as a GitHub release (exactly one .rpm
-# per release: MC-OS Update finds it there).
+# Tests the store, builds it as .rpm (MC OS, Fedora), .deb (Debian, Ubuntu) and Arch
+# package, and on a "v*" tag publishes all three as a GitHub release (exactly one .rpm per
+# release: MC-OS Update finds it there).
 name: Build
 
 on:
@@ -75,9 +75,27 @@ jobs:
           name: mcos-store-arch
           path: out/*.pkg.tar.zst
 
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the .deb
+        run: |
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            version=${GITHUB_REF_NAME#v}
+          else
+            version=0.0.$(date -u +%Y%m%d%H%M)
+          fi
+          packaging/debian/build-deb.sh "$version"
+          dpkg-deb -I out/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcos-store-deb
+          path: out/*.deb
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [rpm, arch]
+    needs: [rpm, arch, deb]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

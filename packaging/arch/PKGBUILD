@@ -1,5 +1,4 @@
-# Arch package of the MCOS Store, for trying the store on Arch. The apps it lists are
-# Fedora packages (.rpm): they install on MC OS / Fedora only.
+# Arch package of the MCOS Store. On Arch it installs the apps' .pkg.tar.zst packages.
 # Built by .github/workflows/build.yml from the repository's files (MCOS_STORE_SRC).
 pkgname=mcos-store
 pkgver=0.1.0
