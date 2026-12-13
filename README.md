@@ -53,8 +53,12 @@ Signed-in players can also ask GitHub 5000 questions an hour instead of 60.
 
 ## Building
 
-`.github/workflows/build.yml` tests the store and builds its `.rpm` on every push.
-Push a tag like `v1.0.0` to publish a release with the `.rpm`.
+`.github/workflows/build.yml` tests the store and builds its `.rpm` (MC OS, Fedora)
+and an Arch package on every push. Push a tag like `v1.0.0` to publish a release with both.
+
+The Arch package is for trying the store on Arch: it lists the apps, signs in and reports
+bugs, but the apps themselves are Fedora `.rpm` packages and install on MC OS / Fedora only.
+Install it with `sudo pacman -U mcos-store-*.pkg.tar.zst`.
 
 The store's own icon isn't drawn yet; until it is, KDE's "system-software-install"
 icon is used (`data/mcos-store.desktop`).
