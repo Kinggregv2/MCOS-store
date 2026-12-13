@@ -15,10 +15,13 @@ jobs:
   rpm:
     runs-on: ubuntu-latest
     container: fedora:latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - name: Tools
-        run: dnf -y install rpm-build rpmdevtools desktop-file-utils python3 python3-pyqt6 polkit git
+        run: dnf -y install rpm-build rpmdevtools desktop-file-utils python3 python3-pyqt6 polkit
       - name: Test
         run: |
           bash -n src/mcos-store-helper
@@ -32,8 +35,8 @@ jobs:
             version=0.0.$(date -u +%Y%m%d%H%M)
           fi
           rpmdev-setuptree
-          git config --global --add safe.directory "$PWD"
-          git archive --format=tar.gz --prefix="mcos-store-$version/" -o ~/rpmbuild/SOURCES/mcos-store-$version.tar.gz HEAD
+          tar --exclude=./.git --exclude=./out --transform "s|^\.|mcos-store-$version|" \
+              -czf ~/rpmbuild/SOURCES/mcos-store-$version.tar.gz .
           rpmbuild -bb --define "store_version $version" packaging/mcos-store.spec
           mkdir -p out && cp ~/rpmbuild/RPMS/noarch/*.rpm out/
           ls -l out
