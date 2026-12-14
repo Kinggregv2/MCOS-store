@@ -320,6 +320,28 @@ class Mods(unittest.TestCase):
                 self.assertEqual(sorted(os.listdir(os.path.join(game_dir, "mods"))), ["fabric-api-0.1.jar"])
 
 
+class Build(unittest.TestCase):
+    def test_version_and_deps(self):
+        with mock.patch.object(c.time, "strftime", return_value="202612142250"):
+            v = c.build_version({"version": "0.1.17-1"})
+        self.assertEqual(v, "0.1.17.202612142250")
+        self.assertEqual(c.compare_evr("0.1.18-1", v + "-1", "pacman"), 1)  # the next release wins
+        self.assertEqual(c.compare_evr(v + "-1", "0.1.17-1", "rpm"), 1)
+        recipe = {"build": "x", "deps": {"pacman": ["jdk21-openjdk", "bad name;rm"], "rpm": ["java"]}}
+        self.assertEqual(c.build_deps(recipe, "pacman"), ["base-devel", "jdk21-openjdk"])
+
+    def test_built_package(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c, "CACHE", tmp), \
+                mock.patch.object(c, "SYSTEM", "pacman"), mock.patch.object(c, "ARCH", "x86_64"):
+            app = {"repo": "o/app"}
+            self.assertIsNone(c.built_package(app))
+            out = os.path.join(c.build_folder(app), "out")
+            os.makedirs(out)
+            for n in ("app-1.0.2026-1-x86_64.pkg.tar.zst", "app-1.0.2026-1.x86_64.rpm", "log.txt"):
+                open(os.path.join(out, n), "w").close()
+            self.assertTrue(c.built_package(app).endswith("app-1.0.2026-1-x86_64.pkg.tar.zst"))
+
+
 class Saved(unittest.TestCase):
     def test_saved_list_and_installed(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c, "DATA", tmp), mock.patch.object(c, "SYSTEM", "pacman"):

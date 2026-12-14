@@ -120,3 +120,21 @@ MC OS comes with it.
 
 The store's own icon isn't drawn yet; until it is, KDE's "system-software-install"
 icon is used (`data/mcos-store.desktop`).
+
+## Build from source (Advanced mode)
+
+Advanced mode's **Build from source** builds an app's newest code on the player's computer
+and installs it, without waiting for its release. The app's repository says how, in a file
+`mcos-build.json` at its top (this repository has one as an example):
+
+```json
+{
+  "deps": {"pacman": ["cmake"], "rpm": ["cmake", "gcc-c++"], "deb": ["cmake", "g++"]},
+  "build": "packaging/mcos-build.sh"
+}
+```
+
+The store installs `deps` for the system (plus base-devel / rpm-build / dpkg-dev), downloads
+the newest code, and runs `build` in its folder as the player, with `MCOS_SYSTEM` (rpm, deb
+or pacman), `MCOS_VERSION` (just above the newest release, below the next) and `MCOS_OUT`
+(where to put the package). Then it installs the package from `MCOS_OUT`.
