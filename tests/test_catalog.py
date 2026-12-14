@@ -168,6 +168,19 @@ class NewRelease(unittest.TestCase):
                 self.assertIsNone(c.store_update())
 
 
+class Refresh(unittest.TestCase):
+    def test_refresh_app_takes_newest(self):
+        app = {"repo": "MCOperatingSystem/seed-map", "package": "seed-map", "version": "0.1.2-1", "tag": "v0.1.2",
+               "asset": {"name": "seed-map-0.1.2-1-x86_64.pkg.tar.zst", "url": "https://github.com/a", "size": 1}}
+        rel = {"tag_name": "v0.1.4", "assets": [asset("seed-map-0.1.4-1-x86_64.pkg.tar.zst")]}
+        with mock.patch.object(c, "fetch_json", return_value=rel) as f, mock.patch.object(c, "SYSTEM", "pacman"), \
+                mock.patch.object(c, "ARCH", "x86_64"):
+            c.refresh_app(app)
+        self.assertEqual(f.call_args.kwargs, {"fresh": True})
+        self.assertEqual((app["version"], app["tag"], app["asset"]["name"]),
+                         ("0.1.4-1", "v0.1.4", "seed-map-0.1.4-1-x86_64.pkg.tar.zst"))
+
+
 class BuiltFor(unittest.TestCase):
     def test_package_kind_file_wins(self):
         with tempfile.TemporaryDirectory() as tmp:

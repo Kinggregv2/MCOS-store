@@ -391,6 +391,24 @@ def entry(repo):
     return app
 
 
+def refresh_app(app):
+    """Points an app from a GitHub release at the newest release right now (asks GitHub
+    again, past the saved answer). Apps from a maker's own links stay as they are."""
+    if not app.get("asset") or "github.com/" not in app["asset"]["url"]:
+        return app
+    owner, _, name = app["repo"].partition("/")
+    try:
+        release = fetch_json(f"/repos/{owner}/{quote(name)}/releases/latest", fresh=True)
+    except StoreError:
+        return app
+    picked = pick_package((release or {}).get("assets"))
+    if picked and picked[1] == app["package"]:
+        asset, _, app["version"] = picked
+        app["tag"] = release.get("tag_name")
+        app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"], "size": asset.get("size", 0)}
+    return app
+
+
 STORE_REPO = "Kinggregv2/MCOS-store"
 STORE_PACKAGE = "mcos-store"
 

@@ -76,10 +76,17 @@ case ${1:-} in
         esac
         [[ -n ${name:-} ]] || { echo "the file isn't a readable package"; exit 1; }
         if installed "$name"; then stage "Updating…"; else stage "Installing…"; fi
-        # each also brings what the app needs from the system's own repositories
+        # each also brings what the app needs from the system's own repositories; when this
+        # exact version is installed already, it's installed again (Update on an up-to-date app)
         case $system in
-            rpm) retry dnf -y install -- "$file" ;;
-            deb) retry apt-get install -y -- "$file" ;;
+            rpm)
+                if [[ $(rpm -q --qf '%{VERSION}-%{RELEASE}' -- "$name" 2>/dev/null) == \
+                      "$(rpm -qp --qf '%{VERSION}-%{RELEASE}' -- "$file" 2>/dev/null)" ]]; then
+                    retry dnf -y reinstall -- "$file"
+                else
+                    retry dnf -y install -- "$file"
+                fi ;;
+            deb) retry apt-get install --reinstall -y -- "$file" ;;
             pacman) retry pacman -U --noconfirm -- "$file" ;;
         esac
         ;;
