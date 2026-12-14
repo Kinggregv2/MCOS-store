@@ -41,7 +41,7 @@ COVER_HEIGHT = CARD_WIDTH * 9 // 16
 
 
 class Signals(QObject):
-    loaded = pyqtSignal(list)
+    loaded = pyqtSignal(list, object)    # apps, the store's own update (or None)
     failed = pyqtSignal(str)
     progress = pyqtSignal(int, int)
     cover = pyqtSignal(str, str)          # repo, file
@@ -400,6 +400,24 @@ class Store(QMainWindow):
         self.status.setWordWrap(True)
         outer.addWidget(self.status)
 
+        # "Updates are ready" bar, with one button for all of them
+        self.updates = QFrame()
+        self.updates.setObjectName("updates")
+        bar = QHBoxLayout(self.updates)
+        self.updates_text = QLabel()
+        self.updates_text.setWordWrap(True)
+        bar.addWidget(QLabel(), 0)
+        bar.itemAt(0).widget().setPixmap(QIcon.fromTheme("system-software-update").pixmap(24, 24))
+        bar.addWidget(self.updates_text, 1)
+        self.update_all_button = QPushButton(QIcon.fromTheme("system-software-update"), "Update all")
+        self.update_all_button.setMinimumHeight(34)
+        self.update_all_button.clicked.connect(self.update_all)
+        bar.addWidget(self.update_all_button)
+        self.updates.hide()
+        outer.addWidget(self.updates)
+        self.store_card = None
+        self.queue = []
+
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -415,6 +433,8 @@ class Store(QMainWindow):
             QLabel#cover { background: palette(midlight); border-top-left-radius: 10px;
                            border-top-right-radius: 10px; color: palette(mid); }
             QLabel#note { color: palette(placeholder-text); }
+            QFrame#updates { background: palette(highlight); border-radius: 8px; }
+            QFrame#updates QLabel { color: palette(highlighted-text); font-weight: bold; }
         """)
         self.login = None
         self.sig.signed_in.connect(self.got_login)
@@ -424,6 +444,10 @@ class Store(QMainWindow):
             self.account.setText("Signed in")
             background(self.check_login, token)
         QTimer.singleShot(0, self.load)
+        # look for new versions every half hour while the store is open
+        self.recheck = QTimer(self)
+        self.recheck.timeout.connect(lambda: None if self.working else self.load())
+        self.recheck.start(30 * 60 * 1000)
 
     # ------------------------------------------------------------------ GitHub account
 
@@ -496,19 +520,24 @@ class Store(QMainWindow):
                 return
             finally:
                 catalog.fresh_only = False
-            self.sig.loaded.emit(apps)
+            self.sig.loaded.emit(apps, catalog.store_update())
         background(work)
 
     def failed(self, message):
         self.reload_button.setEnabled(True)
         self.status.setText(message)
 
-    def loaded(self, apps):
+    def loaded(self, apps, store_app=None):
         self.reload_button.setEnabled(True)
-        for card in self.cards:
+        for card in self.cards + ([self.store_card] if self.store_card else []):
             card.setParent(None)
             card.deleteLater()
         self.cards = [Card(self, app) for app in apps]
+        # the store's own update: a card that isn't shown, updated by "Update all"
+        self.store_card = Card(self, store_app) if store_app else None
+        if self.store_card:
+            self.store_card.hide()
+        self.show_updates()
         if apps:
             self.status.hide()
         else:
@@ -534,7 +563,9 @@ class Store(QMainWindow):
         while self.grid.count():
             self.grid.takeAt(0)
         text = self.search.text().strip()
-        shown = [c for c in self.cards if not text or c.matches(text)]
+        # apps with an update come first
+        shown = sorted((c for c in self.cards if not text or c.matches(text)),
+                       key=lambda c: c.state != "update")
         for card in self.cards:
             card.setVisible(card in shown)
         for i, card in enumerate(shown):
@@ -558,6 +589,7 @@ class Store(QMainWindow):
         self.working = working
         for card in self.cards:
             card.update_enabled()
+        self.update_all_button.setEnabled(not working)
 
     def install(self, card):
         card.busy = True
@@ -631,8 +663,46 @@ class Store(QMainWindow):
         card.busy = False
         card.bar.hide()
         self.set_working(False)
-        for c in self.cards:
+        for c in self.cards + ([self.store_card] if self.store_card else []):
             c.refresh()
+        if card is self.store_card and card.state == "installed":
+            QMessageBox.information(self, APP_NAME, "The MCOS Store was updated. Close it and open it "
+                                    "again to use the new version.")
+        if self.queue:
+            self.next_update()
+            return
+        self.show_updates()
+        self.relayout()
+
+    # ------------------------------------------------------------------ updates
+
+    def pending_updates(self):
+        cards = self.cards + ([self.store_card] if self.store_card else [])
+        return [c for c in cards if c.state == "update" and not c.busy]
+
+    def show_updates(self):
+        pending = self.pending_updates()
+        if not pending:
+            self.updates.hide()
+            return
+        names = ", ".join(c.app["name"] for c in pending)
+        self.updates_text.setText(f"{len(pending)} update{'s' if len(pending) > 1 else ''} ready: {names}")
+        self.update_all_button.setEnabled(not self.working)
+        self.updates.show()
+
+    def update_all(self):
+        self.queue = self.pending_updates()
+        self.next_update()
+
+    def next_update(self):
+        while self.queue:
+            card = self.queue.pop(0)
+            if card.state == "update":
+                self.updates_text.setText(f"Updating {card.app['name']}…")
+                self.update_all_button.setEnabled(False)
+                self.install(card)
+                return
+        self.show_updates()
 
     def run_helper(self, card, args, done):
         proc = QProcess(self)

@@ -130,7 +130,7 @@ fresh_only = False  # set by Refresh
 token = None  # GitHub sign-in (mcos_store_github), if any: 5000 questions an hour instead
 
 
-def fetch(url, accept="application/vnd.github+json"):
+def fetch(url, accept="application/vnd.github+json", fresh=False):
     """The body behind url (bytes), or None for "not found".
 
     Answers are kept with their ETag: asking again costs GitHub nothing when nothing
@@ -138,7 +138,7 @@ def fetch(url, accept="application/vnd.github+json"):
     """
     global token
     meta, body = _read_cache(url)
-    if meta is not None and not fresh_only and time.time() - meta.get("time", 0) < MAX_AGE:
+    if meta is not None and not (fresh or fresh_only) and time.time() - meta.get("time", 0) < MAX_AGE:
         return None if meta.get("missing") else body
     headers = {"Accept": accept, "User-Agent": USER_AGENT}
     if token and url.startswith(API):
@@ -158,7 +158,7 @@ def fetch(url, accept="application/vnd.github+json"):
             return None if meta.get("missing") else body
         if err.code == 401 and token and url.startswith(API):
             token = None  # signed out on GitHub: ask without it
-            return fetch(url, accept)
+            return fetch(url, accept, fresh)
         if err.code == 404:
             _write_cache(url, {"etag": err.headers.get("ETag"), "missing": True, "time": time.time()}, b"")
             return None
@@ -177,8 +177,8 @@ def fetch(url, accept="application/vnd.github+json"):
         raise StoreError("Can't reach GitHub. Check the internet connection.") from err
 
 
-def fetch_json(path):
-    body = fetch(API + path)
+def fetch_json(path, fresh=False):
+    body = fetch(API + path, fresh=fresh)
     return None if body is None else json.loads(body)
 
 
@@ -197,8 +197,31 @@ def org_repos():
     return repos
 
 
-def latest_release(repo_name):
-    return fetch_json(f"/repos/{ORG}/{quote(repo_name)}/releases/latest")
+def latest_tag(full_name):
+    """The newest release's tag, asked from github.com itself (not GitHub's API, so it
+    doesn't count against the 60-an-hour limit): "" when there's no release, None when
+    it can't be told."""
+    req = urllib.request.Request(f"https://github.com/{full_name}/releases/latest", method="HEAD",
+                                 headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            final = urllib.parse.urlparse(r.geturl()).path
+    except (urllib.error.URLError, OSError, ValueError):
+        return None
+    marker = "/releases/tag/"
+    return urllib.parse.unquote(final.split(marker, 1)[1]) if marker in final else ""
+
+
+def latest_release(repo_name, full_name=None):
+    """The newest release. What GitHub's API said in the last half hour is used, unless
+    github.com already shows a newer release: then it's asked again right away, so a new
+    version shows up (with its Update button) as soon as it's out."""
+    path = f"/repos/{full_name or ORG + '/' + repo_name}/releases/latest"
+    release = fetch_json(path)
+    tag = latest_tag(full_name or f"{ORG}/{repo_name}")
+    if tag is not None and tag != ((release or {}).get("tag_name") or ""):
+        release = fetch_json(path, fresh=True)
+    return release
 
 
 def repo_files(repo_name):
@@ -366,6 +389,29 @@ def entry(repo):
                 app["asset"] = {"name": file_name, "url": url, "size": 0}
                 app["tag"] = app["version"]
     return app
+
+
+STORE_REPO = "Kinggregv2/MCOS-store"
+STORE_PACKAGE = "mcos-store"
+
+
+def store_update():
+    """The MCOS Store's own newer version, as an app entry, or None."""
+    try:
+        release = latest_release(None, STORE_REPO)
+    except StoreError:
+        return None
+    picked = pick_package((release or {}).get("assets"))
+    if not picked or picked[1] != STORE_PACKAGE:
+        return None
+    asset, package, version = picked
+    have = installed_version(package)
+    if not have or compare_evr(version, have) <= 0:
+        return None
+    return {"name": "MCOS Store", "repo": STORE_REPO, "description": "", "url": "", "cover_url": None,
+            "tag": release.get("tag_name"), "package": package, "version": version, "author": None,
+            "link": None, "asset": {"name": asset["name"], "url": asset["browser_download_url"],
+                                    "size": asset.get("size", 0)}}
 
 
 def catalog(progress=None):
