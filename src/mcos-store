@@ -130,6 +130,7 @@ class Card(QFrame):
         layout.addLayout(inner, 1)
 
         self.busy = False
+        self.done_text = None
         self.refresh()
 
     def set_cover(self, path, fit=False):
@@ -175,6 +176,8 @@ class Card(QFrame):
         else:
             self.main.setText("Open" if catalog.launchers(self.app["package"]) else "Installed")
             self.note.setText(f"Installed · version {have}" + where)
+        if self.done_text and self.state == "installed":  # what the last click did, so it's clear it worked
+            self.note.setText(self.done_text)
         self.update_enabled()
 
     def update_enabled(self):
@@ -664,6 +667,8 @@ class Store(QMainWindow):
 
     def installed(self, card, path, updating, ok, output):
         if ok:
+            now = catalog.installed_version(card.app["package"])
+            card.done_text = f"✓ {'Updated' if updating else 'Installed'} just now · version {now}"
             # MC-OS Update keeps it updated too, from the same GitHub project
             if catalog.SYSTEM == "rpm" and os.access(GITHUB_APPS, os.X_OK):
                 subprocess.Popen([GITHUB_APPS, "remember", path, "rpm"], start_new_session=True)

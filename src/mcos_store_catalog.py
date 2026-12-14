@@ -227,7 +227,7 @@ def latest_release(repo_name, full_name=None):
 
 def repo_files(repo_name):
     """The repository's top folder: GitHub's list of its files."""
-    listing = fetch_json(f"/repos/{ORG}/{quote(repo_name)}/contents/")
+    listing = fetch_json(f"/repos/{ORG}/{quote(repo_name)}/contents")
     return listing if isinstance(listing, list) else []
 
 
