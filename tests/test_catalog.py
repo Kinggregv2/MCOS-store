@@ -112,7 +112,7 @@ class Catalog(unittest.TestCase):
         self.fetch = mock.patch.object(c, "fetch", side_effect=lambda url, accept=None: json.dumps(files[url]).encode())
         self.fetch.start()
         self.addCleanup(self.fetch.stop)
-        self.patch = mock.patch.object(c, "fetch_json", side_effect=lambda p: answers[p])
+        self.patch = mock.patch.object(c, "fetch_json", side_effect=lambda p, fresh=False: answers[p])
         self.patch.start()
 
     def tearDown(self):

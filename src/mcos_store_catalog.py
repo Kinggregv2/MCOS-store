@@ -185,9 +185,11 @@ def fetch_json(path, fresh=False):
 # ---------------------------------------------------------------------------- reading GitHub
 
 def org_repos():
+    """Every public repository of the organization. Always asked again (one question per
+    100 apps), so a new app shows up the moment its repository exists."""
     repos, page = [], 1
     while True:
-        batch = fetch_json(f"/orgs/{ORG}/repos?type=public&sort=full_name&per_page=100&page={page}")
+        batch = fetch_json(f"/orgs/{ORG}/repos?type=public&sort=full_name&per_page=100&page={page}", fresh=True)
         if not batch:
             break
         repos += batch
