@@ -15,8 +15,9 @@ hand out the files) get a repository with just a cover image, a description and 
 named "mcos-store.json" (see MANIFEST below): the store links to the maker's own download
 page, or installs straight from the maker's links when the file gives them.
 
-Repositories that are Minecraft mods (topic "minecraft-mod", or a newest release with
-.jar files and no package) belong to the MCOS launcher and are left out here. The topic
+Repositories that are Minecraft mods (topic "minecraft-mod", a newest release with
+.jar files and no package, or no package and a mod's build files in the top folder) belong
+to the MCOS launcher and are left out here. The topic
 "mcos-hidden" leaves a repository out of both.
 
 No Qt in here, so it can be tested on its own.
@@ -351,6 +352,21 @@ def is_mod(repo, release):
     return any(n.endswith(".jar") for n in names) and not any(n.endswith(PACKAGE_ENDINGS) for n in names)
 
 
+# Top-folder files that only a Minecraft mod's source has (the store never needs them).
+MOD_BUILD_FILES = {"stonecutter.gradle", "stonecutter.gradle.kts", "stonecutter.properties.toml",
+                   "fabric.mod.json", "quilt.mod.json", "neoforge.mods.toml", "mods.toml"}
+
+
+def looks_like_mod(files):
+    """A mod's source: its build files, a Gradle build without any package, or a jar on its own."""
+    names = {(f.get("name") or "").lower() for f in files if isinstance(f, dict)}
+    if names & MOD_BUILD_FILES:
+        return True
+    if "gradle.properties" in names and names & {"build.gradle", "build.gradle.kts"}:
+        return True
+    return any(n.endswith(".jar") for n in names) and not any(n.endswith(PACKAGE_ENDINGS) for n in names)
+
+
 def entry(repo):
     """One store entry for a repository, or None when it doesn't belong in the store."""
     topics = repo.get("topics") or []
@@ -370,6 +386,10 @@ def entry(repo):
         "author": None, "link": None,
     }
     files = repo_files(repo["name"])
+    packaged = any(a.get("name", "").endswith(PACKAGE_ENDINGS) for a in (release or {}).get("assets") or [])
+    has_manifest = any((f.get("name") or "").lower() == MANIFEST for f in files)
+    if not packaged and not has_manifest and looks_like_mod(files):
+        return None  # a mod with no release yet (or one with only zips): the launcher's
     app["cover_url"] = cover_url(files)
     if release:
         app["tag"] = release.get("tag_name")
