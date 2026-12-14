@@ -1,0 +1,48 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# MCOS Store: looks for app updates in the background (mcos-store-check.timer, every hour)
+# and shows a notification when new ones are out. "Open MCOS Store" opens its Updates tab.
+# Each update is announced once; with no internet it quietly waits for the next hour.
+
+import os
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"))
+import mcos_store_catalog as catalog  # noqa: E402
+
+
+def main():
+    try:
+        apps, store_app = catalog.catalog(with_store=True)
+    except Exception:  # offline, GitHub trouble: next hour
+        return 0
+    catalog.save_list(apps, store_app)  # (the store then opens with this list)
+    ready = [a for a in apps + ([store_app] if store_app else []) if catalog.state(a) == "update"]
+    keys = [f"{a['repo']}@{a['version']}" for a in ready]
+    seen = catalog._load_json("notified.json") or []
+    try:
+        catalog._save_json("notified.json", keys)
+    except OSError:
+        pass
+    if not any(k not in seen for k in keys) or not shutil.which("notify-send"):
+        return 0
+    names = ", ".join(a["name"] for a in ready)
+    title = "1 update ready" if len(ready) == 1 else f"{len(ready)} updates ready"
+    base = ["notify-send", "--app-name=MCOS Store", "--icon=system-software-update"]
+    try:
+        answer = subprocess.run(base + ["--action=open=Open MCOS Store", title, names],
+                                capture_output=True, text=True, timeout=6 * 3600)
+        if answer.returncode != 0:  # an older notify-send without buttons
+            subprocess.run(base + [title, names + " · open the MCOS Store to update"], timeout=60)
+        elif answer.stdout.strip() == "open":
+            store = shutil.which("mcos-store") or "/usr/bin/mcos-store"
+            subprocess.Popen([store, "--updates"], start_new_session=True)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

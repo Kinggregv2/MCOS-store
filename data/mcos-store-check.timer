@@ -1,0 +1,10 @@
+[Unit]
+Description=MCOS Store: look for app updates every hour
+
+[Timer]
+OnStartupSec=5min
+OnUnitActiveSec=1h
+RandomizedDelaySec=2min
+
+[Install]
+WantedBy=timers.target
