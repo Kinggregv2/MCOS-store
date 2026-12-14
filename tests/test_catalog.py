@@ -116,6 +116,19 @@ class Catalog(unittest.TestCase):
             self.assertEqual(c.state(cool), "installed")
 
 
+class BuiltFor(unittest.TestCase):
+    def test_package_kind_file_wins(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "system"), "w") as f:
+                f.write("pacman\n")
+            with mock.patch.object(c, "__file__", os.path.join(tmp, "mcos_store_catalog.py")):
+                self.assertEqual(c._built_for(), "pacman")
+            with open(os.path.join(tmp, "system"), "w") as f:
+                f.write("nonsense")
+            with mock.patch.object(c, "__file__", os.path.join(tmp, "mcos_store_catalog.py")):
+                self.assertIsNone(c._built_for())
+
+
 class Cache(unittest.TestCase):
     def test_offline_uses_cache(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c, "CACHE", tmp):

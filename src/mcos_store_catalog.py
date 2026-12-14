@@ -67,7 +67,19 @@ def _system():
     return "rpm"
 
 
-SYSTEM = os.environ.get("MCOS_STORE_SYSTEM") or _system()
+def _built_for():
+    """The kind of package this build of the store was packaged as (written by each package's build)."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "system")) as f:
+            kind = f.read().strip()
+        return kind if kind in PATTERNS else None
+    except OSError:
+        return None
+
+
+# The store's own package decides: the Arch build installs Arch packages, the .rpm build
+# .rpm and the .deb build .deb. Run from the source, it goes by the system it runs on.
+SYSTEM = os.environ.get("MCOS_STORE_SYSTEM") or _built_for() or _system()
 
 MOD_TOPIC = "minecraft-mod"
 HIDDEN_TOPIC = "mcos-hidden"

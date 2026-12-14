@@ -58,8 +58,10 @@ Signed-in players can also ask GitHub 5000 questions an hour instead of 60.
 ## Building
 
 `.github/workflows/build.yml` tests the store and builds it as `.rpm` (MC OS, Fedora),
-`.deb` (Debian, Ubuntu) and Arch package on every push. Push a tag like `v1.0.0` to
-publish a release with all three.
+`.deb` (Debian, Ubuntu) and Arch package on every push. Every merge to `main` publishes
+a new release with all three by itself (v0.1.0, then v0.1.1, …). For a bigger version
+step, make the release on GitHub's Releases page (for example `v0.2.0`); the build adds
+the packages to it, and later merges continue from there.
 
 Install on Arch with `sudo pacman -U mcos-store-*.pkg.tar.zst`, on Debian/Ubuntu with
 `sudo apt install ./mcos-store_*.deb`, on Fedora with `sudo dnf install ./mcos-store-*.rpm`.

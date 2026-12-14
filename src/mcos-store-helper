@@ -12,9 +12,16 @@ export LANG=C.UTF-8 DEBIAN_FRONTEND=noninteractive
 
 stage() { echo "## $*"; }
 
-# Which package manager: the same choice as mcos_store_catalog._system()
+# Which package manager: the same choice as mcos_store_catalog (the store's own build first)
 system=
-if [[ -r /etc/os-release ]]; then
+for f in /usr/share/mcos-store/system "$(dirname -- "$0")/../share/mcos-store/system"; do
+    if [[ -r $f ]]; then
+        system=$(<"$f")
+        break
+    fi
+done
+[[ $system == @(rpm|deb|pacman) ]] || system=
+if [[ -z $system && -r /etc/os-release ]]; then
     ids=" $(. /etc/os-release; echo "${ID:-} ${ID_LIKE:-}") "
     case $ids in
         *" arch "*) system=pacman ;;
