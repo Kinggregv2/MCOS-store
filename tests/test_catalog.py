@@ -79,6 +79,8 @@ class Catalog(unittest.TestCase):
             {"name": "upcoming", "full_name": "MCOperatingSystem/upcoming", "description": None, "topics": []},
             {"name": "Their-Tool", "full_name": "MCOperatingSystem/Their-Tool", "description": "ARR", "topics": []},
             {"name": "Their-Pkg", "full_name": "MCOperatingSystem/Their-Pkg", "description": "ARR too", "topics": []},
+            {"name": "new-mod", "full_name": "MCOperatingSystem/new-mod", "description": "Unreleased", "topics": []},
+            {"name": "zip-mod", "full_name": "MCOperatingSystem/zip-mod", "description": "Zips", "topics": []},
             {"name": "mcos-launcher", "full_name": "MCOperatingSystem/mcos-launcher", "description": "Launcher", "topics": []},
         ]
         answers = {
@@ -98,6 +100,11 @@ class Catalog(unittest.TestCase):
             "/repos/MCOperatingSystem/Their-Tool/contents": [{"name": "mcos-store.json", "type": "file", "download_url": "u/m1"}],
             "/repos/MCOperatingSystem/Their-Pkg/releases/latest": None,
             "/repos/MCOperatingSystem/Their-Pkg/contents": [{"name": "mcos-store.json", "type": "file", "download_url": "u/m2"}],
+            "/repos/MCOperatingSystem/new-mod/releases/latest": None,
+            "/repos/MCOperatingSystem/new-mod/contents": [{"name": "stonecutter.gradle.kts", "type": "file"}],
+            "/repos/MCOperatingSystem/zip-mod/releases/latest": {"tag_name": "v1", "assets": [asset("pack.zip")]},
+            "/repos/MCOperatingSystem/zip-mod/contents": [{"name": "build.gradle", "type": "file"},
+                                                         {"name": "gradle.properties", "type": "file"}],
             "/repos/MCOperatingSystem/mcos-launcher/releases/latest": None,
             "/repos/MCOperatingSystem/mcos-launcher/contents": [{"name": "mcos-store.json", "type": "file", "download_url": "u/m3"}],
             "/repos/Kinggregv2/MCOS-launcher/releases/latest": {"tag_name": "v3.4", "assets": [

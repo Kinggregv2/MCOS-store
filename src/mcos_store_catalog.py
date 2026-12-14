@@ -375,6 +375,21 @@ def is_mod(repo, release):
     return any(n.endswith(".jar") for n in names) and not any(n.endswith(PACKAGE_ENDINGS) for n in names)
 
 
+# Top-folder files that only a Minecraft mod's source has (the store never needs them).
+MOD_BUILD_FILES = {"stonecutter.gradle", "stonecutter.gradle.kts", "stonecutter.properties.toml",
+                   "fabric.mod.json", "quilt.mod.json", "neoforge.mods.toml", "mods.toml"}
+
+
+def looks_like_mod(files):
+    """A mod's source: its build files, a Gradle build without any package, or a jar on its own."""
+    names = {(f.get("name") or "").lower() for f in files if isinstance(f, dict)}
+    if names & MOD_BUILD_FILES:
+        return True
+    if "gradle.properties" in names and names & {"build.gradle", "build.gradle.kts"}:
+        return True
+    return any(n.endswith(".jar") for n in names) and not any(n.endswith(PACKAGE_ENDINGS) for n in names)
+
+
 def _slim(release):
     """Only what the store needs from a release."""
     if not isinstance(release, dict):
@@ -407,6 +422,10 @@ def gather(repo, check_tag=True):
     if is_mod(repo, release):
         return None
     files = repo_files(repo["name"])
+    packaged = any(a.get("name", "").endswith(PACKAGE_ENDINGS) for a in (release or {}).get("assets") or [])
+    has_manifest = any((f.get("name") or "").lower() == MANIFEST for f in files)
+    if not packaged and not has_manifest and looks_like_mod(files):
+        return None  # a mod with no release yet (or one with only zips): the launcher's
     item["cover_url"] = cover_url(files)
     if not any(pick_package((release or {}).get("assets"), system) for system in PATTERNS):
         item["manifest"] = manifest(files)
