@@ -12,7 +12,7 @@ Every repository of the MCOperatingSystem organization is one app:
 | --- | --- |
 | Name | the repository's name |
 | Description | the repository's description (the "About" text) |
-| Cover picture | a file named `cover image` in the repository's top folder: `cover image.png`, `.jpg`, `.jpeg` or `.webp` (`cover-image` and `cover_image` work too). Shown 16:9, cropped to the middle. |
+| Cover picture | a file named `cover image` in the repository's top folder: `cover image.png`, `.jpg`, `.jpeg` or `.webp` (`cover-image` and `cover_image` work too). Shown 16:9, cropped to the middle. Without one, the store shows `data/no-cover.png`. |
 | Install / Update | the package in the repository's newest release that fits the computer: `.rpm` on MC OS and Fedora, `.deb` on Debian and Ubuntu, `.pkg.tar.zst` on Arch |
 
 - Put one package of each kind in each release, named the usual way for its kind:

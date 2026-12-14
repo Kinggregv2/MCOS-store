@@ -34,6 +34,8 @@ HELPER = os.environ.get("MCOS_STORE_HELPER") or next(
     (p for p in ("/usr/libexec/mcos-store-helper", "/usr/lib/mcos-store/mcos-store-helper") if os.path.exists(p)),
     "/usr/libexec/mcos-store-helper")
 GITHUB_APPS = "/usr/libexec/mcos-github-apps"
+# Shown when a repository has no "cover image" (drawn by the MC OS maintainer)
+NO_COVER = os.path.join(os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"), "no-cover.png")
 CARD_WIDTH = 300
 COVER_HEIGHT = CARD_WIDTH * 9 // 16
 
@@ -71,6 +73,8 @@ class Card(QFrame):
         self.cover.setFixedSize(CARD_WIDTH - 2, COVER_HEIGHT)
         self.cover.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.cover)
+        if os.path.exists(NO_COVER):
+            self.set_cover(NO_COVER, fit=True)
 
         inner = QVBoxLayout()
         inner.setContentsMargins(12, 4, 12, 0)
@@ -121,9 +125,13 @@ class Card(QFrame):
         self.busy = False
         self.refresh()
 
-    def set_cover(self, path):
+    def set_cover(self, path, fit=False):
         pix = QPixmap(path)
         if pix.isNull():
+            return
+        if fit:  # the whole picture, in the middle
+            self.cover.setPixmap(pix.scaled(self.cover.size(), Qt.AspectRatioMode.KeepAspectRatio,
+                                            Qt.TransformationMode.SmoothTransformation))
             return
         pix = pix.scaled(self.cover.size(), Qt.AspectRatioMode.KeepAspectRatioByExpanding,
                          Qt.TransformationMode.SmoothTransformation)

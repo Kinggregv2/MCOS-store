@@ -30,6 +30,7 @@ install -Dm755 src/mcos-store-helper %{buildroot}%{_libexecdir}/mcos-store-helpe
 install -Dm644 src/mcos_store_catalog.py %{buildroot}%{_datadir}/mcos-store/mcos_store_catalog.py
 install -Dm644 src/mcos_store_github.py %{buildroot}%{_datadir}/mcos-store/mcos_store_github.py
 echo rpm > %{buildroot}%{_datadir}/mcos-store/system
+install -Dm644 data/no-cover.png %{buildroot}%{_datadir}/mcos-store/no-cover.png
 install -Dm644 data/mcos-store.desktop %{buildroot}%{_datadir}/applications/mcos-store.desktop
 install -Dm644 data/org.mcos.store.policy %{buildroot}%{_datadir}/polkit-1/actions/org.mcos.store.policy
 
