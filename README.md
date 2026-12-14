@@ -63,8 +63,8 @@ installs the app itself and shows Update when you raise `version`:
 }
 ```
 
-For an app whose GitHub project is outside the organization
-), a repository in the organization with a cover, a description and this file is
+For an app whose GitHub project is outside the organization,
+a repository in the organization with a cover, a description and this file is
 enough; the store takes the packages from that project's newest release and updates it
 like any other app:
 
