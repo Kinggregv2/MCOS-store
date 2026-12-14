@@ -212,6 +212,26 @@ def latest_tag(full_name):
     return urllib.parse.unquote(final.split(marker, 1)[1]) if marker in final else ""
 
 
+def web_release(full_name, tag):
+    """A release's files, read from its github.com page (not GitHub's API, so it works
+    while the API's 60-an-hour limit is used up), or None."""
+    url = f"https://github.com/{full_name}/releases/expanded_assets/{quote(tag)}"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            page = r.read().decode("utf-8", "replace")
+    except (urllib.error.URLError, OSError, ValueError):
+        return None
+    prefix = f"/{full_name}/releases/download/"
+    assets, seen = [], set()
+    for href in re.findall(r'href="([^"]+)"', page):
+        if href.lower().startswith(prefix.lower()) and href not in seen:
+            seen.add(href)
+            assets.append({"name": urllib.parse.unquote(href.rsplit("/", 1)[1]),
+                           "browser_download_url": "https://github.com" + href, "size": 0})
+    return {"tag_name": tag, "assets": assets} if assets else None
+
+
 def latest_release(repo_name, full_name=None):
     """The newest release. What GitHub's API said in the last half hour is used, unless
     github.com already shows a newer release: then it's asked again right away, so a new
@@ -460,7 +480,9 @@ def refresh_app(app):
     try:
         release = fetch_json(f"/repos/{owner}/{quote(name)}/releases/latest", fresh=True)
     except StoreError:
-        return app
+        release = web_release(f"{owner}/{name}", tag) if tag else None
+        if not release:
+            return app
     picked = pick_package((release or {}).get("assets"))
     if picked and picked[1] == app["package"]:
         asset, _, app["version"] = picked
@@ -552,8 +574,8 @@ def _newer(items):
             return
         try:
             item[key] = _slim(fetch_json(f"/repos/{full_name}/releases/latest", fresh=True))
-        except StoreError:
-            pass
+        except StoreError:  # the API's limit: the release's own page instead
+            item[key] = web_release(full_name, tag) or old
 
     jobs = []
     for item in items:

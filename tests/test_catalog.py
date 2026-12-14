@@ -172,8 +172,21 @@ class Catalog(unittest.TestCase):
     def test_index_api_limited_keeps_file(self):
         index = json.loads(json.dumps(c.build_index()))
         with mock.patch.object(c, "read_index", return_value=index), mock.patch.object(c, "latest_tag", return_value="v9"), \
-                mock.patch.object(c, "fetch_json", side_effect=c.StoreError("limit")):
+                mock.patch.object(c, "fetch_json", side_effect=c.StoreError("limit")), \
+                mock.patch.object(c, "web_release", return_value=None):
             self.assertEqual(c.catalog()[0]["version"], "1.2-1.fc45")
+
+    def test_index_api_limited_reads_web_page(self):
+        index = json.loads(json.dumps(c.build_index()))
+        page = {"tag_name": "v1.3", "assets": [asset("cool-app-1.3-1.fc45.noarch.rpm")]}
+
+        def tag(full_name):
+            return "v1.3" if full_name.endswith("Cool-App") else None
+        with mock.patch.object(c, "read_index", return_value=index), mock.patch.object(c, "latest_tag", side_effect=tag), \
+                mock.patch.object(c, "fetch_json", side_effect=c.StoreError("limit")), \
+                mock.patch.object(c, "web_release", return_value=page) as w:
+            self.assertEqual(c.catalog()[0]["version"], "1.3-1.fc45")
+        w.assert_called_once_with("MCOperatingSystem/Cool-App", "v1.3")
 
     def test_state(self):
         cool = c.catalog()[0]
