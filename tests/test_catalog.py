@@ -84,19 +84,19 @@ class Catalog(unittest.TestCase):
             "/orgs/MCOperatingSystem/repos?type=public&sort=full_name&per_page=100&page=1": repos,
             "/repos/MCOperatingSystem/Cool-App/releases/latest":
                 {"tag_name": "v1.2", "assets": [asset("cool-app-1.2-1.fc45.noarch.rpm")]},
-            "/repos/MCOperatingSystem/Cool-App/contents/": [
+            "/repos/MCOperatingSystem/Cool-App/contents": [
                 {"name": "README.md", "type": "file", "download_url": "u/readme"},
                 {"name": "Cover Image.jpg", "type": "file", "download_url": "u/cover.jpg"},
                 {"name": "cover image.png", "type": "file", "download_url": "u/cover.png"},
             ],
             "/repos/MCOperatingSystem/some-mod/releases/latest": {"tag_name": "v1", "assets": [asset("m.jar")]},
-            "/repos/MCOperatingSystem/some-mod/contents/": [],
+            "/repos/MCOperatingSystem/some-mod/contents": [],
             "/repos/MCOperatingSystem/upcoming/releases/latest": None,
-            "/repos/MCOperatingSystem/upcoming/contents/": [{"name": "cover-image", "type": "file", "download_url": "u/c"}],
+            "/repos/MCOperatingSystem/upcoming/contents": [{"name": "cover-image", "type": "file", "download_url": "u/c"}],
             "/repos/MCOperatingSystem/Their-Tool/releases/latest": None,
-            "/repos/MCOperatingSystem/Their-Tool/contents/": [{"name": "mcos-store.json", "type": "file", "download_url": "u/m1"}],
+            "/repos/MCOperatingSystem/Their-Tool/contents": [{"name": "mcos-store.json", "type": "file", "download_url": "u/m1"}],
             "/repos/MCOperatingSystem/Their-Pkg/releases/latest": None,
-            "/repos/MCOperatingSystem/Their-Pkg/contents/": [{"name": "mcos-store.json", "type": "file", "download_url": "u/m2"}],
+            "/repos/MCOperatingSystem/Their-Pkg/contents": [{"name": "mcos-store.json", "type": "file", "download_url": "u/m2"}],
         }
         files = {
             "u/m1": {"author": "Someone", "link": "https://someone.example/download"},
