@@ -233,6 +233,10 @@ def repo_files(repo_name):
 # MANIFEST: mcos-store.json, for an app whose files the organization doesn't host.
 #   {
 #     "author": "Who made it",                          (optional, shown on the card)
+#     "releases": "owner/repo",                         (optional) a GitHub repository outside the
+#                                                       organization whose newest release has the
+#                                                       packages: installed and updated like an
+#                                                       app of the organization
 #     "link": "https://their.site/download",            the maker's download page
 #     "package": "their-app",                           (with "packages") the package's name
 #     "version": "1.2.0-1",                             (with "packages") the version they link to
@@ -378,8 +382,18 @@ def entry(repo):
             asset, app["package"], app["version"] = picked
             app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"],
                             "size": asset.get("size", 0)}
+    data = manifest(files) if not app["asset"] else None
+    source = (data or {}).get("releases")
+    if isinstance(source, str) and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", source):
+        release = latest_release(None, source)
+        picked = pick_package((release or {}).get("assets"))
+        if picked:
+            asset, app["package"], app["version"] = picked
+            app["tag"] = release.get("tag_name")
+            app["release_repo"] = source
+            app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"],
+                            "size": asset.get("size", 0)}
     if not app["asset"]:
-        data = manifest(files)
         if data:
             app["author"] = data.get("author") if isinstance(data.get("author"), str) else None
             app["link"] = _web_link(data.get("link"))
@@ -396,7 +410,7 @@ def refresh_app(app):
     again, past the saved answer). Apps from a maker's own links stay as they are."""
     if not app.get("asset") or "github.com/" not in app["asset"]["url"]:
         return app
-    owner, _, name = app["repo"].partition("/")
+    owner, _, name = (app.get("release_repo") or app["repo"]).partition("/")
     try:
         release = fetch_json(f"/repos/{owner}/{quote(name)}/releases/latest", fresh=True)
     except StoreError:
