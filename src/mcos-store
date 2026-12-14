@@ -14,18 +14,19 @@ import os
 import subprocess
 import sys
 import threading
+import time
 
 sys.path.insert(0, os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"))
 import mcos_store_catalog as catalog  # noqa: E402
 import mcos_store_github as github  # noqa: E402
 
 from PyQt6.QtCore import QObject, QProcess, Qt, QTimer, pyqtSignal  # noqa: E402
-from PyQt6.QtCore import QUrl  # noqa: E402
+from PyQt6.QtCore import QSettings, QStandardPaths, QUrl  # noqa: E402
 from PyQt6.QtGui import QDesktopServices, QFont, QIcon, QPixmap  # noqa: E402
 from PyQt6.QtWidgets import (  # noqa: E402
-    QApplication, QDialog, QDialogButtonBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
+    QApplication, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QProgressBar,
-    QPushButton, QScrollArea, QSizePolicy, QTabBar, QVBoxLayout, QWidget,
+    QPushButton, QScrollArea, QSizePolicy, QTabBar, QToolButton, QVBoxLayout, QWidget,
 )
 
 APP_NAME = "MCOS Store"
@@ -49,6 +50,7 @@ class Signals(QObject):
     download_failed = pyqtSignal(str, str)
     download_progress = pyqtSignal(str, int, int)
     signed_in = pyqtSignal(str)           # GitHub login name ("" when the saved sign-in was gone)
+    source_done = pyqtSignal(str, str, str)  # repo, saved file ("" when it failed), message
 
 
 def background(fn, *args):
@@ -121,12 +123,23 @@ class Card(QFrame):
         buttons.addWidget(self.update_button)
         buttons.addWidget(self.remove)
         inner.addLayout(buttons)
+        # Advanced mode only: report a bug, download the source code
+        self.advanced = QWidget()
+        row = QHBoxLayout(self.advanced)
+        row.setContentsMargins(0, 0, 0, 0)
         self.report = QPushButton(QIcon.fromTheme("tools-report-bug"), "Report a bug")
         self.report.setFlat(True)
         self.report.clicked.connect(lambda: self.store.report_bug(
             self.app["repo"], self.app["name"], catalog.installed_version(self.app["package"])))
-        self.report.setVisible(github.can_sign_in())
-        inner.addWidget(self.report, 0, Qt.AlignmentFlag.AlignLeft)
+        self.source = QPushButton(QIcon.fromTheme("document-save"), "Source code")
+        self.source.setFlat(True)
+        self.source.setToolTip("Download this app's source code")
+        self.source.clicked.connect(lambda: self.store.download_source(self))
+        row.addWidget(self.report)
+        row.addWidget(self.source)
+        row.addStretch(1)
+        self.advanced.setVisible(store.advanced)
+        inner.addWidget(self.advanced)
         layout.addLayout(inner, 1)
 
         self.busy = False
@@ -176,6 +189,9 @@ class Card(QFrame):
         else:
             self.main.setText("Open" if catalog.launchers(self.app["package"]) else "Installed")
             self.note.setText(f"Installed · version {have}" + where)
+        if self.app.get("gone"):
+            self.update_button.hide()
+            self.note.setText(f"Installed · version {have} · no longer in the store")
         if self.done_text and self.state == "installed":  # what the last click did, so it's clear it worked
             self.note.setText(self.done_text)
         self.update_enabled()
@@ -374,6 +390,7 @@ class Store(QMainWindow):
         self.cards = []
         self.working = False
         self.columns = 0
+        self.loading = False
 
         self.sig = Signals()
         self.sig.loaded.connect(self.loaded)
@@ -401,12 +418,30 @@ class Store(QMainWindow):
         self.search.textChanged.connect(self.relayout)
         top.addWidget(self.search)
         self.reload_button = QPushButton(QIcon.fromTheme("view-refresh"), "Check for updates")
-        self.reload_button.clicked.connect(lambda: self.load(fresh=True))
+        self.reload_button.clicked.connect(self.load)
         top.addWidget(self.reload_button)
         self.account = QPushButton(QIcon.fromTheme("im-user"), "Sign in to GitHub")
         self.account.clicked.connect(self.account_clicked)
         self.account.setVisible(github.can_sign_in())
         top.addWidget(self.account)
+        self.settings = QSettings("MCOS", "mcos-store")
+        self.advanced = self.settings.value("advanced", False, type=bool)
+        self.more = QToolButton()
+        self.more.setIcon(QIcon.fromTheme("application-menu", QIcon.fromTheme("open-menu")))
+        self.more.setText("☰")
+        self.more.setToolTip("More")
+        self.more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        more_menu = QMenu(self)
+        self.advanced_action = more_menu.addAction("Advanced mode")
+        self.advanced_action.setCheckable(True)
+        self.advanced_action.setChecked(self.advanced)
+        self.advanced_action.setToolTip("Shows Report a bug and Source code on every app")
+        self.advanced_action.toggled.connect(self.set_advanced)
+        self.store_bug_action = more_menu.addAction(QIcon.fromTheme("tools-report-bug"), "Report a bug in the MCOS Store",
+                                                    lambda: self.report_bug(github.STORE_REPO, APP_NAME, None))
+        self.store_bug_action.setVisible(self.advanced)
+        self.more.setMenu(more_menu)
+        top.addWidget(self.more)
         outer.addLayout(top)
 
         # All apps / Installed / Updates
@@ -420,6 +455,11 @@ class Store(QMainWindow):
         self.status = QLabel()
         self.status.setWordWrap(True)
         outer.addWidget(self.status)
+        self.notice = QLabel()  # "no internet: showing the saved list"
+        self.notice.setObjectName("note")
+        self.notice.setWordWrap(True)
+        self.notice.hide()
+        outer.addWidget(self.notice)
 
         # "Updates are ready" bar, with one button for all of them
         self.updates = QFrame()
@@ -464,6 +504,11 @@ class Store(QMainWindow):
             catalog.token = token
             self.account.setText("Signed in")
             background(self.check_login, token)
+        self.sig.source_done.connect(self.source_done)
+        self.pending = None  # a list that came in while an app was installing
+        saved = catalog.saved_list()
+        if saved:  # what was there last time, at once (also with no internet)
+            self.loaded(saved[0], saved[1], saved=True)
         QTimer.singleShot(0, self.load)
         # look for new versions every half hour while the store is open
         self.recheck = QTimer(self)
@@ -486,8 +531,6 @@ class Store(QMainWindow):
         self.account.setText(login if login else "Sign in to GitHub")
         if login:
             menu = QMenu(self)
-            menu.addAction(QIcon.fromTheme("tools-report-bug"), "Report a bug in the MCOS Store",
-                           lambda: self.report_bug(github.STORE_REPO, APP_NAME, None))
             menu.addAction(QIcon.fromTheme("system-log-out"), "Sign out", self.sign_out)
             self.account.setMenu(menu)
         else:
@@ -511,7 +554,55 @@ class Store(QMainWindow):
         catalog.token = None
         self.got_login("")
 
+    def set_advanced(self, on):
+        self.advanced = on
+        self.settings.setValue("advanced", on)
+        self.store_bug_action.setVisible(on)
+        for card in self.all_cards():
+            card.advanced.setVisible(on)
+
+    def all_cards(self):
+        return self.cards + ([self.store_card] if self.store_card else [])
+
+    def download_source(self, card):
+        repo = card.app.get("release_repo") or card.app["repo"]
+        tag = card.app.get("tag") if card.app.get("asset") and "github.com/" in card.app["asset"]["url"] else None
+        name = f"{card.app['name']}-{tag or 'latest'}-source.zip"
+        folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation) or os.path.expanduser("~")
+        target, _ = QFileDialog.getSaveFileName(self, "Save the source code", os.path.join(folder, name), "Zip (*.zip)")
+        if not target:
+            return
+        card.source.setEnabled(False)
+        card.source.setText("Downloading…")
+
+        def work():
+            try:
+                catalog.download_source(repo, tag, target)
+                self.sig.source_done.emit(card.app["repo"], target, "")
+            except catalog.StoreError as err:
+                self.sig.source_done.emit(card.app["repo"], "", str(err))
+        background(work)
+
+    def source_done(self, repo, path, message):
+        card = self.card_for(repo)
+        if card:
+            card.source.setEnabled(True)
+            card.source.setText("Source code")
+        if not path:
+            QMessageBox.warning(self, APP_NAME, f"The source code wasn't downloaded.\n\n{message}")
+            return
+        box = QMessageBox(QMessageBox.Icon.Information, APP_NAME,
+                          f"Saved the source code to\n{path}", parent=self)
+        show = box.addButton("Show in folder", QMessageBox.ButtonRole.ActionRole)
+        box.addButton(QMessageBox.StandardButton.Close)
+        box.exec()
+        if box.clickedButton() is show:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(path)))
+
     def report_bug(self, repo, name, version):
+        if not github.can_sign_in():  # no sign-in set up: GitHub's own bug form, in the web browser
+            QDesktopServices.openUrl(QUrl(f"https://github.com/{repo}/issues/new"))
+            return
         token = github.load_token()
         if not token:
             if QMessageBox.question(self, APP_NAME, "To report a bug, sign in to GitHub first. "
@@ -525,51 +616,82 @@ class Store(QMainWindow):
     # ------------------------------------------------------------------ the list
 
     def load(self, fresh=False):
+        if self.loading:
+            return
+        self.loading = True
         self.reload_button.setEnabled(False)
-        self.status.setText("Looking at apps…")
+        self.status.setText("Checking for new apps and updates…" if self.cards else "Looking at apps…")
         self.status.show()
 
         def work():
-            catalog.fresh_only = fresh
             try:
-                apps = catalog.catalog(progress=self.sig.progress.emit)
+                apps, store_app = catalog.catalog(progress=self.sig.progress.emit, with_store=True)
             except catalog.StoreError as err:
                 self.sig.failed.emit(str(err))
                 return
             except Exception as err:  # a bug shouldn't leave the window waiting forever
                 self.sig.failed.emit(f"Something went wrong: {err}")
                 return
-            finally:
-                catalog.fresh_only = False
-            # (when the store is listed in the organization, its own card is that listing)
-            listed = any(a.get("package") == catalog.STORE_PACKAGE for a in apps)
-            self.sig.loaded.emit(apps, None if listed else catalog.store_update())
+            catalog.save_list(apps, store_app)
+            self.sig.loaded.emit(apps, store_app)
         background(work)
 
     def failed(self, message):
+        self.loading = False
         self.reload_button.setEnabled(True)
-        self.status.setText(message)
+        saved = catalog.saved_list()
+        if self.cards or saved:
+            # (never an error over a list that works: installed apps still open and remove)
+            when = time.strftime("%H:%M", time.localtime(saved[2])) if saved and saved[2] else None
+            self.notice.setText("Couldn't check for new apps right now (no internet?). "
+                                + (f"Showing the list from {when}. " if when else "")
+                                + "Installed apps work as usual. The store tries again by itself.")
+            self.notice.show()
+            self.relayout()
+            QTimer.singleShot(5 * 60 * 1000, lambda: None if self.working else self.load())
+            return
+        self.status.setText(message + "\n\nThe store tries again by itself in a few minutes, "
+                            "or press Check for updates.")
+        self.status.show()
+        QTimer.singleShot(3 * 60 * 1000, lambda: None if self.working or self.cards else self.load())
 
-    def loaded(self, apps, store_app=None):
-        self.reload_button.setEnabled(True)
-        for card in self.cards + ([self.store_card] if self.store_card else []):
+    def loaded(self, apps, store_app=None, saved=False):
+        if not saved:
+            self.loading = False
+            self.reload_button.setEnabled(True)
+            self.notice.hide()
+        if self.working:  # don't pull the cards from under an install: after it
+            self.pending = (apps, store_app)
+            return
+        self.pending = None
+        for card in self.all_cards():
             card.setParent(None)
             card.deleteLater()
-        self.cards = [Card(self, app) for app in apps]
+        # apps the store installed that left the list: still shown under Installed
+        listed = {a["repo"] for a in apps}
+        gone = [dict(a, gone=True) for a in catalog.known_installed() if a["repo"] not in listed
+                and a.get("package") != catalog.STORE_PACKAGE]
+        self.cards = [Card(self, app) for app in apps + gone]
         # the store itself: shown under Installed and Updates
         self.store_card = Card(self, store_app) if store_app else None
         if self.store_card:
             self.store_card.hide()
         self.show_updates()
         if apps:
-            self.status.hide()
+            if not saved:
+                self.status.hide()
         else:
             self.status.setText("No apps yet.")
         self.columns = 0
         self.relayout()
-        for app in apps:
-            if app["cover_url"]:
-                background(self.fetch_cover, app["repo"], app["cover_url"])
+        for card in self.all_cards():
+            url = card.app.get("cover_url")
+            if url:
+                path = catalog.saved_cover(url)
+                if path:
+                    card.set_cover(path)
+                if not saved or not path:
+                    background(self.fetch_cover, card.app["repo"], url)
 
     def fetch_cover(self, repo, url):
         path = catalog.cover_file(url)
@@ -577,7 +699,7 @@ class Store(QMainWindow):
             self.sig.cover.emit(repo, path)
 
     def got_cover(self, repo, path):
-        for card in self.cards:
+        for card in self.all_cards():
             if card.app["repo"] == repo:
                 card.set_cover(path)
 
@@ -589,7 +711,7 @@ class Store(QMainWindow):
         tab = self.tabs.currentIndex()
         every = self.cards + ([self.store_card] if self.store_card else [])
         if tab == 0:
-            pool = self.cards
+            pool = [c for c in self.cards if not c.app.get("gone")]
         elif tab == 1:
             pool = [c for c in every if c.state in ("installed", "update")]
         else:
@@ -671,6 +793,7 @@ class Store(QMainWindow):
         if ok:
             now = catalog.installed_version(card.app["package"])
             card.done_text = f"✓ {'Updated' if updating else 'Installed'} just now · version {now}"
+            catalog.remember_installed(card.app)  # so it stays listed under Installed, also offline
             # MC-OS Update keeps it updated too, from the same GitHub project
             if catalog.SYSTEM == "rpm" and os.access(GITHUB_APPS, os.X_OK):
                 subprocess.Popen([GITHUB_APPS, "remember", path, "rpm"], start_new_session=True)
@@ -706,6 +829,9 @@ class Store(QMainWindow):
                                     "again to use the new version.")
         if self.queue:
             self.next_update()
+            return
+        if self.pending:
+            self.loaded(*self.pending)
             return
         self.show_updates()
         self.relayout()

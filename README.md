@@ -63,13 +63,13 @@ installs the app itself and shows Update when you raise `version`:
 }
 ```
 
-For an app whose GitHub project is outside the organization (for example the MCOS
-launcher), a repository in the organization with a cover, a description and this file is
+For an app whose GitHub project is outside the organization,
+a repository in the organization with a cover, a description and this file is
 enough; the store takes the packages from that project's newest release and updates it
 like any other app:
 
 ```json
-{ "releases": "Kinggregv2/MCOS-launcher" }
+{ "releases": "SomeMaker/their-app" }
 ```
 
 `package` is the package's own name and `version` its own version (as `rpm -q`,

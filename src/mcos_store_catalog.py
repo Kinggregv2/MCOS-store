@@ -15,9 +15,8 @@ hand out the files) get a repository with just a cover image, a description and 
 named "mcos-store.json" (see MANIFEST below): the store links to the maker's own download
 page, or installs straight from the maker's links when the file gives them.
 
-Repositories that are Minecraft mods (topic "minecraft-mod", a newest release with
-.jar files and no package, or no package and a mod's build files in the top folder) belong
-to the MCOS launcher and are left out here. The topic
+Repositories that are Minecraft mods (topic "minecraft-mod", or a newest release with
+.jar files and no package) belong to the MCOS launcher and are left out here. The topic
 "mcos-hidden" leaves a repository out of both.
 
 No Qt in here, so it can be tested on its own.
@@ -148,7 +147,7 @@ def fetch(url, accept="application/vnd.github+json", fresh=False):
         headers["If-None-Match"] = meta["etag"]
     req = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=15) as r:
             new_body = r.read()
             _write_cache(url, {"etag": r.headers.get("ETag"), "missing": False, "time": time.time()}, new_body)
             return new_body
@@ -211,6 +210,26 @@ def latest_tag(full_name):
         return None
     marker = "/releases/tag/"
     return urllib.parse.unquote(final.split(marker, 1)[1]) if marker in final else ""
+
+
+def web_release(full_name, tag):
+    """A release's files, read from its github.com page (not GitHub's API, so it works
+    while the API's 60-an-hour limit is used up), or None."""
+    url = f"https://github.com/{full_name}/releases/expanded_assets/{quote(tag)}"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            page = r.read().decode("utf-8", "replace")
+    except (urllib.error.URLError, OSError, ValueError):
+        return None
+    prefix = f"/{full_name}/releases/download/"
+    assets, seen = [], set()
+    for href in re.findall(r'href="([^"]+)"', page):
+        if href.lower().startswith(prefix.lower()) and href not in seen:
+            seen.add(href)
+            assets.append({"name": urllib.parse.unquote(href.rsplit("/", 1)[1]),
+                           "browser_download_url": "https://github.com" + href, "size": 0})
+    return {"tag_name": tag, "assets": assets} if assets else None
 
 
 def latest_release(repo_name, full_name=None):
@@ -371,30 +390,69 @@ def looks_like_mod(files):
     return any(n.endswith(".jar") for n in names) and not any(n.endswith(PACKAGE_ENDINGS) for n in names)
 
 
-def entry(repo):
-    """One store entry for a repository, or None when it doesn't belong in the store."""
+def _slim(release):
+    """Only what the store needs from a release."""
+    if not isinstance(release, dict):
+        return None
+    return {"tag_name": release.get("tag_name"),
+            "assets": [{"name": a.get("name", ""), "browser_download_url": a.get("browser_download_url"),
+                        "size": a.get("size", 0)} for a in release.get("assets") or []]}
+
+
+def _source(data):
+    source = (data or {}).get("releases")
+    if isinstance(source, str) and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", source):
+        return source
+    return None
+
+
+def gather(repo, check_tag=True):
+    """Everything GitHub knows about one repository that the store needs (an "item" of the
+    app list file), or None when the repository doesn't belong in the store."""
     topics = repo.get("topics") or []
     if repo.get("archived") or repo.get("private") or HIDDEN_TOPIC in topics or MOD_TOPIC in topics:
         return None
     if repo["name"].startswith("."):  # .github: the organization's profile
         return None
-    release = latest_release(repo["name"])
+    get = latest_release if check_tag else _api_release
+    release = get(repo["name"])
+    item = {"name": repo["name"], "full_name": repo["full_name"], "description": repo.get("description") or "",
+            "html_url": repo.get("html_url", ""), "topics": topics, "release": _slim(release),
+            "cover_url": None, "manifest": None, "source": None}
     if is_mod(repo, release):
         return None
-    app = {
-        "name": repo["name"],
-        "repo": repo["full_name"],
-        "description": repo.get("description") or "",
-        "url": repo.get("html_url", ""),
-        "tag": None, "asset": None, "package": None, "version": None,
-        "author": None, "link": None,
-    }
     files = repo_files(repo["name"])
     packaged = any(a.get("name", "").endswith(PACKAGE_ENDINGS) for a in (release or {}).get("assets") or [])
     has_manifest = any((f.get("name") or "").lower() == MANIFEST for f in files)
     if not packaged and not has_manifest and looks_like_mod(files):
         return None  # a mod with no release yet (or one with only zips): the launcher's
-    app["cover_url"] = cover_url(files)
+    item["cover_url"] = cover_url(files)
+    if not any(pick_package((release or {}).get("assets"), system) for system in PATTERNS):
+        item["manifest"] = manifest(files)
+        source = _source(item["manifest"])
+        if source:
+            item["source"] = _slim(get(None, source))
+    return item
+
+
+def _api_release(repo_name, full_name=None):
+    return fetch_json(f"/repos/{full_name or ORG + '/' + repo_name}/releases/latest")
+
+
+def assemble(item):
+    """The store entry (an app) for one item of the app list, for this computer, or None."""
+    if not item or is_mod(item, item.get("release")):
+        return None
+    app = {
+        "name": item["name"],
+        "repo": item["full_name"],
+        "description": item.get("description") or "",
+        "url": item.get("html_url", ""),
+        "cover_url": item.get("cover_url"),
+        "tag": None, "asset": None, "package": None, "version": None,
+        "author": None, "link": None,
+    }
+    release = item.get("release")
     if release:
         app["tag"] = release.get("tag_name")
         picked = pick_package(release.get("assets"))
@@ -402,10 +460,10 @@ def entry(repo):
             asset, app["package"], app["version"] = picked
             app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"],
                             "size": asset.get("size", 0)}
-    data = manifest(files) if not app["asset"] else None
-    source = (data or {}).get("releases")
-    if isinstance(source, str) and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", source):
-        release = latest_release(None, source)
+    data = item.get("manifest") if not app["asset"] else None
+    source = _source(data)
+    if source:
+        release = item.get("source")
         picked = pick_package((release or {}).get("assets"))
         if picked:
             asset, app["package"], app["version"] = picked
@@ -413,16 +471,20 @@ def entry(repo):
             app["release_repo"] = source
             app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"],
                             "size": asset.get("size", 0)}
-    if not app["asset"]:
-        if data:
-            app["author"] = data.get("author") if isinstance(data.get("author"), str) else None
-            app["link"] = _web_link(data.get("link"))
-            direct = external_package(data)
-            if direct:
-                app["package"], app["version"], file_name, url = direct
-                app["asset"] = {"name": file_name, "url": url, "size": 0}
-                app["tag"] = app["version"]
+    if not app["asset"] and isinstance(data, dict):
+        app["author"] = data.get("author") if isinstance(data.get("author"), str) else None
+        app["link"] = _web_link(data.get("link"))
+        direct = external_package(data)
+        if direct:
+            app["package"], app["version"], file_name, url = direct
+            app["asset"] = {"name": file_name, "url": url, "size": 0}
+            app["tag"] = app["version"]
     return app
+
+
+def entry(repo):
+    """One store entry for a repository, or None when it doesn't belong in the store."""
+    return assemble(gather(repo))
 
 
 def refresh_app(app):
@@ -431,10 +493,15 @@ def refresh_app(app):
     if not app.get("asset") or "github.com/" not in app["asset"]["url"]:
         return app
     owner, _, name = (app.get("release_repo") or app["repo"]).partition("/")
+    tag = latest_tag(f"{owner}/{name}")
+    if tag is not None and tag == app.get("tag"):
+        return app  # already the newest: no need to ask GitHub's API
     try:
         release = fetch_json(f"/repos/{owner}/{quote(name)}/releases/latest", fresh=True)
     except StoreError:
-        return app
+        release = web_release(f"{owner}/{name}", tag) if tag else None
+        if not release:
+            return app
     picked = pick_package((release or {}).get("assets"))
     if picked and picked[1] == app["package"]:
         asset, _, app["version"] = picked
@@ -447,13 +514,14 @@ STORE_REPO = "Kinggregv2/MCOS-store"
 STORE_PACKAGE = "mcos-store"
 
 
-def store_update():
+def store_update(release=None):
     """The MCOS Store itself as an app entry (when it's installed as a package), or None.
     Its card shows Update when a newer store is out."""
-    try:
-        release = latest_release(None, STORE_REPO)
-    except StoreError:
-        return None
+    if release is None:
+        try:
+            release = latest_release(None, STORE_REPO)
+        except StoreError:
+            return None
     picked = pick_package((release or {}).get("assets"))
     if not picked or picked[1] != STORE_PACKAGE:
         return None
@@ -466,23 +534,182 @@ def store_update():
                                     "size": asset.get("size", 0)}}
 
 
-def catalog(progress=None):
-    """Every app of the organization, sorted by name."""
+# ---------------------------------------------------------------------------- the app list file
+#
+# GitHub's API answers a computer only 60 questions an hour, and a store with many apps
+# needs dozens. So a scheduled job of the store's own repository (.github/workflows/index.yml,
+# tools/build-index.py) asks them for everybody every few minutes and publishes the answers
+# as one file. The store reads that file (raw.githubusercontent.com: not part of the limit),
+# then asks github.com itself (also not part of it) whether a release came out since.
+
+INDEX_URL = os.environ.get("MCOS_STORE_INDEX",
+                           "https://raw.githubusercontent.com/Kinggregv2/MCOS-store/index/index.json")
+INDEX_VERSION = 1
+
+
+def build_index(progress=None):
+    """The app list file's contents (made by the scheduled job, signed in with its token)."""
+    items = []
     repos = org_repos()
-    apps = []
     for i, repo in enumerate(repos):
         if progress:
             progress(i, len(repos))
         try:
-            app = entry(repo)
+            item = gather(repo, check_tag=False)
         except StoreError:
             raise
         except Exception:  # one odd repository mustn't hide the others
             continue
-        if app:
-            apps.append(app)
+        if item:
+            items.append(item)
+    items.sort(key=lambda it: it["name"].lower())
+    return {"version": INDEX_VERSION, "org": ORG, "apps": items,
+            "store": _slim(_api_release(None, STORE_REPO))}
+
+
+def read_index():
+    """The published app list file, or None when it can't be had."""
+    try:
+        body = fetch(INDEX_URL, accept="application/json", fresh=True)
+        data = json.loads(body) if body else None
+    except (StoreError, ValueError):
+        return None
+    if not isinstance(data, dict) or data.get("version") != INDEX_VERSION or not isinstance(data.get("apps"), list):
+        return None
+    return data
+
+
+def _newer(items):
+    """Asks github.com (not the API) for each app's newest release, in parallel; the few
+    that changed since the file was made are read from the API right away. When the API
+    can't answer (limit, offline), the file's answer stays."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(pair):
+        item, key, full_name = pair
+        old = item.get(key)
+        tag = latest_tag(full_name)
+        if tag is None or tag == ((old or {}).get("tag_name") or ""):
+            return
+        try:
+            item[key] = _slim(fetch_json(f"/repos/{full_name}/releases/latest", fresh=True))
+        except StoreError:  # the API's limit: the release's own page instead
+            item[key] = web_release(full_name, tag) or old
+
+    jobs = []
+    for item in items:
+        if not isinstance(item, dict) or not item.get("full_name"):
+            continue
+        jobs.append((item, "release", item["full_name"]))
+        source = _source(item.get("manifest"))
+        if source:
+            jobs.append((item, "source", source))
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(one, jobs))
+
+
+def catalog(progress=None, with_store=False):
+    """Every app of the organization, sorted by name (and, with with_store, the store's
+    own entry). From the app list file; straight from GitHub's API only when the file
+    can't be had. StoreError when neither can be read."""
+    index = read_index()
+    if index is not None:
+        items = [it for it in index["apps"] if isinstance(it, dict)]
+        store_item = {"full_name": STORE_REPO, "release": index.get("store")}
+        _newer(items + [store_item])
+        store_release = store_item["release"]
+        apps = []
+        for item in items:
+            try:
+                app = assemble(item)
+            except Exception:
+                continue
+            if app:
+                apps.append(app)
+    else:
+        repos = org_repos()
+        apps = []
+        for i, repo in enumerate(repos):
+            if progress:
+                progress(i, len(repos))
+            try:
+                app = entry(repo)
+            except StoreError:
+                raise
+            except Exception:  # one odd repository mustn't hide the others
+                continue
+            if app:
+                apps.append(app)
+        store_release = None
     apps.sort(key=lambda a: a["name"].lower())
-    return apps
+    if not with_store:
+        return apps
+    listed = any(a.get("package") == STORE_PACKAGE for a in apps)
+    return apps, (None if listed else store_update(store_release))
+
+
+# ---------------------------------------------------------------------------- saved on this computer
+#
+# The last list that loaded, and every app the store installed: the store opens with them
+# at once, and installed apps can be opened and removed with no internet at all.
+
+DATA = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "mcos-store")
+
+
+def _save_json(name, data):
+    os.makedirs(DATA, exist_ok=True)
+    path = os.path.join(DATA, name)
+    with open(path + ".tmp", "w") as f:
+        json.dump(data, f)
+    os.replace(path + ".tmp", path)
+
+
+def _load_json(name):
+    try:
+        with open(os.path.join(DATA, name)) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def save_list(apps, store_app):
+    try:
+        _save_json("apps.json", {"system": SYSTEM, "apps": apps, "store": store_app, "time": time.time()})
+    except OSError:
+        pass
+
+
+def saved_list():
+    """(apps, store entry, when) as last loaded, or None."""
+    data = _load_json("apps.json")
+    if not isinstance(data, dict) or data.get("system") != SYSTEM or not isinstance(data.get("apps"), list):
+        return None
+    apps = [a for a in data["apps"] if isinstance(a, dict) and a.get("repo") and a.get("name")]
+    store = data.get("store") if isinstance(data.get("store"), dict) else None
+    return apps, store, data.get("time", 0)
+
+
+def remember_installed(app):
+    known = [a for a in (_load_json("installed.json") or []) if isinstance(a, dict) and a.get("repo") != app["repo"]]
+    try:
+        _save_json("installed.json", known + [app])
+    except OSError:
+        pass
+
+
+def known_installed():
+    """Apps the store installed that are still on this computer (also those since gone from the list)."""
+    known = _load_json("installed.json")
+    if not isinstance(known, list):
+        return []
+    return [a for a in known if isinstance(a, dict) and a.get("repo") and a.get("package")
+            and installed_version(a["package"])]
+
+
+def saved_cover(url):
+    """The cover image saved earlier, without asking the internet, or None."""
+    path = os.path.join(CACHE, "covers", hashlib.sha256(url.encode()).hexdigest()) if url else None
+    return path if path and os.path.exists(path) else None
 
 
 # ---------------------------------------------------------------------------- this computer
@@ -597,6 +824,8 @@ def compare_evr(a, b, system=None):
 def state(app):
     """"unavailable", "link" (the maker's download page), "install", "update" or "installed"."""
     if not app.get("asset"):
+        if app.get("package") and installed_version(app["package"]):
+            return "installed"  # (its download is gone, but it can still be opened and removed)
         return "link" if app.get("link") else "unavailable"
     have = installed_version(app["package"])
     if have is None:
@@ -636,8 +865,10 @@ def download(app, progress=None):
                 done += len(block)
                 if progress:
                     progress(done, total)
+    except urllib.error.HTTPError as err:
+        raise StoreError(f"The download didn't work (GitHub answered {err.code}). Try again in a few minutes.") from err
     except (urllib.error.URLError, OSError) as err:
-        raise StoreError(f"The download didn't finish ({err}).") from err
+        raise StoreError("The download didn't finish. Check the internet connection and try again.") from err
     os.replace(target + ".part", target)
     # Where it came from, like a browser would note it: MC-OS Update reads this to keep
     # the app updated from the same GitHub project (mcos-github-apps remember).
@@ -646,3 +877,28 @@ def download(app, progress=None):
     except OSError:
         pass
     return target
+
+
+def download_source(repo, tag, target):
+    """Saves the repository's source code (of release tag, or the newest code) as a .zip."""
+    ref = f"refs/tags/{quote(tag)}" if tag else "HEAD"
+    url = f"https://github.com/{repo}/archive/{ref}.zip"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r, open(target + ".part", "wb") as f:
+            shutil.copyfileobj(r, f, 1 << 16)
+    except urllib.error.HTTPError as err:
+        _drop(target + ".part")
+        raise StoreError(f"GitHub answered {err.code}. Try again in a few minutes.") from err
+    except (urllib.error.URLError, OSError) as err:
+        _drop(target + ".part")
+        raise StoreError("The download didn't finish. Check the internet connection and try again.") from err
+    os.replace(target + ".part", target)
+    return target
+
+
+def _drop(path):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
