@@ -22,12 +22,10 @@ Every repository of the MCOperatingSystem organization is one app:
 
   Use the same NAME in all three. The version decides when the store offers Update.
   A system with no package of its kind in the release shows "Not for this computer".
-- A repository without a release shows "Not released yet".
-- **Minecraft mods** go in the store's **Mods** tab (and the MCOS launcher): a repository with
-  the topic `minecraft-mod`, or whose newest release has `.jar` files and no package. "Add to a
-  game" copies the build for that game's Minecraft version and loader into the MCOS launcher
-  game's `mods` folder, from the release's `builds.json` (or jar names `NAME-VER+MC-LOADER.jar`),
-  plus the Modrinth mods `builds.json` lists in `modrinth_requires`.
+- **Minecraft mods** are left out of the store (only the MCOS launcher shows them): a repository
+  with the topic `minecraft-mod`, whose newest release has `.jar` files and no package, or whose
+  code is a mod's.
+- A repository without a release isn't shown until its first release (except a listing with `mcos-store.json`).
 - The topic `mcos-hidden` hides a repository from the store and the launcher;
   `mcos-store-hidden` hides it from the store only.
 - Archived repositories are left out.

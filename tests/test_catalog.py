@@ -132,8 +132,8 @@ class Catalog(unittest.TestCase):
 
     def test_catalog(self):
         apps = c.catalog()
-        self.assertEqual([a["name"] for a in apps], ["Cool-App", "mcos-launcher", "Their-Pkg", "Their-Tool", "upcoming"])
-        cool, launcher, pkg, tool, upcoming = apps
+        self.assertEqual([a["name"] for a in apps], ["Cool-App", "mcos-launcher", "Their-Pkg", "Their-Tool"])
+        cool, launcher, pkg, tool = apps  # ("upcoming" has no release yet: not shown)
         self.assertEqual((launcher["package"], launcher["version"], launcher["tag"], launcher["release_repo"]),
                          ("mcos-launcher", "3.4-1", "v3.4", "Kinggregv2/MCOS-launcher"))
         self.assertEqual(c.state(tool), "link")
@@ -145,9 +145,6 @@ class Catalog(unittest.TestCase):
         self.assertEqual(cool["cover_url"], "u/cover.png")
         self.assertEqual(cool["description"], "Does things")
         self.assertEqual((cool["package"], cool["version"], cool["tag"]), ("cool-app", "1.2-1.fc45", "v1.2"))
-        self.assertEqual(upcoming["cover_url"], "u/c")
-        self.assertIsNone(upcoming["asset"])
-        self.assertEqual(c.state(upcoming), "unavailable")
 
     def test_from_index_file(self):
         index = json.loads(json.dumps(c.build_index()))  # as published
