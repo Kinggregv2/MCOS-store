@@ -66,6 +66,9 @@ class Catalog(unittest.TestCase):
         self.system = mock.patch.object(c, "SYSTEM", "rpm")
         self.system.start()
         self.addCleanup(self.system.stop)
+        tag = mock.patch.object(c, "latest_tag", return_value=None)
+        tag.start()
+        self.addCleanup(tag.stop)
         repos = [
             {"name": "Cool-App", "full_name": "MCOperatingSystem/Cool-App", "description": "Does things", "topics": []},
             {"name": "some-mod", "full_name": "MCOperatingSystem/some-mod", "description": "A mod", "topics": []},
@@ -134,6 +137,35 @@ class Catalog(unittest.TestCase):
             self.assertEqual(c.state(cool), "update")
         with mock.patch.object(c, "installed_version", return_value="1.2-1.fc45"):
             self.assertEqual(c.state(cool), "installed")
+
+
+class NewRelease(unittest.TestCase):
+    def test_new_tag_asks_again(self):
+        calls = []
+
+        def fetch_json(path, fresh=False):
+            calls.append(fresh)
+            return {"tag_name": "v0.1.4" if fresh else "v0.1.2"}
+        with mock.patch.object(c, "fetch_json", side_effect=fetch_json), \
+                mock.patch.object(c, "latest_tag", return_value="v0.1.4"):
+            self.assertEqual(c.latest_release("seed-map")["tag_name"], "v0.1.4")
+        self.assertEqual(calls, [False, True])
+
+    def test_same_tag_uses_cache(self):
+        with mock.patch.object(c, "fetch_json", return_value={"tag_name": "v1"}) as f, \
+                mock.patch.object(c, "latest_tag", return_value="v1"):
+            c.latest_release("x")
+        self.assertEqual(f.call_count, 1)
+
+    def test_store_update(self):
+        rel = {"tag_name": "v0.1.5", "assets": [asset("mcos-store-0.1.5-1-any.pkg.tar.zst")]}
+        with mock.patch.object(c, "latest_release", return_value=rel), mock.patch.object(c, "SYSTEM", "pacman"):
+            with mock.patch.object(c, "installed_version", return_value="0.1.3-1"):
+                self.assertEqual(c.store_update()["version"], "0.1.5-1")
+            with mock.patch.object(c, "installed_version", return_value="0.1.5-1"):
+                self.assertIsNone(c.store_update())
+            with mock.patch.object(c, "installed_version", return_value=None):
+                self.assertIsNone(c.store_update())
 
 
 class BuiltFor(unittest.TestCase):
