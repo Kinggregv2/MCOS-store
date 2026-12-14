@@ -7,6 +7,7 @@ chmod 755 "$root"
 install -Dm755 src/mcos-store "$root/usr/bin/mcos-store"
 install -Dm755 src/mcos-store-helper "$root/usr/libexec/mcos-store-helper"
 install -Dm644 -t "$root/usr/share/mcos-store" src/mcos_store_catalog.py src/mcos_store_github.py
+echo deb > "$root/usr/share/mcos-store/system"
 install -Dm644 data/mcos-store.desktop "$root/usr/share/applications/mcos-store.desktop"
 install -Dm644 data/org.mcos.store.policy "$root/usr/share/polkit-1/actions/org.mcos.store.policy"
 install -Dm644 LICENSE "$root/usr/share/doc/mcos-store/copyright"
