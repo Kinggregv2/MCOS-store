@@ -20,7 +20,7 @@ sys.path.insert(0, os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"))
 import mcos_store_catalog as catalog  # noqa: E402
 import mcos_store_github as github  # noqa: E402
 
-from PyQt6.QtCore import QObject, QProcess, Qt, QTimer, pyqtSignal  # noqa: E402
+from PyQt6.QtCore import QObject, QProcess, QProcessEnvironment, Qt, QTimer, pyqtSignal  # noqa: E402
 from PyQt6.QtCore import QSettings, QStandardPaths, QUrl  # noqa: E402
 from PyQt6.QtGui import QDesktopServices, QFont, QIcon, QPixmap  # noqa: E402
 from PyQt6.QtWidgets import (  # noqa: E402
@@ -135,9 +135,25 @@ class Card(QFrame):
         self.source.setFlat(True)
         self.source.setToolTip("Download this app's source code")
         self.source.clicked.connect(lambda: self.store.download_source(self))
-        row.addWidget(self.report)
-        row.addWidget(self.source)
-        row.addStretch(1)
+        self.build = QPushButton(QIcon.fromTheme("run-build", QIcon.fromTheme("system-run")), "Build from source")
+        self.build.setFlat(True)
+        self.build.setToolTip("Build the newest code on this computer and install it, without waiting for the release")
+        self.build.clicked.connect(lambda: BuildDialog(self.store, self).exec())
+        self.build.setVisible(bool(app.get("package")) and app.get("asset") is not None
+                              and "github.com/" in (app.get("asset") or {}).get("url", ""))
+        rows = QVBoxLayout()
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(0)
+        first = QHBoxLayout()
+        first.addWidget(self.report)
+        first.addWidget(self.source)
+        first.addStretch(1)
+        second = QHBoxLayout()
+        second.addWidget(self.build)
+        second.addStretch(1)
+        rows.addLayout(first)
+        rows.addLayout(second)
+        row.addLayout(rows)
         self.advanced.setVisible(store.advanced)
         inner.addWidget(self.advanced)
         layout.addLayout(inner, 1)
@@ -216,6 +232,167 @@ class Card(QFrame):
     def matches(self, text):
         text = text.lower()
         return text in self.app["name"].lower() or text in self.app["description"].lower()
+
+
+class BuildDialog(QDialog):
+    """Advanced mode: build an app's newest code here and install it (no waiting for its release)."""
+    looked = pyqtSignal(object, object)   # mcos-build.json (or None), when the newest code was pushed
+    code_ready = pyqtSignal(str, str)     # folder, error
+
+    def __init__(self, store, card):
+        super().__init__(store)
+        self.store, self.card, self.app = store, card, card.app
+        self.setWindowTitle(f"Build {self.app['name']} from source")
+        self.resize(680, 220)
+        layout = QVBoxLayout(self)
+        self.text = QLabel(f"Looking at {self.app['name']}'s code…")
+        self.text.setWordWrap(True)
+        layout.addWidget(self.text)
+        self.bar = QProgressBar()
+        self.bar.setRange(0, 0)
+        self.bar.setTextVisible(False)
+        self.bar.setFixedHeight(6)
+        self.bar.hide()
+        layout.addWidget(self.bar)
+        self.log = QPlainTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setMaximumBlockCount(5000)
+        self.log.setFont(QFont("monospace"))
+        self.log.hide()
+        layout.addWidget(self.log, 1)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        self.start = self.buttons.addButton("Build and install", QDialogButtonBox.ButtonRole.AcceptRole)
+        self.start.setEnabled(False)
+        self.start.clicked.connect(self.begin)
+        self.buttons.rejected.connect(self.reject)
+        layout.addWidget(self.buttons)
+        self.recipe = None
+        self.proc = None
+        self.running = False
+        self.looked.connect(self.show_recipe)
+        self.code_ready.connect(self.got_code)
+        background(lambda: self.looked.emit(catalog.build_recipe(self.app), catalog.newest_code(self.app)))
+
+    def show_recipe(self, recipe, newest):
+        self.recipe = recipe
+        name = self.app["name"]
+        if not recipe:
+            self.text.setText(f"{name} can't be built here yet: its project doesn't say how "
+                              f"(it has no {catalog.BUILD_FILE}).")
+            return
+        when = ""
+        if newest:
+            try:
+                import calendar
+                when = time.strftime(" Its newest code is from %b %d, %H:%M.", time.localtime(
+                    calendar.timegm(time.strptime(newest[:19], "%Y-%m-%dT%H:%M:%S"))))
+            except ValueError:
+                pass
+        deps = catalog.build_deps(recipe)
+        self.text.setText(f"Builds the newest code of {name} on this computer and installs it, without "
+                          f"waiting for its release.{when}\n\nFirst it installs what the build needs: "
+                          f"{', '.join(deps)}. Then it runs {name}'s own build script, which can take a few "
+                          "minutes on a slower computer. You'll be asked for your password.")
+        self.start.setEnabled(not self.store.working)
+
+    # each step starts the next one
+    def begin(self):
+        self.running = True
+        self.start.setEnabled(False)
+        self.store.set_working(True)
+        self.bar.show()
+        self.log.show()
+        self.resize(self.width(), 520)
+        self.step("Installing what the build needs…")
+        self.run(["pkexec", HELPER, "deps"] + catalog.build_deps(self.recipe), self.deps_done)
+
+    def step(self, text):
+        self.text.setText(text)
+        self.log.appendPlainText(f"== {text}")
+
+    def run(self, command, done, cwd=None, env=None):
+        self.proc = QProcess(self)
+        self.proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        if cwd:
+            self.proc.setWorkingDirectory(cwd)
+        if env:
+            environment = QProcessEnvironment.systemEnvironment()
+            for k, v in env.items():
+                environment.insert(k, v)
+            self.proc.setProcessEnvironment(environment)
+
+        def read():
+            for line in bytes(self.proc.readAllStandardOutput()).decode(errors="replace").splitlines():
+                if line.startswith("## "):
+                    self.text.setText(line[3:])
+                else:
+                    self.log.appendPlainText(line)
+        self.proc.readyReadStandardOutput.connect(read)
+        self.proc.finished.connect(lambda code, status: (read(), done(
+            status == QProcess.ExitStatus.NormalExit and code == 0, code)))
+        self.proc.start(command[0], command[1:])
+
+    def deps_done(self, ok, code):
+        if not ok:
+            return self.fail("What the build needs couldn't be installed." if code not in (126, 127)
+                             else "The password wasn't entered.")
+        self.step("Downloading the newest code…")
+
+        def work():
+            try:
+                self.code_ready.emit(catalog.fetch_code(self.app), "")
+            except (catalog.StoreError, OSError, ValueError) as err:
+                self.code_ready.emit("", str(err))
+        background(work)
+
+    def got_code(self, folder, error):
+        if error:
+            return self.fail(f"The code couldn't be downloaded: {error}")
+        self.step("Building… (this can take a while)")
+        out = os.path.join(catalog.build_folder(self.app), "out")
+        env = {"MCOS_SYSTEM": catalog.SYSTEM, "MCOS_OUT": out, "MCOS_VERSION": catalog.build_version(self.app)}
+        self.log.appendPlainText(f"$ {self.recipe['build']}   (version {env['MCOS_VERSION']})")
+        self.run(["bash", "-c", self.recipe["build"]], self.built, cwd=folder, env=env)
+
+    def built(self, ok, code):
+        package = catalog.built_package(self.app) if ok else None
+        if not ok:
+            return self.fail("The build failed. The log above says why.")
+        if not package:
+            return self.fail("The build finished but left no package for this system.")
+        self.package = package
+        self.step("Installing…")
+        self.run(["pkexec", HELPER, "install", package], self.installed)
+
+    def installed(self, ok, code):
+        if not ok:
+            return self.fail("The built package couldn't be installed.")
+        self.finish()
+        have = catalog.installed_version(self.app["package"])
+        self.card.done_text = f"✓ Built from source just now · version {have}"
+        catalog.remember_installed(self.app)
+        self.text.setText(f"✓ {self.app['name']} was built from its newest code and installed (version {have}).")
+        self.store.finish(self.card)
+
+    def fail(self, message):
+        self.finish()
+        self.text.setText("✗ " + message)
+        self.store.set_working(False)
+
+    def finish(self):
+        self.running = False
+        self.bar.hide()
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Close")
+
+    def reject(self):
+        if self.running:
+            if QMessageBox.question(self, APP_NAME, "Stop the build?") != QMessageBox.StandardButton.Yes:
+                return
+            if self.proc:
+                self.proc.kill()
+                self.proc.waitForFinished(3000)
+            self.store.set_working(False)
+        super().reject()
 
 
 class SignInDialog(QDialog):

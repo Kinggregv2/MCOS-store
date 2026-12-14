@@ -5,6 +5,8 @@
 #                   .rpm with dnf (MC OS, Fedora), .deb with apt (Debian, Ubuntu),
 #                   .pkg.tar.zst with pacman (Arch)
 #   remove NAME     remove the package NAME
+#   deps NAME...    install what building an app from source needs (Advanced mode:
+#                   Build from source), from the system's own repositories
 # Lines starting "## " name the current stage for the window.
 set -uo pipefail
 shopt -s extglob
@@ -103,8 +105,21 @@ case ${1:-} in
             pacman) retry pacman -R --noconfirm -- "$2" ;;
         esac
         ;;
+    deps)
+        shift
+        (( $# > 0 )) || exit 0
+        for n in "$@"; do
+            [[ $n =~ ^[A-Za-z0-9][A-Za-z0-9._+:@-]*$ ]] || { echo "not a package name: $n"; exit 2; }
+        done
+        stage "Installing what the build needs…"
+        case $system in
+            rpm) retry dnf -y install -- "$@" ;;
+            deb) retry apt-get update && retry apt-get install -y -- "$@" ;;
+            pacman) retry pacman -S --needed --noconfirm -- "$@" ;;
+        esac
+        ;;
     *)
-        echo "usage: $0 install FILE | remove NAME" >&2
+        echo "usage: $0 install FILE | remove NAME | deps NAME..." >&2
         exit 2
         ;;
 esac

@@ -1095,3 +1095,104 @@ def remove_mod(mod, game):
     record = _mods_record()
     (record.get(game["folder"]) or {}).pop(mod["repo"], None)
     _save_json("mods.json", record)
+
+
+# ---------------------------------------------------------------------------- building from source
+#
+# Advanced mode's "Build from source": builds an app's newest code on this computer, for
+# when a change is in but its release isn't out yet. The app's repository says how, in
+# a file "mcos-build.json" at the top:
+#   {
+#     "deps": {"pacman": ["jdk21-openjdk"], "rpm": ["java-21-openjdk-devel"], "deb": ["openjdk-21-jdk"]},
+#     "build": "packaging/mcos-build.sh"
+#   }
+# "deps" (installed first, with the system's tools for building packages) and "build", a
+# command run in the code's folder as the player, with MCOS_SYSTEM (rpm, deb or pacman),
+# MCOS_VERSION (a version just above the newest release) and MCOS_OUT (the folder it puts
+# the package in). The store then installs that package.
+
+BUILD_FILE = "mcos-build.json"
+BUILD_TOOLS = {"pacman": ["base-devel"], "rpm": ["rpm-build", "rpmdevtools"], "deb": ["dpkg-dev", "build-essential"]}
+
+
+def source_repo(app):
+    return app.get("release_repo") or app["repo"]
+
+
+def build_recipe(app):
+    """The app's mcos-build.json (newest code), or None when it can't be built here."""
+    try:
+        body = fetch(f"https://raw.githubusercontent.com/{source_repo(app)}/HEAD/{BUILD_FILE}",
+                     accept="*/*", fresh=True)
+        data = json.loads(body) if body else None
+    except (StoreError, ValueError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("build"), str) or not data["build"].strip():
+        return None
+    return data
+
+
+def build_deps(recipe, system=None):
+    system = system or SYSTEM
+    wanted = list(BUILD_TOOLS[system]) + [d for d in (recipe.get("deps") or {}).get(system) or []
+                                          if isinstance(d, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+:@-]*", d)]
+    return list(dict.fromkeys(wanted))
+
+
+def build_version(app):
+    """Just above the newest release, below the next one: 0.1.17-1 -> 0.1.17.202612142240."""
+    base = re.sub(r"^\d+:", "", app.get("version") or "").split("-")[0] or "0.0"
+    base = re.sub(r"[^A-Za-z0-9.]", ".", base)
+    return f"{base}.{time.strftime('%Y%m%d%H%M')}"
+
+
+def build_folder(app):
+    return os.path.join(CACHE, "build", source_repo(app).replace("/", "_"))
+
+
+def fetch_code(app):
+    """Downloads and unpacks the newest code; returns its folder."""
+    import zipfile
+    folder = build_folder(app)
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder)
+    archive = download_source(source_repo(app), None, os.path.join(folder, "code.zip"))
+    with zipfile.ZipFile(archive) as z:
+        for member in z.infolist():
+            if member.filename.startswith("/") or ".." in member.filename.split("/"):
+                raise StoreError("The code archive looks wrong.")
+        z.extractall(os.path.join(folder, "src"))
+        modes = {m.filename: (m.external_attr >> 16) & 0o777 for m in z.infolist()}
+    for name, mode in modes.items():  # (zipfile drops the "can run" bit)
+        if mode & 0o111:
+            try:
+                os.chmod(os.path.join(folder, "src", name), mode)
+            except OSError:
+                pass
+    os.remove(archive)
+    tops = os.listdir(os.path.join(folder, "src"))
+    code = os.path.join(folder, "src", tops[0]) if len(tops) == 1 else os.path.join(folder, "src")
+    os.makedirs(os.path.join(folder, "out"), exist_ok=True)
+    return code
+
+
+def built_package(app):
+    """The package the build left in its out folder (for this system), or None."""
+    out = os.path.join(build_folder(app), "out")
+    try:
+        names = sorted(os.listdir(out))
+    except OSError:
+        return None
+    assets = [{"name": n, "browser_download_url": os.path.join(out, n)} for n in names]
+    picked = pick_package(assets)
+    return os.path.join(out, picked[0]["name"]) if picked else None
+
+
+def newest_code(app):
+    """When the newest code was pushed (from github.com's feed, not the API), or None."""
+    try:
+        body = fetch(f"https://github.com/{source_repo(app)}/commits.atom", accept="*/*", fresh=True)
+    except StoreError:
+        return None
+    m = re.search(rb"<updated>([^<]+)</updated>", body or b"")
+    return m.group(1).decode() if m else None
