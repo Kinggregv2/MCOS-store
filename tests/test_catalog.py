@@ -31,6 +31,17 @@ class Versions(unittest.TestCase):
             self.assertEqual(c.compare_evr(a, b, "deb"), want, (a, b))
 
 
+class Blocked(unittest.TestCase):
+    def test_blocked_app_is_left_out(self):
+        d = tempfile.mkdtemp()
+        item = {"name": "local-ai", "full_name": "MCOperatingSystem/local-ai", "release": None}
+        with mock.patch.object(c, "BLOCK_DIR", d):
+            self.assertIsNotNone(c.assemble(item))
+            open(os.path.join(d, "local-ai"), "w").close()
+            self.assertIsNone(c.assemble(item))
+            self.assertIsNotNone(c.assemble(dict(item, name="other")))
+
+
 class Assets(unittest.TestCase):
     def test_pick(self):
         with mock.patch.object(c, "ARCH", "x86_64"), mock.patch.object(c, "SYSTEM", "rpm"):

@@ -92,6 +92,13 @@ STORE_HIDDEN_TOPIC = "mcos-store-hidden"  # left out of the store only (the laun
 NOT_IN_STORE = {"settlements-2.0"}
 KNOWN_MODS = {"multi-keybinds", "flashclips", "screenshot-size", "kinggregcrown", "settlements-2.0"}  # always mods  # not ready for the store yet (the maintainer's call, Dec 14)
 HIDDEN_TOPIC = "mcos-hidden"
+# An app can block itself from this computer by writing /var/lib/mcos-blocked/<repo name>
+# (Local AI does when asked for AI art). Blocked apps never show up or install again.
+BLOCK_DIR = os.environ.get("MCOS_BLOCK_DIR", "/var/lib/mcos-blocked")
+
+
+def blocked(name):
+    return bool(name) and os.path.exists(os.path.join(BLOCK_DIR, os.path.basename(name).lower()))
 
 
 class StoreError(Exception):
@@ -456,6 +463,8 @@ def assemble(item):
     """The store entry (an app) for one item of the app list, for this computer, or None."""
     if not item or item.get("mod") or is_mod(item, item.get("release")):
         return None
+    if blocked(item.get("name")):
+        return None
     app = {
         "name": item["name"],
         "repo": item["full_name"],
@@ -706,7 +715,8 @@ def saved_list():
     data = _load_json("apps.json")
     if not isinstance(data, dict) or data.get("system") != SYSTEM or not isinstance(data.get("apps"), list):
         return None
-    apps = [a for a in data["apps"] if isinstance(a, dict) and a.get("repo") and a.get("name")]
+    apps = [a for a in data["apps"] if isinstance(a, dict) and a.get("repo") and a.get("name")
+            and not blocked(a["name"])]
     store = data.get("store") if isinstance(data.get("store"), dict) else None
     mods = [m for m in data.get("mods") or [] if isinstance(m, dict) and m.get("repo") and m.get("name")]
     return apps, store, data.get("time", 0), mods
