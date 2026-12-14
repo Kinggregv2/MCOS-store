@@ -81,6 +81,7 @@ class Catalog(unittest.TestCase):
             {"name": "Their-Pkg", "full_name": "MCOperatingSystem/Their-Pkg", "description": "ARR too", "topics": []},
             {"name": "new-mod", "full_name": "MCOperatingSystem/new-mod", "description": "Unreleased", "topics": []},
             {"name": "zip-mod", "full_name": "MCOperatingSystem/zip-mod", "description": "Zips", "topics": []},
+            {"name": "mcos-launcher", "full_name": "MCOperatingSystem/mcos-launcher", "description": "Launcher", "topics": []},
         ]
         answers = {
             "/orgs/MCOperatingSystem/repos?type=public&sort=full_name&per_page=100&page=1": repos,
@@ -104,9 +105,14 @@ class Catalog(unittest.TestCase):
             "/repos/MCOperatingSystem/zip-mod/releases/latest": {"tag_name": "v1", "assets": [asset("pack.zip")]},
             "/repos/MCOperatingSystem/zip-mod/contents": [{"name": "build.gradle", "type": "file"},
                                                          {"name": "gradle.properties", "type": "file"}],
+            "/repos/MCOperatingSystem/mcos-launcher/releases/latest": None,
+            "/repos/MCOperatingSystem/mcos-launcher/contents": [{"name": "mcos-store.json", "type": "file", "download_url": "u/m3"}],
+            "/repos/Kinggregv2/MCOS-launcher/releases/latest": {"tag_name": "v3.4", "assets": [
+                asset("mcos-launcher.jar"), asset("mcos-launcher-3.4-1.x86_64.rpm"), asset("mcos-launcher_3.4_amd64.deb")]},
         }
         files = {
             "u/m1": {"author": "Someone", "link": "https://someone.example/download"},
+            "u/m3": {"releases": "Kinggregv2/MCOS-launcher"},
             "u/m2": {"link": "https://maker.example/", "package": "their-pkg", "version": "2.0-1",
                      "packages": {"rpm": "https://maker.example/get?id=7", "deb": "https://maker.example/their-pkg_2.0-1_amd64.deb"}},
         }
@@ -121,8 +127,10 @@ class Catalog(unittest.TestCase):
 
     def test_catalog(self):
         apps = c.catalog()
-        self.assertEqual([a["name"] for a in apps], ["Cool-App", "Their-Pkg", "Their-Tool", "upcoming"])
-        cool, pkg, tool, upcoming = apps
+        self.assertEqual([a["name"] for a in apps], ["Cool-App", "mcos-launcher", "Their-Pkg", "Their-Tool", "upcoming"])
+        cool, launcher, pkg, tool, upcoming = apps
+        self.assertEqual((launcher["package"], launcher["version"], launcher["tag"], launcher["release_repo"]),
+                         ("mcos-launcher", "3.4-1", "v3.4", "Kinggregv2/MCOS-launcher"))
         self.assertEqual(c.state(tool), "link")
         self.assertEqual((tool["author"], tool["link"]), ("Someone", "https://someone.example/download"))
         self.assertEqual((pkg["package"], pkg["version"], pkg["asset"]["name"], pkg["asset"]["url"]),
