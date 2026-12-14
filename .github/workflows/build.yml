@@ -41,6 +41,14 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Version: $version"
+      - uses: actions/checkout@v4
+      - name: GitHub sign-in works (Client ID valid, device flow on)
+        run: |
+          id=$(sed -n 's/^CLIENT_ID = "\(.*\)"$/\1/p' src/mcos_store_github.py)
+          [ -z "$id" ] && { echo "No Client ID: sign-in hidden."; exit 0; }
+          answer=$(curl -s -X POST -H "Accept: application/json" https://github.com/login/device/code \
+                   -d "client_id=$id" -d scope=public_repo)
+          echo "$answer" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("user_code:", d.get("user_code"), d.get("verification_uri")); sys.exit(0 if "device_code" in d else d)'
 
   rpm:
     needs: version

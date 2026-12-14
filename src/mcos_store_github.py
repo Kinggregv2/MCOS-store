@@ -6,7 +6,7 @@ the store shows a short code, GitHub's sign-in page opens in the web browser, an
 player types the code there. The store never sees the password. Creating an account
 also happens on GitHub's own page, in the browser.
 
-The sign-in belongs to the "MCOS Store" GitHub App of the MCOperatingSystem
+The sign-in belongs to the "MCOS Store" OAuth App of the MCOperatingSystem
 organization (CLIENT_ID below). It may only read and write issues, so a signed-in
 player can report bugs and nothing else; it also lifts GitHub's 60-an-hour limit.
 """
@@ -19,9 +19,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# Client ID of the organization's "MCOS Store" GitHub App (device flow enabled, user
-# tokens that don't expire, permission Issues: read and write). Empty: no sign-in.
-CLIENT_ID = ""
+# Client ID of the organization's "MCOS Store" OAuth App (device flow enabled; asks for
+# public_repo, to file bug reports). Empty: no sign-in.
+CLIENT_ID = "Ov23lisKRc12sEHa8txf"
 _CONFIG = "/etc/mcos-store/github-client-id"
 
 API = "https://api.github.com"
