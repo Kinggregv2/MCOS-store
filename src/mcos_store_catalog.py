@@ -10,6 +10,11 @@ Every repository of the organization is one store entry:
                .deb (Debian, Ubuntu) or .pkg.tar.zst (Arch), for this computer's
                processor or for all (noarch / all / any)
 
+Apps the organization can't host itself (All Rights Reserved: only their makers may
+hand out the files) get a repository with just a cover image, a description and a file
+named "mcos-store.json" (see MANIFEST below): the store links to the maker's own download
+page, or installs straight from the maker's links when the file gives them.
+
 Repositories that are Minecraft mods (topic "minecraft-mod", or a newest release with
 .jar files and no package) belong to the MCOS launcher and are left out here. The topic
 "mcos-hidden" leaves a repository out of both.
@@ -25,6 +30,7 @@ import shutil
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from urllib.parse import quote
 
@@ -195,9 +201,68 @@ def latest_release(repo_name):
     return fetch_json(f"/repos/{ORG}/{quote(repo_name)}/releases/latest")
 
 
-def cover_url(repo_name):
-    """The download link of the repository's "cover image" file, or None."""
+def repo_files(repo_name):
+    """The repository's top folder: GitHub's list of its files."""
     listing = fetch_json(f"/repos/{ORG}/{quote(repo_name)}/contents/")
+    return listing if isinstance(listing, list) else []
+
+
+# MANIFEST: mcos-store.json, for an app whose files the organization doesn't host.
+#   {
+#     "author": "Who made it",                          (optional, shown on the card)
+#     "link": "https://their.site/download",            the maker's download page
+#     "package": "their-app",                           (with "packages") the package's name
+#     "version": "1.2.0-1",                             (with "packages") the version they link to
+#     "packages": {                                     (optional) direct links to the files
+#       "rpm": "https://their.site/their-app-1.2.0-1.x86_64.rpm",
+#       "deb": "https://their.site/their-app_1.2.0-1_amd64.deb",
+#       "pacman": "https://their.site/their-app-1.2.0-1-x86_64.pkg.tar.zst"
+#     }
+#   }
+# With a direct link for this system, Install installs it, and Update shows when
+# "version" is raised. Without one, the button opens "link" in the web browser.
+MANIFEST = "mcos-store.json"
+EXTENSIONS = {"rpm": ".rpm", "deb": ".deb", "pacman": ".pkg.tar.zst"}
+
+
+def manifest(listing):
+    """The repository's mcos-store.json, or None."""
+    for entry in listing:
+        if entry.get("name", "").lower() == MANIFEST and entry.get("download_url"):
+            try:
+                body = fetch(entry["download_url"], accept="*/*")
+                data = json.loads(body) if body else None
+            except (StoreError, ValueError):
+                return None
+            return data if isinstance(data, dict) else None
+    return None
+
+
+def _web_link(url):
+    return url if isinstance(url, str) and url.startswith(("https://", "http://")) else None
+
+
+def external_package(data, system=None):
+    """(package name, version, file name, link) from a manifest's direct link for this system, or None."""
+    system = system or SYSTEM
+    url = _web_link((data.get("packages") or {}).get(system))
+    if not url:
+        return None
+    file_name = os.path.basename(urllib.parse.urlparse(url).path)
+    m = PATTERNS[system].match(file_name)
+    name = data.get("package") or (m.group("name") if m else None)
+    version = data.get("version")
+    if not version and m:
+        version = m.group("version") + (f"-{m.group('release')}" if m.group("release") else "")
+    if not name or not version or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", name):
+        return None
+    if not m:  # a link like ".../download?id=3": give the file a name the helper accepts
+        file_name = f"{name}{EXTENSIONS[system]}"
+    return name, str(version), file_name, url
+
+
+def cover_url(listing):
+    """The download link of the repository's "cover image" file, or None."""
     if not isinstance(listing, list):
         return None
     covers = []
@@ -278,9 +343,11 @@ def entry(repo):
         "repo": repo["full_name"],
         "description": repo.get("description") or "",
         "url": repo.get("html_url", ""),
-        "cover_url": cover_url(repo["name"]),
         "tag": None, "asset": None, "package": None, "version": None,
+        "author": None, "link": None,
     }
+    files = repo_files(repo["name"])
+    app["cover_url"] = cover_url(files)
     if release:
         app["tag"] = release.get("tag_name")
         picked = pick_package(release.get("assets"))
@@ -288,6 +355,16 @@ def entry(repo):
             asset, app["package"], app["version"] = picked
             app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"],
                             "size": asset.get("size", 0)}
+    if not app["asset"]:
+        data = manifest(files)
+        if data:
+            app["author"] = data.get("author") if isinstance(data.get("author"), str) else None
+            app["link"] = _web_link(data.get("link"))
+            direct = external_package(data)
+            if direct:
+                app["package"], app["version"], file_name, url = direct
+                app["asset"] = {"name": file_name, "url": url, "size": 0}
+                app["tag"] = app["version"]
     return app
 
 
@@ -420,9 +497,9 @@ def compare_evr(a, b, system=None):
 
 
 def state(app):
-    """"unavailable", "install", "update" or "installed"."""
+    """"unavailable", "link" (the maker's download page), "install", "update" or "installed"."""
     if not app.get("asset"):
-        return "unavailable"
+        return "link" if app.get("link") else "unavailable"
     have = installed_version(app["package"])
     if have is None:
         return "install"
