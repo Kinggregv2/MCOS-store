@@ -88,6 +88,8 @@ def _built_for():
 SYSTEM = os.environ.get("MCOS_STORE_SYSTEM") or _built_for() or _system()
 
 MOD_TOPIC = "minecraft-mod"
+STORE_HIDDEN_TOPIC = "mcos-store-hidden"  # left out of the store only (the launcher still has it)
+NOT_IN_STORE = {"settlements-2.0"}  # not ready for the store yet (the maintainer's call, Dec 14)
 HIDDEN_TOPIC = "mcos-hidden"
 
 
@@ -410,23 +412,24 @@ def gather(repo, check_tag=True):
     """Everything GitHub knows about one repository that the store needs (an "item" of the
     app list file), or None when the repository doesn't belong in the store."""
     topics = repo.get("topics") or []
-    if repo.get("archived") or repo.get("private") or HIDDEN_TOPIC in topics or MOD_TOPIC in topics:
+    if repo.get("archived") or repo.get("private") or HIDDEN_TOPIC in topics:
         return None
     if repo["name"].startswith("."):  # .github: the organization's profile
+        return None
+    if STORE_HIDDEN_TOPIC in topics or repo["name"].lower() in NOT_IN_STORE:
         return None
     get = latest_release if check_tag else _api_release
     release = get(repo["name"])
     item = {"name": repo["name"], "full_name": repo["full_name"], "description": repo.get("description") or "",
             "html_url": repo.get("html_url", ""), "topics": topics, "release": _slim(release),
             "cover_url": None, "manifest": None, "source": None}
-    if is_mod(repo, release):
-        return None
     files = repo_files(repo["name"])
+    item["cover_url"] = cover_url(files)
     packaged = any(a.get("name", "").endswith(PACKAGE_ENDINGS) for a in (release or {}).get("assets") or [])
     has_manifest = any((f.get("name") or "").lower() == MANIFEST for f in files)
-    if not packaged and not has_manifest and looks_like_mod(files):
-        return None  # a mod with no release yet (or one with only zips): the launcher's
-    item["cover_url"] = cover_url(files)
+    if MOD_TOPIC in topics or is_mod(repo, release) or (not packaged and not has_manifest and looks_like_mod(files)):
+        item["mod"] = True  # a Minecraft mod: the store's Mods tab (and the launcher)
+        return item
     if not any(pick_package((release or {}).get("assets"), system) for system in PATTERNS):
         item["manifest"] = manifest(files)
         source = _source(item["manifest"])
@@ -441,7 +444,7 @@ def _api_release(repo_name, full_name=None):
 
 def assemble(item):
     """The store entry (an app) for one item of the app list, for this computer, or None."""
-    if not item or is_mod(item, item.get("release")):
+    if not item or item.get("mod") or is_mod(item, item.get("release")):
         return None
     app = {
         "name": item["name"],
@@ -563,8 +566,9 @@ def build_index(progress=None):
         if item:
             items.append(item)
     items.sort(key=lambda it: it["name"].lower())
-    return {"version": INDEX_VERSION, "org": ORG, "apps": items,
-            "store": _slim(_api_release(None, STORE_REPO))}
+    # (mods in a list of their own: stores from before the Mods tab only read "apps")
+    return {"version": INDEX_VERSION, "org": ORG, "apps": [it for it in items if not it.get("mod")],
+            "mods": [it for it in items if it.get("mod")], "store": _slim(_api_release(None, STORE_REPO))}
 
 
 def read_index():
@@ -608,15 +612,17 @@ def _newer(items):
         list(pool.map(one, jobs))
 
 
-def catalog(progress=None, with_store=False):
+def catalog(progress=None, with_store=False, with_mods=False):
     """Every app of the organization, sorted by name (and, with with_store, the store's
     own entry). From the app list file; straight from GitHub's API only when the file
     can't be had. StoreError when neither can be read."""
     index = read_index()
     if index is not None:
         items = [it for it in index["apps"] if isinstance(it, dict)]
+        mod_items = [it for it in index.get("mods") or [] if isinstance(it, dict) and it.get("full_name")]
         store_item = {"full_name": STORE_REPO, "release": index.get("store")}
-        _newer(items + [store_item])
+        _newer(items + mod_items + [store_item])
+        mods = sorted((assemble_mod(it) for it in mod_items), key=lambda m: m["name"].lower())
         store_release = store_item["release"]
         apps = []
         for item in items:
@@ -641,11 +647,13 @@ def catalog(progress=None, with_store=False):
             if app:
                 apps.append(app)
         store_release = None
+        mods = []
     apps.sort(key=lambda a: a["name"].lower())
     if not with_store:
         return apps
     listed = any(a.get("package") == STORE_PACKAGE for a in apps)
-    return apps, (None if listed else store_update(store_release))
+    store = None if listed else store_update(store_release)
+    return (apps, store, mods) if with_mods else (apps, store)
 
 
 # ---------------------------------------------------------------------------- saved on this computer
@@ -672,9 +680,12 @@ def _load_json(name):
         return None
 
 
-def save_list(apps, store_app):
+def save_list(apps, store_app, mods=None):
+    if mods is None:  # (keep the saved mods)
+        mods = (_load_json("apps.json") or {}).get("mods") or []
     try:
-        _save_json("apps.json", {"system": SYSTEM, "apps": apps, "store": store_app, "time": time.time()})
+        _save_json("apps.json", {"system": SYSTEM, "apps": apps, "store": store_app, "mods": mods,
+                                 "time": time.time()})
     except OSError:
         pass
 
@@ -686,7 +697,8 @@ def saved_list():
         return None
     apps = [a for a in data["apps"] if isinstance(a, dict) and a.get("repo") and a.get("name")]
     store = data.get("store") if isinstance(data.get("store"), dict) else None
-    return apps, store, data.get("time", 0)
+    mods = [m for m in data.get("mods") or [] if isinstance(m, dict) and m.get("repo") and m.get("name")]
+    return apps, store, data.get("time", 0), mods
 
 
 def remember_installed(app):
@@ -902,3 +914,173 @@ def _drop(path):
         os.remove(path)
     except OSError:
         pass
+
+
+# ---------------------------------------------------------------------------- mods
+#
+# The organization's Minecraft mods, for the store's Mods tab. "Add to a game" copies the
+# mod's file for that game's Minecraft version and loader into the game's mods folder.
+# Games are the MCOS launcher's instances. Each release has builds.json:
+#   {"mod_version": "1.2.1", "builds": [{"minecraft": "1.21.11", "loader": "fabric",
+#     "files": [{"name": "multi-keybinds-1.2.1+1.21.11-fabric.jar", ...}], "modrinth_requires": ["fabric-api"]}]}
+# Without it the jars' names say it: NAME-VERSION+MINECRAFT-LOADER.jar.
+
+JAR_RE = re.compile(r"^(?P<mod>.+?)-(?P<version>[^-+]+)\+(?P<mc>[^-]+(?:-(?:pre|rc|snapshot)[^-]*)?)-(?P<loader>[a-z]+)\.jar$")
+LAUNCHER_DIR = os.environ.get("MCOS_LAUNCHER_DIR") or os.path.join(
+    os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "mcos-launcher")
+MODRINTH = "https://api.modrinth.com/v2"
+
+
+def assemble_mod(item):
+    release = item.get("release") or {}
+    jars = [a for a in release.get("assets") or [] if a.get("name", "").endswith(".jar")]
+    builds = next((a["browser_download_url"] for a in release.get("assets") or [] if a.get("name") == "builds.json"), None)
+    versions = sorted({m.group("mc") for a in jars for m in [JAR_RE.match(a["name"])] if m}, key=_mc_key)
+    return {"name": item["name"], "repo": item["full_name"], "description": item.get("description") or "",
+            "url": item.get("html_url", ""), "cover_url": item.get("cover_url"), "mod": True,
+            "tag": release.get("tag_name"), "package": None, "version": None, "asset": None,
+            "author": None, "link": None, "builds_url": builds,
+            "jars": [{"name": a["name"], "url": a["browser_download_url"]} for a in jars], "minecraft": versions}
+
+
+def _mc_key(version):
+    return [int(p) if p.isdigit() else 0 for p in re.split(r"[.-]", version)]
+
+
+def mod_builds(mod):
+    """[{"minecraft", "loader", "files": [{"name", "url"}], "requires": [modrinth ids]}] of a mod's newest release."""
+    urls = {j["name"]: j["url"] for j in mod.get("jars") or []}
+    data = None
+    if mod.get("builds_url"):
+        try:
+            body = fetch(mod["builds_url"], accept="*/*")
+            data = json.loads(body) if body else None
+        except (StoreError, ValueError):
+            data = None
+    builds = []
+    if isinstance(data, dict) and isinstance(data.get("builds"), list):
+        for b in data["builds"]:
+            if not isinstance(b, dict):
+                continue
+            files = [{"name": f["name"], "url": urls.get(f["name"]) or
+                      f"https://github.com/{mod['repo']}/releases/download/{quote(mod['tag'] or '')}/{quote(f['name'])}"}
+                     for f in b.get("files") or [] if isinstance(f, dict) and f.get("name")]
+            if files and b.get("minecraft") and b.get("loader"):
+                builds.append({"minecraft": str(b["minecraft"]), "loader": str(b["loader"]).lower(), "files": files,
+                               "requires": [r for r in b.get("modrinth_requires") or [] if isinstance(r, str)]})
+        if builds:
+            return builds
+    grouped = {}
+    for name, url in urls.items():
+        m = JAR_RE.match(name)
+        if m:
+            grouped.setdefault((m.group("mc"), m.group("loader")), []).append({"name": name, "url": url})
+    return [{"minecraft": mc, "loader": loader, "files": files, "requires": []}
+            for (mc, loader), files in grouped.items()]
+
+
+def build_for(builds, minecraft, loader):
+    """The build for a game, or None. (Quilt also runs Fabric mods.)"""
+    loader = (loader or "").lower()
+    for wanted in [loader] + (["fabric"] if loader == "quilt" else []):
+        for b in builds:
+            if b["minecraft"] == minecraft and b["loader"] == wanted:
+                return b
+    return None
+
+
+def games():
+    """The MCOS launcher's games: [{"name", "folder", "minecraft", "loader"}], by name."""
+    found = []
+    root = os.path.join(LAUNCHER_DIR, "instances")
+    try:
+        folders = sorted(os.listdir(root))
+    except OSError:
+        return []
+    for folder in folders:
+        path = os.path.join(root, folder)
+        try:
+            with open(os.path.join(path, "instance.json")) as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        launcher = data.get("launcher") or {}
+        loader = ((launcher.get("loaderVersion") or {}).get("type") or "vanilla").lower()
+        found.append({"name": launcher.get("name") or folder, "folder": path,
+                      "minecraft": str(data.get("id") or launcher.get("minecraft") or ""), "loader": loader})
+    found.sort(key=lambda g: g["name"].lower())
+    return found
+
+
+def _mods_record():
+    data = _load_json("mods.json")
+    return data if isinstance(data, dict) else {}
+
+
+def mod_in_game(mod, game):
+    """The mod's files the store put in that game (that are still there)."""
+    files = (_mods_record().get(game["folder"]) or {}).get(mod["repo"]) or []
+    return [f for f in files if os.path.exists(os.path.join(game["folder"], "mods", f))]
+
+
+def _download_to(url, target):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r, open(target + ".part", "wb") as f:
+            shutil.copyfileobj(r, f, 1 << 16)
+    except (urllib.error.URLError, OSError) as err:
+        _drop(target + ".part")
+        raise StoreError("The download didn't finish. Check the internet connection and try again.") from err
+    os.replace(target + ".part", target)
+
+
+def _modrinth_file(project, minecraft, loader):
+    """(file name, url) of a Modrinth project's newest file for this game, or None."""
+    query = urllib.parse.urlencode({"game_versions": json.dumps([minecraft]), "loaders": json.dumps([loader])})
+    try:
+        body = fetch(f"{MODRINTH}/project/{quote(project)}/version?{query}", accept="application/json")
+        versions = json.loads(body) if body else []
+    except (StoreError, ValueError):
+        return None
+    for version in versions or []:
+        files = version.get("files") or []
+        primary = next((f for f in files if f.get("primary")), files[0] if files else None)
+        if primary and primary.get("url") and primary.get("filename", "").endswith(".jar"):
+            return primary["filename"], primary["url"]
+    return None
+
+
+def add_mod(mod, game, builds=None):
+    """Puts the mod (and the Modrinth mods it needs) into the game's mods folder, in place of
+    an older version of it. StoreError when there's no build for that game."""
+    build = build_for(builds if builds is not None else mod_builds(mod), game["minecraft"], game["loader"])
+    if not build:
+        raise StoreError(f"{mod['name']} isn't made for Minecraft {game['minecraft']} ({game['loader']}) yet.")
+    folder = os.path.join(game["folder"], "mods")
+    os.makedirs(folder, exist_ok=True)
+    old = mod_in_game(mod, game)
+    added = []
+    for f in build["files"]:
+        name = os.path.basename(f["name"])
+        _download_to(f["url"], os.path.join(folder, name))
+        added.append(name)
+    have = set(os.listdir(folder))
+    for project in build["requires"]:
+        found = _modrinth_file(project, game["minecraft"], "fabric" if game["loader"] == "quilt" else game["loader"])
+        if found and found[0] not in have and not any(n.startswith(project + "-") for n in have):
+            _download_to(found[1], os.path.join(folder, found[0]))
+    for name in old:
+        if name not in added:
+            _drop(os.path.join(folder, name))
+    record = _mods_record()
+    record.setdefault(game["folder"], {})[mod["repo"]] = added
+    _save_json("mods.json", record)
+    return added
+
+
+def remove_mod(mod, game):
+    for name in mod_in_game(mod, game):
+        _drop(os.path.join(game["folder"], "mods", name))
+    record = _mods_record()
+    (record.get(game["folder"]) or {}).pop(mod["repo"], None)
+    _save_json("mods.json", record)
