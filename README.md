@@ -63,6 +63,15 @@ installs the app itself and shows Update when you raise `version`:
 }
 ```
 
+For an app whose GitHub project is outside the organization (for example the MCOS
+launcher), a repository in the organization with a cover, a description and this file is
+enough; the store takes the packages from that project's newest release and updates it
+like any other app:
+
+```json
+{ "releases": "Kinggregv2/MCOS-launcher" }
+```
+
 `package` is the package's own name and `version` its own version (as `rpm -q`,
 `dpkg -s` or `pacman -Q` would show it). Any of the three links can be left out; a
 system without one gets the "Get it from" button. The card says the app comes from the
