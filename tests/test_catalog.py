@@ -162,8 +162,9 @@ class NewRelease(unittest.TestCase):
         with mock.patch.object(c, "latest_release", return_value=rel), mock.patch.object(c, "SYSTEM", "pacman"):
             with mock.patch.object(c, "installed_version", return_value="0.1.3-1"):
                 self.assertEqual(c.store_update()["version"], "0.1.5-1")
+                self.assertEqual(c.state(c.store_update()), "update")
             with mock.patch.object(c, "installed_version", return_value="0.1.5-1"):
-                self.assertIsNone(c.store_update())
+                self.assertEqual(c.state(c.store_update()), "installed")
             with mock.patch.object(c, "installed_version", return_value=None):
                 self.assertIsNone(c.store_update())
 
