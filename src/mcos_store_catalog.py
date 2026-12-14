@@ -424,6 +424,8 @@ def gather(repo, check_tag=True):
             "html_url": repo.get("html_url", ""), "topics": topics, "release": _slim(release),
             "cover_url": None, "manifest": None, "source": None}
     files = repo_files(repo["name"])
+    if not files and not release:
+        return None  # an empty repository: nothing to show yet
     item["cover_url"] = cover_url(files)
     packaged = any(a.get("name", "").endswith(PACKAGE_ENDINGS) for a in (release or {}).get("assets") or [])
     has_manifest = any((f.get("name") or "").lower() == MANIFEST for f in files)
