@@ -510,10 +510,10 @@ class Store(QMainWindow):
         if saved:  # what was there last time, at once (also with no internet)
             self.loaded(saved[0], saved[1], saved=True)
         QTimer.singleShot(0, self.load)
-        # look for new versions every half hour while the store is open
+        # look for new versions every hour while the store is open (and mcos-store-check.timer when it isn't)
         self.recheck = QTimer(self)
         self.recheck.timeout.connect(lambda: None if self.working else self.load())
-        self.recheck.start(30 * 60 * 1000)
+        self.recheck.start(60 * 60 * 1000)
 
     # ------------------------------------------------------------------ GitHub account
 
@@ -903,6 +903,8 @@ def main():
     app.setApplicationName(APP_NAME)
     app.setDesktopFileName("mcos-store")
     window = Store()
+    if "--updates" in sys.argv:
+        window.tabs.setCurrentIndex(2)
     window.show()
     return app.exec()
 

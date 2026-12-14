@@ -8,6 +8,10 @@ install -Dm755 src/mcos-store "$root/usr/bin/mcos-store"
 install -Dm755 src/mcos-store-helper "$root/usr/libexec/mcos-store-helper"
 install -Dm644 -t "$root/usr/share/mcos-store" src/mcos_store_catalog.py src/mcos_store_github.py
 echo deb > "$root/usr/share/mcos-store/system"
+install -Dm755 src/mcos-store-check "$root/usr/share/mcos-store/mcos-store-check"
+install -Dm644 -t "$root/usr/lib/systemd/user" data/mcos-store-check.service data/mcos-store-check.timer
+mkdir -p "$root/usr/lib/systemd/user/timers.target.wants"
+ln -s ../mcos-store-check.timer "$root/usr/lib/systemd/user/timers.target.wants/mcos-store-check.timer"
 install -Dm644 data/no-cover.png "$root/usr/share/mcos-store/no-cover.png"
 install -Dm644 data/mcos-store.desktop "$root/usr/share/applications/mcos-store.desktop"
 install -Dm644 data/org.mcos.store.policy "$root/usr/share/polkit-1/actions/org.mcos.store.policy"
@@ -19,7 +23,7 @@ Version: $version-1
 Architecture: all
 Maintainer: MC OS <noreply@github.com>
 Depends: python3, python3-pyqt6, pkexec | policykit-1, libglib2.0-bin
-Recommends: python3-keyring
+Recommends: python3-keyring, libnotify-bin
 Section: admin
 Priority: optional
 Homepage: https://github.com/Kinggregv2/MCOS-store

@@ -12,6 +12,8 @@ Requires:       python3-pyqt6
 Requires:       polkit
 Requires:       dnf
 Requires:       glib2
+Requires:       libnotify
+BuildRequires:  systemd-rpm-macros
 # keeps the GitHub sign-in in KDE Wallet (else a private file in the home folder)
 Recommends:     python3-keyring
 
@@ -29,6 +31,11 @@ install -Dm755 src/mcos-store %{buildroot}%{_bindir}/mcos-store
 install -Dm755 src/mcos-store-helper %{buildroot}%{_libexecdir}/mcos-store-helper
 install -Dm644 src/mcos_store_catalog.py %{buildroot}%{_datadir}/mcos-store/mcos_store_catalog.py
 install -Dm644 src/mcos_store_github.py %{buildroot}%{_datadir}/mcos-store/mcos_store_github.py
+install -Dm755 src/mcos-store-check %{buildroot}%{_datadir}/mcos-store/mcos-store-check
+install -Dm644 -t %{buildroot}%{_userunitdir} data/mcos-store-check.service data/mcos-store-check.timer
+# on for every user (looks for updates every hour)
+mkdir -p %{buildroot}%{_userunitdir}/timers.target.wants
+ln -s ../mcos-store-check.timer %{buildroot}%{_userunitdir}/timers.target.wants/mcos-store-check.timer
 echo rpm > %{buildroot}%{_datadir}/mcos-store/system
 install -Dm644 data/no-cover.png %{buildroot}%{_datadir}/mcos-store/no-cover.png
 install -Dm644 data/mcos-store.desktop %{buildroot}%{_datadir}/applications/mcos-store.desktop
@@ -44,4 +51,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/mcos-store.desktop
 %{_libexecdir}/mcos-store-helper
 %{_datadir}/mcos-store/
 %{_datadir}/applications/mcos-store.desktop
+%{_userunitdir}/mcos-store-check.service
+%{_userunitdir}/mcos-store-check.timer
+%{_userunitdir}/timers.target.wants/mcos-store-check.timer
 %{_datadir}/polkit-1/actions/org.mcos.store.policy

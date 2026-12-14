@@ -7,7 +7,7 @@ pkgdesc="App store for MC OS"
 arch=(any)
 url="https://github.com/Kinggregv2/MCOS-store"
 license=(GPL-3.0-or-later)
-depends=(python python-pyqt6 polkit glib2)
+depends=(python python-pyqt6 polkit glib2 libnotify)
 optdepends=('python-keyring: keep the GitHub sign-in in KDE Wallet')
 
 package() {
@@ -16,6 +16,10 @@ package() {
     install -Dm755 "$src/src/mcos-store-helper" "$pkgdir/usr/lib/mcos-store/mcos-store-helper"
     install -Dm644 -t "$pkgdir/usr/share/mcos-store" "$src/src/mcos_store_catalog.py" "$src/src/mcos_store_github.py"
     echo pacman > "$pkgdir/usr/share/mcos-store/system"
+    install -Dm755 "$src/src/mcos-store-check" "$pkgdir/usr/share/mcos-store/mcos-store-check"
+    install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$src/data/mcos-store-check.service" "$src/data/mcos-store-check.timer"
+    mkdir -p "$pkgdir/usr/lib/systemd/user/timers.target.wants"
+    ln -s ../mcos-store-check.timer "$pkgdir/usr/lib/systemd/user/timers.target.wants/mcos-store-check.timer"
     install -Dm644 "$src/data/no-cover.png" "$pkgdir/usr/share/mcos-store/no-cover.png"
     install -Dm644 "$src/data/mcos-store.desktop" "$pkgdir/usr/share/applications/mcos-store.desktop"
     sed 's|/usr/libexec/mcos-store-helper|/usr/lib/mcos-store/mcos-store-helper|' "$src/data/org.mcos.store.policy" |
