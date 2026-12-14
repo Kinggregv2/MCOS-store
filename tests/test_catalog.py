@@ -153,6 +153,7 @@ class Catalog(unittest.TestCase):
         index = json.loads(json.dumps(c.build_index()))  # as published
         self.assertEqual(index["store"]["tag_name"], "v0.2.0")
         self.assertNotIn("some-mod", [it["name"] for it in index["apps"]])
+        self.assertIn("some-mod", [it["name"] for it in index["mods"]])
         direct = c.catalog()
         with mock.patch.object(c, "read_index", return_value=index), \
                 mock.patch.object(c, "fetch_json", side_effect=AssertionError("asked the API")):
@@ -261,6 +262,67 @@ class BuiltFor(unittest.TestCase):
                 self.assertIsNone(c._built_for())
 
 
+class Mods(unittest.TestCase):
+    def mod(self):
+        item = {"name": "multi-keybinds", "full_name": "MCOperatingSystem/multi-keybinds", "description": "Keys",
+                "release": {"tag_name": "v1.2.1", "assets": [
+                    asset("multi-keybinds-1.2.1+1.21.11-fabric.jar"), asset("keybind-profiles-1.2.1+1.21.11-fabric.jar"),
+                    asset("multi-keybinds-1.2.1+26.4-fabric.jar"), asset("multi-keybinds-1.2.1+1.20.1-forge.jar")]}}
+        return c.assemble_mod(item)
+
+    def test_from_jar_names(self):
+        mod = self.mod()
+        self.assertEqual(mod["minecraft"], ["1.20.1", "1.21.11", "26.4"])
+        builds = c.mod_builds(mod)
+        b = c.build_for(builds, "1.21.11", "fabric")
+        self.assertEqual(sorted(f["name"] for f in b["files"]), ["keybind-profiles-1.2.1+1.21.11-fabric.jar",
+                                                                 "multi-keybinds-1.2.1+1.21.11-fabric.jar"])
+        self.assertEqual(c.build_for(builds, "26.4", "quilt")["loader"], "fabric")
+        self.assertIsNone(c.build_for(builds, "26.4", "neoforge"))
+        self.assertIsNone(c.build_for(builds, "1.19", "fabric"))
+
+    def test_builds_json_wins(self):
+        mod = self.mod()
+        mod["builds_url"] = "u/builds"
+        data = {"builds": [{"minecraft": "26.4", "loader": "fabric", "modrinth_requires": ["fabric-api"],
+                            "files": [{"name": "multi-keybinds-1.2.1+26.4-fabric.jar"}]}]}
+        with mock.patch.object(c, "fetch", return_value=json.dumps(data).encode()):
+            builds = c.mod_builds(mod)
+        self.assertEqual(len(builds), 1)
+        self.assertEqual(builds[0]["requires"], ["fabric-api"])
+        self.assertTrue(builds[0]["files"][0]["url"].startswith("https://github.com/"))
+
+    def test_add_and_remove(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c, "DATA", os.path.join(tmp, "data")), \
+                mock.patch.object(c, "LAUNCHER_DIR", os.path.join(tmp, "launcher")):
+            game_dir = os.path.join(tmp, "launcher", "instances", "MyWorld")
+            os.makedirs(os.path.join(game_dir, "mods"))
+            with open(os.path.join(game_dir, "instance.json"), "w") as f:
+                json.dump({"id": "1.21.11", "launcher": {"name": "My World", "loaderVersion": {"type": "Fabric"}}}, f)
+            game = c.games()[0]
+            self.assertEqual((game["name"], game["minecraft"], game["loader"]), ("My World", "1.21.11", "fabric"))
+
+            def fake_download(url, target):
+                open(target, "w").close()
+            with mock.patch.object(c, "_download_to", side_effect=fake_download), \
+                    mock.patch.object(c, "_modrinth_file", return_value=("fabric-api-0.1.jar", "u")):
+                mod = self.mod()
+                builds = c.mod_builds(mod)
+                builds[0]["requires"] = ["fabric-api"]
+                old = os.path.join(game_dir, "mods", "multi-keybinds-1.2.0+1.21.11-fabric.jar")
+                c.add_mod(mod, game, [dict(builds[0], files=[{"name": os.path.basename(old), "url": "u"}])])
+                self.assertTrue(os.path.exists(old))
+                c.add_mod(mod, game, builds)
+                self.assertFalse(os.path.exists(old))  # the older version went
+                self.assertEqual(len(c.mod_in_game(mod, game)), 2)
+                self.assertTrue(os.path.exists(os.path.join(game_dir, "mods", "fabric-api-0.1.jar")))
+                with self.assertRaises(c.StoreError):
+                    c.add_mod(mod, dict(game, minecraft="1.8.9"), builds)
+                c.remove_mod(mod, game)
+                self.assertEqual(c.mod_in_game(mod, game), [])
+                self.assertEqual(sorted(os.listdir(os.path.join(game_dir, "mods"))), ["fabric-api-0.1.jar"])
+
+
 class Saved(unittest.TestCase):
     def test_saved_list_and_installed(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c, "DATA", tmp), mock.patch.object(c, "SYSTEM", "pacman"):
@@ -268,6 +330,9 @@ class Saved(unittest.TestCase):
             app = {"name": "A", "repo": "o/a", "package": "a"}
             c.save_list([app], None)
             self.assertEqual(c.saved_list()[:2], ([app], None))
+            c.save_list([app], None, [{"name": "M", "repo": "o/m"}])
+            c.save_list([app], None)
+            self.assertEqual(c.saved_list()[3], [{"name": "M", "repo": "o/m"}])
             with mock.patch.object(c, "SYSTEM", "rpm"):
                 self.assertIsNone(c.saved_list())  # another kind of build: not its list
             c.remember_installed(app)
