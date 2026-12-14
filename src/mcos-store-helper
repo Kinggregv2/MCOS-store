@@ -87,7 +87,10 @@ case ${1:-} in
                     retry dnf -y install -- "$file"
                 fi ;;
             deb) retry apt-get install --reinstall -y -- "$file" ;;
-            pacman) retry pacman -U --noconfirm -- "$file" ;;
+            # --ask 4: say yes when a dependency conflicts with an installed package (for example a
+            # Java app needing the full runtime where only jre-openjdk-headless is installed); pacman
+            # still refuses if the swap would break anything that depends on the removed package
+            pacman) retry pacman -U --noconfirm --ask 4 -- "$file" ;;
         esac
         ;;
     remove)
