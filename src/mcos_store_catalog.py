@@ -89,7 +89,8 @@ SYSTEM = os.environ.get("MCOS_STORE_SYSTEM") or _built_for() or _system()
 
 MOD_TOPIC = "minecraft-mod"
 STORE_HIDDEN_TOPIC = "mcos-store-hidden"  # left out of the store only (the launcher still has it)
-NOT_IN_STORE = {"settlements-2.0"}  # not ready for the store yet (the maintainer's call, Dec 14)
+NOT_IN_STORE = {"settlements-2.0"}
+KNOWN_MODS = {"multi-keybinds", "flashclips", "screenshot-size", "kinggregcrown", "settlements-2.0"}  # always mods  # not ready for the store yet (the maintainer's call, Dec 14)
 HIDDEN_TOPIC = "mcos-hidden"
 
 
@@ -392,6 +393,10 @@ def looks_like_mod(files):
     return any(n.endswith(".jar") for n in names) and not any(n.endswith(PACKAGE_ENDINGS) for n in names)
 
 
+def has_manifest_file(files):
+    return any((f.get("name") or "").lower() == MANIFEST for f in files if isinstance(f, dict))
+
+
 def _slim(release):
     """Only what the store needs from a release."""
     if not isinstance(release, dict):
@@ -427,9 +432,12 @@ def gather(repo, check_tag=True):
     if not files and not release:
         return None  # an empty repository: nothing to show yet
     item["cover_url"] = cover_url(files)
+    if not release and not has_manifest_file(files):
+        return None  # nothing to install yet: it appears with its first release
     packaged = any(a.get("name", "").endswith(PACKAGE_ENDINGS) for a in (release or {}).get("assets") or [])
     has_manifest = any((f.get("name") or "").lower() == MANIFEST for f in files)
-    if MOD_TOPIC in topics or is_mod(repo, release) or (not packaged and not has_manifest and looks_like_mod(files)):
+    if (MOD_TOPIC in topics or repo["name"].lower() in KNOWN_MODS or is_mod(repo, release)
+            or (not packaged and not has_manifest and looks_like_mod(files))):
         item["mod"] = True  # a Minecraft mod: the store's Mods tab (and the launcher)
         return item
     if not any(pick_package((release or {}).get("assets"), system) for system in PATTERNS):
@@ -624,7 +632,8 @@ def catalog(progress=None, with_store=False, with_mods=False):
         mod_items = [it for it in index.get("mods") or [] if isinstance(it, dict) and it.get("full_name")]
         store_item = {"full_name": STORE_REPO, "release": index.get("store")}
         _newer(items + mod_items + [store_item])
-        mods = sorted((assemble_mod(it) for it in mod_items), key=lambda m: m["name"].lower())
+        # (a mod shows up once it has a release with jars)
+        mods = sorted((m for m in map(assemble_mod, mod_items) if m["jars"]), key=lambda m: m["name"].lower())
         store_release = store_item["release"]
         apps = []
         for item in items:
