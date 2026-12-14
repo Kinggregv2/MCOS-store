@@ -28,6 +28,46 @@ Every repository of the MCOperatingSystem organization is one app:
 - The topic `mcos-hidden` hides a repository from the store and the launcher.
 - Archived repositories are left out.
 
+### Apps made by someone else (All Rights Reserved)
+
+When an app's maker doesn't allow anyone else to hand out their files, don't upload them.
+Make a repository with only:
+
+- the `cover image` and the repository description, as for any app
+- a file named `mcos-store.json` in the top folder:
+
+```json
+{
+  "author": "Their name",
+  "link": "https://their.site/download"
+}
+```
+
+The store then shows **Get it from Their name**, which opens their download page in the
+web browser.
+
+If the maker offers direct download links to the packages, add them, and the store
+installs the app itself and shows Update when you raise `version`:
+
+```json
+{
+  "author": "Their name",
+  "link": "https://their.site/download",
+  "package": "their-app",
+  "version": "1.2.0-1",
+  "packages": {
+    "rpm": "https://their.site/files/their-app-1.2.0-1.x86_64.rpm",
+    "deb": "https://their.site/files/their-app_1.2.0-1_amd64.deb",
+    "pacman": "https://their.site/files/their-app-1.2.0-1-x86_64.pkg.tar.zst"
+  }
+}
+```
+
+`package` is the package's own name and `version` its own version (as `rpm -q`,
+`dpkg -s` or `pacman -Q` would show it). Any of the three links can be left out; a
+system without one gets the "Get it from" button. The card says the app comes from the
+maker's website.
+
 On MC OS, installed apps are also kept up to date by MC-OS Update.
 
 ## Signing in and bug reports

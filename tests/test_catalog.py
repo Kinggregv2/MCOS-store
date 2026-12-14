@@ -74,6 +74,8 @@ class Catalog(unittest.TestCase):
             {"name": ".github", "full_name": "MCOperatingSystem/.github", "topics": []},
             {"name": "old", "full_name": "MCOperatingSystem/old", "archived": True},
             {"name": "upcoming", "full_name": "MCOperatingSystem/upcoming", "description": None, "topics": []},
+            {"name": "Their-Tool", "full_name": "MCOperatingSystem/Their-Tool", "description": "ARR", "topics": []},
+            {"name": "Their-Pkg", "full_name": "MCOperatingSystem/Their-Pkg", "description": "ARR too", "topics": []},
         ]
         answers = {
             "/orgs/MCOperatingSystem/repos?type=public&sort=full_name&per_page=100&page=1": repos,
@@ -88,7 +90,19 @@ class Catalog(unittest.TestCase):
             "/repos/MCOperatingSystem/some-mod/contents/": [],
             "/repos/MCOperatingSystem/upcoming/releases/latest": None,
             "/repos/MCOperatingSystem/upcoming/contents/": [{"name": "cover-image", "type": "file", "download_url": "u/c"}],
+            "/repos/MCOperatingSystem/Their-Tool/releases/latest": None,
+            "/repos/MCOperatingSystem/Their-Tool/contents/": [{"name": "mcos-store.json", "type": "file", "download_url": "u/m1"}],
+            "/repos/MCOperatingSystem/Their-Pkg/releases/latest": None,
+            "/repos/MCOperatingSystem/Their-Pkg/contents/": [{"name": "mcos-store.json", "type": "file", "download_url": "u/m2"}],
         }
+        files = {
+            "u/m1": {"author": "Someone", "link": "https://someone.example/download"},
+            "u/m2": {"link": "https://maker.example/", "package": "their-pkg", "version": "2.0-1",
+                     "packages": {"rpm": "https://maker.example/get?id=7", "deb": "https://maker.example/their-pkg_2.0-1_amd64.deb"}},
+        }
+        self.fetch = mock.patch.object(c, "fetch", side_effect=lambda url, accept=None: json.dumps(files[url]).encode())
+        self.fetch.start()
+        self.addCleanup(self.fetch.stop)
         self.patch = mock.patch.object(c, "fetch_json", side_effect=lambda p: answers[p])
         self.patch.start()
 
@@ -97,8 +111,14 @@ class Catalog(unittest.TestCase):
 
     def test_catalog(self):
         apps = c.catalog()
-        self.assertEqual([a["name"] for a in apps], ["Cool-App", "upcoming"])
-        cool, upcoming = apps
+        self.assertEqual([a["name"] for a in apps], ["Cool-App", "Their-Pkg", "Their-Tool", "upcoming"])
+        cool, pkg, tool, upcoming = apps
+        self.assertEqual(c.state(tool), "link")
+        self.assertEqual((tool["author"], tool["link"]), ("Someone", "https://someone.example/download"))
+        self.assertEqual((pkg["package"], pkg["version"], pkg["asset"]["name"], pkg["asset"]["url"]),
+                         ("their-pkg", "2.0-1", "their-pkg.rpm", "https://maker.example/get?id=7"))
+        with mock.patch.object(c, "installed_version", return_value="1.0-1"):
+            self.assertEqual(c.state(pkg), "update")
         self.assertEqual(cool["cover_url"], "u/cover.png")
         self.assertEqual(cool["description"], "Does things")
         self.assertEqual((cool["package"], cool["version"], cool["tag"]), ("cool-app", "1.2-1.fc45", "v1.2"))

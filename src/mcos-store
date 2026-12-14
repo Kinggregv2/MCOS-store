@@ -136,32 +136,42 @@ class Card(QFrame):
         self.state = catalog.state(self.app)
         have = catalog.installed_version(self.app["package"])
         self.remove.setVisible(self.state in ("installed", "update"))
+        maker = self.app.get("author") or "the maker"
+        outside = self.app.get("link") or (self.app.get("asset") and "github.com/" not in self.app["asset"]["url"])
+        where = f" · from {maker}'s website" if outside and self.state != "link" else ""
         if self.state == "unavailable":
             self.main.setText("Not released yet" if not self.app["tag"] else "Not for this computer")
             self.note.setText("")
+        elif self.state == "link":
+            self.main.setText(f"Get it from {maker}")
+            self.main.setToolTip(self.app["link"])
+            self.note.setText(f"Made by {maker}. Opens their download page." if self.app.get("author")
+                              else "Opens the maker's download page.")
         elif self.state == "install":
             size = self.app["asset"].get("size") or 0
             self.main.setText("Install")
             self.note.setText(f"Version {self.app['tag'] or self.app['version']}"
-                              + (f" · {size / 1e6:.1f} MB" if size else ""))
+                              + (f" · {size / 1e6:.1f} MB" if size else "") + where)
         elif self.state == "update":
             self.main.setText("Update")
-            self.note.setText(f"Version {self.app['tag'] or self.app['version']} is out (you have {have})")
+            self.note.setText(f"Version {self.app['tag'] or self.app['version']} is out (you have {have})" + where)
         else:
             self.main.setText("Open" if catalog.launchers(self.app["package"]) else "Installed")
-            self.note.setText(f"Installed · version {have}")
+            self.note.setText(f"Installed · version {have}" + where)
         self.update_enabled()
 
     def update_enabled(self):
         idle = not self.store.working
         self.main.setEnabled(not self.busy and (
-            (self.state in ("install", "update") and idle) or
+            (self.state in ("install", "update") and idle) or self.state == "link" or
             (self.state == "installed" and self.main.text() == "Open")))
         self.remove.setEnabled(idle and not self.busy)
 
     def main_clicked(self):
         if self.state in ("install", "update"):
             self.store.install(self)
+        elif self.state == "link":
+            QDesktopServices.openUrl(QUrl(self.app["link"]))
         elif self.state == "installed":
             for desktop in catalog.launchers(self.app["package"])[:1]:
                 subprocess.Popen(["gio", "launch", desktop], start_new_session=True)
