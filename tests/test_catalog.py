@@ -109,11 +109,16 @@ class Catalog(unittest.TestCase):
             "u/m2": {"link": "https://maker.example/", "package": "their-pkg", "version": "2.0-1",
                      "packages": {"rpm": "https://maker.example/get?id=7", "deb": "https://maker.example/their-pkg_2.0-1_amd64.deb"}},
         }
-        self.fetch = mock.patch.object(c, "fetch", side_effect=lambda url, accept=None: json.dumps(files[url]).encode())
+        self.fetch = mock.patch.object(c, "fetch", side_effect=lambda url, accept=None, fresh=False: json.dumps(files[url]).encode())
         self.fetch.start()
         self.addCleanup(self.fetch.stop)
-        self.patch = mock.patch.object(c, "fetch_json", side_effect=lambda p: answers[p])
+        answers["/repos/Kinggregv2/MCOS-store/releases/latest"] = {
+            "tag_name": "v0.2.0", "assets": [asset("mcos-store-0.2.0-1.noarch.rpm")]}
+        self.patch = mock.patch.object(c, "fetch_json", side_effect=lambda p, fresh=False: answers[p])
         self.patch.start()
+        self.index = mock.patch.object(c, "read_index", return_value=None)  # straight from the API
+        self.index.start()
+        self.addCleanup(self.index.stop)
 
     def tearDown(self):
         self.patch.stop()
@@ -136,6 +141,39 @@ class Catalog(unittest.TestCase):
         self.assertEqual(upcoming["cover_url"], "u/c")
         self.assertIsNone(upcoming["asset"])
         self.assertEqual(c.state(upcoming), "unavailable")
+
+    def test_from_index_file(self):
+        index = json.loads(json.dumps(c.build_index()))  # as published
+        self.assertEqual(index["store"]["tag_name"], "v0.2.0")
+        self.assertNotIn("some-mod", [it["name"] for it in index["apps"]])
+        direct = c.catalog()
+        with mock.patch.object(c, "read_index", return_value=index), \
+                mock.patch.object(c, "fetch_json", side_effect=AssertionError("asked the API")):
+            self.assertEqual(c.catalog(), direct)
+            with mock.patch.object(c, "installed_version", return_value="0.1.9-1"):
+                apps, store = c.catalog(with_store=True)
+            self.assertEqual(store["version"], "0.2.0-1")
+            with mock.patch.object(c, "SYSTEM", "deb"):
+                launcher = [a for a in c.catalog() if a["name"] == "mcos-launcher"][0]
+            self.assertEqual(launcher["asset"]["name"], "mcos-launcher_3.4_amd64.deb")
+
+    def test_index_new_release_asked_once(self):
+        index = json.loads(json.dumps(c.build_index()))
+        newer = {"tag_name": "v1.3", "assets": [asset("cool-app-1.3-1.fc45.noarch.rpm")]}
+
+        def tag(full_name):
+            return "v1.3" if full_name.endswith("Cool-App") else None
+        with mock.patch.object(c, "read_index", return_value=index), mock.patch.object(c, "latest_tag", side_effect=tag), \
+                mock.patch.object(c, "fetch_json", return_value=newer) as f:
+            cool = c.catalog()[0]
+        self.assertEqual(f.call_count, 1)
+        self.assertEqual(cool["version"], "1.3-1.fc45")
+
+    def test_index_api_limited_keeps_file(self):
+        index = json.loads(json.dumps(c.build_index()))
+        with mock.patch.object(c, "read_index", return_value=index), mock.patch.object(c, "latest_tag", return_value="v9"), \
+                mock.patch.object(c, "fetch_json", side_effect=c.StoreError("limit")):
+            self.assertEqual(c.catalog()[0]["version"], "1.2-1.fc45")
 
     def test_state(self):
         cool = c.catalog()[0]
@@ -201,6 +239,23 @@ class BuiltFor(unittest.TestCase):
                 f.write("nonsense")
             with mock.patch.object(c, "__file__", os.path.join(tmp, "mcos_store_catalog.py")):
                 self.assertIsNone(c._built_for())
+
+
+class Saved(unittest.TestCase):
+    def test_saved_list_and_installed(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c, "DATA", tmp), mock.patch.object(c, "SYSTEM", "pacman"):
+            self.assertIsNone(c.saved_list())
+            app = {"name": "A", "repo": "o/a", "package": "a"}
+            c.save_list([app], None)
+            self.assertEqual(c.saved_list()[:2], ([app], None))
+            with mock.patch.object(c, "SYSTEM", "rpm"):
+                self.assertIsNone(c.saved_list())  # another kind of build: not its list
+            c.remember_installed(app)
+            c.remember_installed(dict(app, name="A2"))
+            with mock.patch.object(c, "installed_version", return_value="1-1"):
+                self.assertEqual([a["name"] for a in c.known_installed()], ["A2"])
+            with mock.patch.object(c, "installed_version", return_value=None):
+                self.assertEqual(c.known_installed(), [])
 
 
 class Cache(unittest.TestCase):

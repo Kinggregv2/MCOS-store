@@ -1,0 +1,48 @@
+# The store's app list: one file with every app of the MCOperatingSystem organization,
+# published on the "index" branch every few minutes. The store reads it from
+# raw.githubusercontent.com instead of asking GitHub's API (60 questions an hour).
+name: App list
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-list
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the app list
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/build-index.py "$RUNNER_TEMP/index.json"
+      - name: Publish it on the index branch (only when it changed)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if git fetch -q --depth=1 origin index 2>/dev/null &&
+             git show FETCH_HEAD:index.json > "$RUNNER_TEMP/old.json" 2>/dev/null &&
+             cmp -s "$RUNNER_TEMP/old.json" "$RUNNER_TEMP/index.json"; then
+            echo "No change."
+            exit 0
+          fi
+          mkdir "$RUNNER_TEMP/pub" && cd "$RUNNER_TEMP/pub"
+          git init -q -b index
+          cp "$RUNNER_TEMP/index.json" index.json
+          printf 'The MCOS Store app list, made by .github/workflows/index.yml on main. Don'"'"'t edit by hand.\n' > README.md
+          git add index.json README.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "App list"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" index
+          echo "Published."
