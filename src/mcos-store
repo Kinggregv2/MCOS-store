@@ -25,7 +25,7 @@ from PyQt6.QtGui import QDesktopServices, QFont, QIcon, QPixmap  # noqa: E402
 from PyQt6.QtWidgets import (  # noqa: E402
     QApplication, QDialog, QDialogButtonBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QProgressBar,
-    QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget,
+    QPushButton, QScrollArea, QSizePolicy, QTabBar, QVBoxLayout, QWidget,
 )
 
 APP_NAME = "MCOS Store"
@@ -63,6 +63,7 @@ class Card(QFrame):
         self.store, self.app = store, app
         self.setObjectName("card")
         self.setFixedWidth(CARD_WIDTH)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Maximum)  # no tall cards in short lists
         self.setFrameShape(QFrame.Shape.StyledPanel)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 10)
@@ -149,7 +150,8 @@ class Card(QFrame):
     def refresh(self):
         self.state = catalog.state(self.app)
         have = catalog.installed_version(self.app["package"])
-        self.remove.setVisible(self.state in ("installed", "update"))
+        # (the store can't remove itself)
+        self.remove.setVisible(self.state in ("installed", "update") and self.app["repo"] != catalog.STORE_REPO)
         self.update_button.setVisible(self.state == "installed")
         maker = self.app.get("author") or "the maker"
         outside = self.app.get("link") or (self.app.get("asset") and "github.com/" not in self.app["asset"]["url"])
@@ -395,7 +397,7 @@ class Store(QMainWindow):
         self.search.setMinimumWidth(260)
         self.search.textChanged.connect(self.relayout)
         top.addWidget(self.search)
-        self.reload_button = QPushButton(QIcon.fromTheme("view-refresh"), "Refresh")
+        self.reload_button = QPushButton(QIcon.fromTheme("view-refresh"), "Check for updates")
         self.reload_button.clicked.connect(lambda: self.load(fresh=True))
         top.addWidget(self.reload_button)
         self.account = QPushButton(QIcon.fromTheme("im-user"), "Sign in to GitHub")
@@ -403,6 +405,14 @@ class Store(QMainWindow):
         self.account.setVisible(github.can_sign_in())
         top.addWidget(self.account)
         outer.addLayout(top)
+
+        # All apps / Installed / Updates
+        self.tabs = QTabBar()
+        self.tabs.setExpanding(False)
+        for name in ("All apps", "Installed", "Updates"):
+            self.tabs.addTab(name)
+        self.tabs.currentChanged.connect(self.relayout)
+        outer.addWidget(self.tabs)
 
         self.status = QLabel()
         self.status.setWordWrap(True)
@@ -541,7 +551,7 @@ class Store(QMainWindow):
             card.setParent(None)
             card.deleteLater()
         self.cards = [Card(self, app) for app in apps]
-        # the store's own update: a card that isn't shown, updated by "Update all"
+        # the store itself: shown under Installed and Updates
         self.store_card = Card(self, store_app) if store_app else None
         if self.store_card:
             self.store_card.hide()
@@ -571,16 +581,25 @@ class Store(QMainWindow):
         while self.grid.count():
             self.grid.takeAt(0)
         text = self.search.text().strip()
+        tab = self.tabs.currentIndex()
+        every = self.cards + ([self.store_card] if self.store_card else [])
+        if tab == 0:
+            pool = self.cards
+        elif tab == 1:
+            pool = [c for c in every if c.state in ("installed", "update")]
+        else:
+            pool = [c for c in every if c.state == "update"]
         # apps with an update come first
-        shown = sorted((c for c in self.cards if not text or c.matches(text)),
-                       key=lambda c: c.state != "update")
-        for card in self.cards:
-            card.setVisible(card in shown)
+        shown = sorted((c for c in pool if not text or c.matches(text)), key=lambda c: c.state != "update")
         for i, card in enumerate(shown):
-            self.grid.addWidget(card, i // columns, i % columns)
+            self.grid.addWidget(card, i // columns, i % columns, Qt.AlignmentFlag.AlignTop)
+        for card in every:  # (after adding: a card shown before it has a place opens as a window)
+            card.setVisible(card in shown)
         self.columns = columns
         if self.cards and not shown:
-            self.status.setText("No app matches that.")
+            self.status.setText("No app matches that." if text else
+                                ("Nothing from the store is installed yet." if tab == 1 else
+                                 "Everything is up to date." if tab == 2 else "No apps yet."))
             self.status.show()
         elif self.cards:
             self.status.hide()
@@ -692,6 +711,7 @@ class Store(QMainWindow):
 
     def show_updates(self):
         pending = self.pending_updates()
+        self.tabs.setTabText(2, f"Updates ({len(pending)})" if pending else "Updates")
         if not pending:
             self.updates.hide()
             return

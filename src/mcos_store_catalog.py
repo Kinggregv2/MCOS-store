@@ -414,7 +414,8 @@ STORE_PACKAGE = "mcos-store"
 
 
 def store_update():
-    """The MCOS Store's own newer version, as an app entry, or None."""
+    """The MCOS Store itself as an app entry (when it's installed as a package), or None.
+    Its card shows Update when a newer store is out."""
     try:
         release = latest_release(None, STORE_REPO)
     except StoreError:
@@ -423,10 +424,9 @@ def store_update():
     if not picked or picked[1] != STORE_PACKAGE:
         return None
     asset, package, version = picked
-    have = installed_version(package)
-    if not have or compare_evr(version, have) <= 0:
+    if not installed_version(package):
         return None
-    return {"name": "MCOS Store", "repo": STORE_REPO, "description": "", "url": "", "cover_url": None,
+    return {"name": "MCOS Store", "repo": STORE_REPO, "description": "This app store.", "url": "", "cover_url": None,
             "tag": release.get("tag_name"), "package": package, "version": version, "author": None,
             "link": None, "asset": {"name": asset["name"], "url": asset["browser_download_url"],
                                     "size": asset.get("size", 0)}}
