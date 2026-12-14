@@ -108,10 +108,16 @@ class Card(QFrame):
         self.main = QPushButton()
         self.main.setMinimumHeight(34)
         self.main.clicked.connect(self.main_clicked)
+        # on installed apps: get the newest release again (reinstalls it if it's already there)
+        self.update_button = QPushButton("Update")
+        self.update_button.setMinimumHeight(34)
+        self.update_button.setToolTip("Get the newest version (installs it again if you have it already)")
+        self.update_button.clicked.connect(lambda: self.store.install(self))
         self.remove = QPushButton("Remove")
         self.remove.setMinimumHeight(34)
         self.remove.clicked.connect(lambda: self.store.remove(self))
         buttons.addWidget(self.main, 1)
+        buttons.addWidget(self.update_button)
         buttons.addWidget(self.remove)
         inner.addLayout(buttons)
         self.report = QPushButton(QIcon.fromTheme("tools-report-bug"), "Report a bug")
@@ -144,6 +150,7 @@ class Card(QFrame):
         self.state = catalog.state(self.app)
         have = catalog.installed_version(self.app["package"])
         self.remove.setVisible(self.state in ("installed", "update"))
+        self.update_button.setVisible(self.state == "installed")
         maker = self.app.get("author") or "the maker"
         outside = self.app.get("link") or (self.app.get("asset") and "github.com/" not in self.app["asset"]["url"])
         where = f" · from {maker}'s website" if outside and self.state != "link" else ""
@@ -174,6 +181,7 @@ class Card(QFrame):
             (self.state in ("install", "update") and idle) or self.state == "link" or
             (self.state == "installed" and self.main.text() == "Open")))
         self.remove.setEnabled(idle and not self.busy)
+        self.update_button.setEnabled(idle and not self.busy)
 
     def main_clicked(self):
         if self.state in ("install", "update"):
@@ -600,6 +608,7 @@ class Store(QMainWindow):
 
         def work():
             try:
+                catalog.refresh_app(card.app)  # the newest release right now, not the saved answer
                 path = catalog.download(card.app, lambda d, t: self.sig.download_progress.emit(card.app["repo"], d, t))
             except catalog.StoreError as err:
                 self.sig.download_failed.emit(card.app["repo"], str(err))
@@ -608,7 +617,8 @@ class Store(QMainWindow):
         background(work)
 
     def card_for(self, repo):
-        return next((c for c in self.cards if c.app["repo"] == repo), None)
+        cards = self.cards + ([self.store_card] if self.store_card else [])
+        return next((c for c in cards if c.app["repo"] == repo), None)
 
     def download_progress(self, repo, done, total):
         card = self.card_for(repo)
@@ -627,7 +637,7 @@ class Store(QMainWindow):
         card = self.card_for(repo)
         if not card:
             return
-        updating = card.state == "update"
+        updating = card.state in ("update", "installed")
         card.bar.setRange(0, 0)
         card.note.setText("Updating…" if updating else "Installing…")
         self.run_helper(card, ["install", path],
