@@ -23,6 +23,7 @@ No Qt in here, so it can be tested on its own.
 """
 
 import hashlib
+import errno
 import json
 import os
 import re
@@ -99,6 +100,45 @@ BLOCK_DIR = os.environ.get("MCOS_BLOCK_DIR", "/var/lib/mcos-blocked")
 
 def blocked(name):
     return bool(name) and os.path.exists(os.path.join(BLOCK_DIR, os.path.basename(name).lower()))
+
+
+# What a failed install/remove usually means, in plain words (first match wins). The raw
+# package-manager output still goes under "Show Details" for anyone who wants it.
+_FAILURES = [
+    (r"no space left on device|not enough free (disk )?space|insufficient space|need .* more space",
+     "The disk is full. Free up some space (empty the Trash, remove apps or old Minecraft "
+     "worlds you don't need) and try again."),
+    (r"could not (lock|get lock)|unable to lock database|database is locked|"
+     r"waiting for (cache )?lock|is another process using it|resource temporarily unavailable.*lock|"
+     r"failed to obtain the transaction lock",
+     "Another update is running right now. Wait until it's finished, then try again."),
+    (r"failed retrieving file|could not resolve host|temporary failure in name resolution|"
+     r"cannot download|curl error|failed to download|network is unreachable|connection timed out",
+     "The internet connection dropped. Check that you're online and try again."),
+    (r"target not found|unable to satisfy dependency|could not satisfy dependencies|"
+     r"nothing provides|unmet dependencies|depends on .* but it is not",
+     "The app needs something your system doesn't have yet. Update your system first "
+     "(MC OS: open MC-OS Update; Arch: sudo pacman -Syu; Debian/Ubuntu: sudo apt update "
+     "&& sudo apt upgrade), then try again."),
+    (r"conflicting files|exists in filesystem|trying to overwrite|conflicts with file",
+     "The app clashes with something already installed. Remove the other copy of it first, "
+     "then try again."),
+    (r"signature|gpg|invalid or corrupted package|checksum|digest|not a debian format archive|"
+     r"the file isn't a readable package",
+     "The download was damaged. Press Install again to download it fresh."),
+    (r"the password wasn't entered|not authorized|authentication (failed|dismissed)|"
+     r"request dismissed",
+     "The password wasn't entered, so nothing was changed."),
+]
+
+
+def explain_failure(output):
+    """One plain sentence for what went wrong, or None when it's nothing we recognise."""
+    text = (output or "").lower()
+    for pattern, sentence in _FAILURES:
+        if re.search(pattern, text):
+            return sentence
+    return None
 
 
 class StoreError(Exception):
@@ -878,15 +918,25 @@ def launchers(package):
             if line.startswith("/usr/share/applications/") and line.endswith(".desktop")]
 
 
+def _download_problem(err):
+    """A download error in plain words: a full disk isn't an internet problem."""
+    if isinstance(err, OSError) and err.errno in (errno.ENOSPC, errno.EDQUOT):
+        return ("The disk is full. Free up some space (empty the Trash, remove apps or old "
+                "Minecraft worlds you don't need) and try again.")
+    if isinstance(err, PermissionError):
+        return f"The store can't write to its download folder ({CACHE}). Restart the computer and try again."
+    return "The download didn't finish. Check the internet connection and try again."
+
+
 def download(app, progress=None):
     """Downloads the app's package into the cache; returns its path."""
     asset = app["asset"]
     folder = os.path.join(CACHE, "downloads", app["package"])
     shutil.rmtree(folder, ignore_errors=True)
-    os.makedirs(folder)
     target = os.path.join(folder, os.path.basename(asset["name"]))
     req = urllib.request.Request(asset["url"], headers={"User-Agent": USER_AGENT})
     try:
+        os.makedirs(folder, exist_ok=True)
         with urllib.request.urlopen(req, timeout=60) as r, open(target + ".part", "wb") as f:
             total = int(r.headers.get("Content-Length") or asset.get("size") or 0)
             done = 0
@@ -901,7 +951,8 @@ def download(app, progress=None):
     except urllib.error.HTTPError as err:
         raise StoreError(f"The download didn't work (GitHub answered {err.code}). Try again in a few minutes.") from err
     except (urllib.error.URLError, OSError) as err:
-        raise StoreError("The download didn't finish. Check the internet connection and try again.") from err
+        _drop(target + ".part")
+        raise StoreError(_download_problem(err)) from err
     os.replace(target + ".part", target)
     # Where it came from, like a browser would note it: MC-OS Update reads this to keep
     # the app updated from the same GitHub project (mcos-github-apps remember).
@@ -925,7 +976,7 @@ def download_source(repo, tag, target):
         raise StoreError(f"GitHub answered {err.code}. Try again in a few minutes.") from err
     except (urllib.error.URLError, OSError) as err:
         _drop(target + ".part")
-        raise StoreError("The download didn't finish. Check the internet connection and try again.") from err
+        raise StoreError(_download_problem(err)) from err
     os.replace(target + ".part", target)
     return target
 

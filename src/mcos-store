@@ -936,6 +936,9 @@ class Store(QMainWindow):
             except catalog.StoreError as err:
                 self.sig.download_failed.emit(card.app["repo"], str(err))
                 return
+            except Exception as err:  # a bug shouldn't leave the card spinning forever
+                self.sig.download_failed.emit(card.app["repo"], f"Something went wrong: {err}")
+                return
             self.sig.downloaded.emit(card.app["repo"], path)
         background(work)
 
@@ -1069,6 +1072,11 @@ class Store(QMainWindow):
         proc.start("pkexec", [HELPER] + args)
 
     def show_error(self, message, output):
+        reason = catalog.explain_failure(output)
+        if reason:
+            message = f"{message}\n\n{reason}"
+        elif output.strip():
+            message += "\n\nPress Show Details to see what the system said."
         box = QMessageBox(QMessageBox.Icon.Warning, APP_NAME, message, parent=self)
         if output.strip():
             box.setDetailedText(output)
