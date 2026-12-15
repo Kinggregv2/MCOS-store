@@ -38,13 +38,21 @@ if [[ -z $system ]]; then
 fi
 
 # Try up to 3 times: another updater may be holding the package system for a moment.
+# Try up to 3 times, but only when it failed for a reason that passes by itself (another
+# updater holding the package system, a mirror hiccup). A real problem (a conflict, a
+# missing package) is reported at once instead of being tried again.
 retry() {
-    local i
+    local i log rc
+    log=$(mktemp) || { "$@"; return; }
     for i in 1 2 3; do
-        "$@" && return 0
+        "$@" 2>&1 | tee "$log"
+        rc=${PIPESTATUS[0]}
+        (( rc == 0 )) && { rm -f -- "$log"; return 0; }
+        grep -qiE 'unable to lock database|could not get lock|waiting for cache lock|db\.lck|another app is currently holding|failed retrieving file|failed to synchronize|temporary failure|could not resolve|timed out|connection (reset|refused)|curl error|failed to download' "$log" || break
         (( i < 3 )) && { echo "(didn't work, trying again in 15 seconds)"; sleep 15; }
     done
-    return 1
+    rm -f -- "$log"
+    return "$rc"
 }
 
 installed() {
@@ -115,8 +123,18 @@ case ${1:-} in
         case $system in
             rpm) retry dnf -y install -- "$@" ;;
             deb) retry apt-get update && retry apt-get install -y -- "$@" ;;
-            pacman) retry pacman -S --needed --noconfirm -- "$@" ;;
+            pacman)
+                # only what isn't there yet (also counts packages that provide it, e.g. a JDK
+                # that's already installed under another name)
+                mapfile -t missing < <(pacman -T -- "$@")
+                (( ${#missing[@]} )) || { echo "Everything the build needs is installed already."; exit 0; }
+                # --ask 4: let a package replace one it conflicts with (jdk17-openjdk in place of
+                # jre17-openjdk-headless); pacman still refuses if that would break something
+                retry pacman -S --needed --noconfirm --ask 4 -- "${missing[@]}" ;;
         esac
+        rc=$?
+        (( rc == 0 )) || echo "The packages the build needs couldn't be installed (see above)."
+        exit "$rc"
         ;;
     *)
         echo "usage: $0 install FILE | remove NAME | deps NAME..." >&2
