@@ -389,5 +389,28 @@ class Cache(unittest.TestCase):
                 self.assertEqual(c.fetch("https://api.github.com/y"), b"1")
 
 
+class Failures(unittest.TestCase):
+    def test_plain_words(self):
+        cases = {
+            "error: failed to commit transaction (No space left on device)": "disk is full",
+            "error: failed to init transaction (unable to lock database)": "Another update",
+            "E: Could not get lock /var/lib/dpkg/lock-frontend": "Another update",
+            "error: failed retrieving file 'x.pkg.tar.zst' from mirror": "internet",
+            "error: target not found: libfoo": "Update your system",
+            "nothing provides libbar needed by app-1.0": "Update your system",
+            "app: /usr/bin/app exists in filesystem": "clashes",
+            "The password wasn't entered.": "password",
+        }
+        for output, words in cases.items():
+            self.assertIn(words, c.explain_failure(output) or "", output)
+        self.assertIsNone(c.explain_failure("something odd happened"))
+        self.assertIsNone(c.explain_failure(""))
+
+    def test_full_disk_download(self):
+        import errno
+        self.assertIn("disk is full", c._download_problem(OSError(errno.ENOSPC, "full")))
+        self.assertIn("internet", c._download_problem(OSError(errno.ECONNRESET, "reset")))
+
+
 if __name__ == "__main__":
     unittest.main()
