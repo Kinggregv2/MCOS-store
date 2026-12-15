@@ -1,7 +1,10 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # MCOS Store helper. Runs as root through pkexec, started by mcos-store.
-#   install FILE    install (or update to) the downloaded package FILE:
+#   install FILE [unblock NAME]
+#                   install (or update to) the downloaded package FILE
+#                   (with unblock: first remove /var/lib/mcos-blocked/NAME, which an app
+#                   writes to block itself from this computer; Advanced mode, for testers):
 #                   .rpm with dnf (MC OS, Fedora), .deb with apt (Debian, Ubuntu),
 #                   .pkg.tar.zst with pacman (Arch)
 #   remove NAME     remove the package NAME
@@ -63,6 +66,11 @@ case ${1:-} in
             pacman) pattern='*.pkg.tar.@(zst|xz|gz)' ;;
         esac
         # shellcheck disable=SC2053
+        if [[ $# -eq 4 && $3 == unblock ]]; then
+            [[ $4 =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo "not an app name: $4"; exit 2; }
+            rm -f -- "/var/lib/mcos-blocked/${4,,}"
+            set -- "$1" "$2"
+        fi
         [[ $# -eq 2 && -f $2 && $(basename -- "$2") == $pattern ]] || { echo "not a package for this system: ${2:-}"; exit 2; }
         # root's own copy, so the file can't change between the check and the install
         dir=$(mktemp -d) || exit 1
@@ -119,7 +127,7 @@ case ${1:-} in
         esac
         ;;
     *)
-        echo "usage: $0 install FILE | remove NAME | deps NAME..." >&2
+        echo "usage: $0 install FILE [unblock NAME] | remove NAME | deps NAME..." >&2
         exit 2
         ;;
 esac

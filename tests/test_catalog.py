@@ -32,14 +32,14 @@ class Versions(unittest.TestCase):
 
 
 class Blocked(unittest.TestCase):
-    def test_blocked_app_is_left_out(self):
+    def test_blocked_app_is_marked(self):
         d = tempfile.mkdtemp()
         item = {"name": "local-ai", "full_name": "MCOperatingSystem/local-ai", "release": None}
         with mock.patch.object(c, "BLOCK_DIR", d):
-            self.assertIsNotNone(c.assemble(item))
+            self.assertFalse(c.assemble(item)["blocked"])
             open(os.path.join(d, "local-ai"), "w").close()
-            self.assertIsNone(c.assemble(item))
-            self.assertIsNotNone(c.assemble(dict(item, name="other")))
+            self.assertTrue(c.assemble(item)["blocked"])
+            self.assertFalse(c.assemble(dict(item, name="other"))["blocked"])
 
 
 class Assets(unittest.TestCase):

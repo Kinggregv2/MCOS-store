@@ -194,6 +194,10 @@ class Card(QFrame):
             self.main.setToolTip(self.app["link"])
             self.note.setText(f"Made by {maker}. Opens their download page." if self.app.get("author")
                               else "Opens the maker's download page.")
+        elif self.state == "install" and self.app.get("blocked"):
+            self.main.setText("Install anyway (testing)")
+            self.note.setText("Blocked on this computer by the app itself. Advanced mode lets "
+                              "you install it again for testing.")
         elif self.state == "install":
             size = self.app["asset"].get("size") or 0
             self.main.setText("Install")
@@ -737,6 +741,7 @@ class Store(QMainWindow):
         self.store_bug_action.setVisible(on)
         for card in self.all_cards():
             card.advanced.setVisible(on)
+        self.relayout()
 
     def all_cards(self):
         return self.cards + ([self.store_card] if self.store_card else [])
@@ -888,7 +893,9 @@ class Store(QMainWindow):
         tab = self.tabs.currentIndex()
         every = self.cards + ([self.store_card] if self.store_card else [])
         if tab == 0:
-            pool = [c for c in self.cards if not c.app.get("gone")]
+            # apps that blocked themselves here: only for testers (Advanced mode)
+            pool = [c for c in self.cards if not c.app.get("gone")
+                    and (self.advanced or not c.app.get("blocked"))]
         elif tab == 1:
             pool = [c for c in every if c.state in ("installed", "update")]
         else:
@@ -963,13 +970,17 @@ class Store(QMainWindow):
         updating = card.state in ("update", "installed")
         card.bar.setRange(0, 0)
         card.note.setText("Updating…" if updating else "Installing…")
-        self.run_helper(card, ["install", path],
+        args = ["install", path]
+        if card.app.get("blocked"):  # Advanced mode: a tester installs a blocked app again
+            args += ["unblock", card.app["name"]]
+        self.run_helper(card, args,
                         lambda ok, out: self.installed(card, path, updating, ok, out))
 
     def installed(self, card, path, updating, ok, output):
         if ok:
             now = catalog.installed_version(card.app["package"])
             card.done_text = f"✓ {'Updated' if updating else 'Installed'} just now · version {now}"
+            card.app["blocked"] = False
             catalog.remember_installed(card.app)  # so it stays listed under Installed, also offline
             # MC-OS Update keeps it updated too, from the same GitHub project
             if catalog.SYSTEM == "rpm" and os.access(GITHUB_APPS, os.X_OK):
