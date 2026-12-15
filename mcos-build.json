@@ -1,7 +1,10 @@
 {
   "deps": {
     "pacman": [],
-    "rpm": ["desktop-file-utils"],
+    "rpm": [
+      "desktop-file-utils",
+      "systemd-rpm-macros"
+    ],
     "deb": []
   },
   "build": "packaging/mcos-build.sh"
