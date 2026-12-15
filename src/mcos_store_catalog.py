@@ -1054,9 +1054,9 @@ def download(app, progress=None):
     return target
 
 
-def download_source(repo, tag, target):
+def download_source(repo, tag, target, ref=None):
     """Saves the repository's source code (of release tag, or the newest code) as a .zip."""
-    ref = f"refs/tags/{quote(tag)}" if tag else "HEAD"
+    ref = ref or (f"refs/tags/{quote(tag)}" if tag else "HEAD")
     url = f"https://github.com/{repo}/archive/{ref}.zip"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
@@ -1265,6 +1265,7 @@ def remove_mod(mod, game):
 # the package in). The store then installs that package.
 
 BUILD_FILE = "mcos-build.json"
+BUILD_REF = os.environ.get("MCOS_STORE_BUILD_REF") or "HEAD"  # (tests: a branch instead of the newest code)
 BUILD_TOOLS = {"pacman": ["base-devel"], "rpm": ["rpm-build", "rpmdevtools"], "deb": ["dpkg-dev", "build-essential"]}
 
 
@@ -1275,7 +1276,7 @@ def source_repo(app):
 def build_recipe(app):
     """The app's mcos-build.json (newest code), or None when it can't be built here."""
     try:
-        body = fetch(f"https://raw.githubusercontent.com/{source_repo(app)}/HEAD/{BUILD_FILE}",
+        body = fetch(f"https://raw.githubusercontent.com/{source_repo(app)}/{BUILD_REF}/{BUILD_FILE}",
                      accept="*/*", fresh=True)
         data = json.loads(body) if body else None
     except (StoreError, ValueError):
@@ -1309,7 +1310,8 @@ def fetch_code(app):
     folder = build_folder(app)
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(folder)
-    archive = download_source(source_repo(app), None, os.path.join(folder, "code.zip"))
+    archive = download_source(source_repo(app), None, os.path.join(folder, "code.zip"),
+                              None if BUILD_REF == "HEAD" else f"refs/heads/{BUILD_REF}")
     with zipfile.ZipFile(archive) as z:
         for member in z.infolist():
             if member.filename.startswith("/") or ".." in member.filename.split("/"):

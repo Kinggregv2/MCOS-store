@@ -1,0 +1,52 @@
+# Advanced mode's "Build from source", end to end: for every store app with an
+# mcos-build.json, in a fresh Arch, Fedora and Debian, install its build needs with the
+# helper, build the newest code as a normal user, install the package it made.
+name: Build from source
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
+  pull_request:
+    paths:
+      - src/mcos-store-helper
+      - src/mcos_store_catalog.py
+      - tools/test-build-from-source.sh
+      - .github/workflows/build-from-source.yml
+  push:
+    branches: [main]
+    paths:
+      - src/mcos-store-helper
+      - src/mcos_store_catalog.py
+      - tools/test-build-from-source.sh
+      - .github/workflows/build-from-source.yml
+
+jobs:
+  build:
+    name: ${{ matrix.app }} on ${{ matrix.system }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [MC-launcher, MCOS-store, command-generator, ScreenshotFinder, seed-map, WorldPainter,
+              MCOS-server, MCshare, Audio-nodes]
+        system: [arch, fedora, debian]
+        include:
+          - system: arch
+            image: archlinux:latest
+          - system: fedora
+            image: fedora:latest
+          - system: debian
+            image: debian:stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build from source and install
+        shell: bash
+        run: |
+          case "${{ matrix.app }}" in
+            MCOS-store) repo=Kinggregv2/MCOS-store ;;
+            *) repo=MCOperatingSystem/${{ matrix.app }} ;;
+          esac
+          tools/test-build-from-source.sh "$repo"
