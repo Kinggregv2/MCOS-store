@@ -460,15 +460,18 @@ def _source(data):
     return None
 
 
-def gather(repo, check_tag=True):
+def gather(repo, check_tag=True, keep_store_hidden=False):
     """Everything GitHub knows about one repository that the store needs (an "item" of the
-    app list file), or None when the repository doesn't belong in the store."""
+    app list file), or None when the repository doesn't belong in the store.
+
+    keep_store_hidden: also mods left out of the store only (marked "store_hidden"), for the launcher."""
     topics = repo.get("topics") or []
     if repo.get("archived") or repo.get("private") or HIDDEN_TOPIC in topics:
         return None
     if repo["name"].startswith("."):  # .github: the organization's profile
         return None
-    if STORE_HIDDEN_TOPIC in topics or repo["name"].lower() in NOT_IN_STORE:
+    store_hidden = STORE_HIDDEN_TOPIC in topics or repo["name"].lower() in NOT_IN_STORE
+    if store_hidden and not keep_store_hidden:
         return None
     get = latest_release if check_tag else _api_release
     release = get(repo["name"])
@@ -486,13 +489,34 @@ def gather(repo, check_tag=True):
     if (MOD_TOPIC in topics or repo["name"].lower() in KNOWN_MODS or is_mod(repo, release)
             or (not packaged and not has_manifest and looks_like_mod(files))):
         item["mod"] = True  # a Minecraft mod: the store's Mods tab (and the launcher)
+        # the release's builds.json itself, so the launcher's MC OS mod list is this one file
+        # (builds_tag: which release it's from, since the store and launcher may see a newer release first)
+        item["builds_json"] = _builds_json(release)
+        item["builds_tag"] = (release or {}).get("tag_name") if item["builds_json"] else None
+        if store_hidden:
+            item["store_hidden"] = True
         return item
+    if store_hidden:
+        return None
     if not any(pick_package((release or {}).get("assets"), system) for system in PATTERNS):
         item["manifest"] = manifest(files)
         source = _source(item["manifest"])
         if source:
             item["source"] = _slim(get(None, source))
     return item
+
+
+def _builds_json(release):
+    url = next((a.get("browser_download_url") for a in (release or {}).get("assets") or []
+                if a.get("name") == "builds.json"), None)
+    if not url:
+        return None
+    try:
+        body = fetch(url, accept="*/*")
+        data = json.loads(body) if body else None
+    except (StoreError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
 
 
 def _api_release(repo_name, full_name=None):
@@ -617,7 +641,7 @@ def build_index(progress=None):
         if progress:
             progress(i, len(repos))
         try:
-            item = gather(repo, check_tag=False)
+            item = gather(repo, check_tag=False, keep_store_hidden=True)
         except StoreError:
             raise
         except Exception:  # one odd repository mustn't hide the others
@@ -625,9 +649,12 @@ def build_index(progress=None):
         if item:
             items.append(item)
     items.sort(key=lambda it: it["name"].lower())
-    # (mods in a list of their own: stores from before the Mods tab only read "apps")
+    # (mods in a list of their own: stores from before the Mods tab only read "apps";
+    # "launcher_mods" are the mods left out of the store, which only the MCOS launcher reads)
     return {"version": INDEX_VERSION, "org": ORG, "apps": [it for it in items if not it.get("mod")],
-            "mods": [it for it in items if it.get("mod")], "store": _slim(_api_release(None, STORE_REPO))}
+            "mods": [it for it in items if it.get("mod") and not it.get("store_hidden")],
+            "launcher_mods": [it for it in items if it.get("mod") and it.get("store_hidden")],
+            "store": _slim(_api_release(None, STORE_REPO))}
 
 
 def read_index():
@@ -1012,6 +1039,7 @@ def assemble_mod(item):
             "url": item.get("html_url", ""), "cover_url": item.get("cover_url"), "mod": True,
             "tag": release.get("tag_name"), "package": None, "version": None, "asset": None,
             "author": None, "link": None, "builds_url": builds,
+            "builds_json": item.get("builds_json") if item.get("builds_tag") == release.get("tag_name") else None,
             "jars": [{"name": a["name"], "url": a["browser_download_url"]} for a in jars], "minecraft": versions}
 
 
@@ -1022,8 +1050,8 @@ def _mc_key(version):
 def mod_builds(mod):
     """[{"minecraft", "loader", "files": [{"name", "url"}], "requires": [modrinth ids]}] of a mod's newest release."""
     urls = {j["name"]: j["url"] for j in mod.get("jars") or []}
-    data = None
-    if mod.get("builds_url"):
+    data = mod.get("builds_json")
+    if data is None and mod.get("builds_url"):
         try:
             body = fetch(mod["builds_url"], accept="*/*")
             data = json.loads(body) if body else None

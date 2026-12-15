@@ -414,3 +414,24 @@ class Failures(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ModIndex(unittest.TestCase):
+    BUILDS = b'{"builds": [{"minecraft": "26.3", "loader": "fabric", "files": [{"name": "a-1+26.3-fabric.jar"}]}]}'
+
+    def release(self, tag):
+        return {"tag_name": tag, "assets": [asset("builds.json"), asset("a-1+26.3-fabric.jar")]}
+
+    def test_builds_json_in_index_used_without_fetching(self):
+        with mock.patch.object(c, "fetch", return_value=self.BUILDS):
+            data = c._builds_json(self.release("v1"))
+        item = {"name": "a", "full_name": "O/a", "release": self.release("v1"), "builds_json": data,
+                "builds_tag": "v1"}
+        with mock.patch.object(c, "fetch", side_effect=AssertionError("fetched")):
+            builds = c.mod_builds(c.assemble_mod(item))
+        self.assertEqual([b["minecraft"] for b in builds], ["26.3"])
+
+    def test_stale_builds_json_ignored(self):
+        item = {"name": "a", "full_name": "O/a", "release": self.release("v2"), "builds_json": {"builds": []},
+                "builds_tag": "v1"}
+        self.assertIsNone(c.assemble_mod(item)["builds_json"])
