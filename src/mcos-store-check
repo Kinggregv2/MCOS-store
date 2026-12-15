@@ -20,7 +20,7 @@ def main():
         return 0
     catalog.save_list(apps, store_app)  # (the store then opens with this list)
     ready = [a for a in apps + ([store_app] if store_app else []) if catalog.state(a) == "update"]
-    keys = [f"{a['repo']}@{a['version']}" for a in ready]
+    keys = [f"{catalog.key(a)}@{a['version']}" for a in ready]
     seen = catalog._load_json("notified.json") or []
     try:
         catalog._save_json("notified.json", keys)

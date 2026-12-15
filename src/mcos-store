@@ -755,9 +755,9 @@ class Store(QMainWindow):
         def work():
             try:
                 catalog.download_source(repo, tag, target)
-                self.sig.source_done.emit(card.app["repo"], target, "")
+                self.sig.source_done.emit(catalog.key(card.app), target, "")
             except catalog.StoreError as err:
-                self.sig.source_done.emit(card.app["repo"], "", str(err))
+                self.sig.source_done.emit(catalog.key(card.app), "", str(err))
         background(work)
 
     def source_done(self, repo, path, message):
@@ -845,8 +845,8 @@ class Store(QMainWindow):
             card.setParent(None)
             card.deleteLater()
         # apps the store installed that left the list: still shown under Installed
-        listed = {a["repo"] for a in apps}
-        gone = [dict(a, gone=True) for a in catalog.known_installed() if a["repo"] not in listed
+        listed = {catalog.key(a) for a in apps}
+        gone = [dict(a, gone=True) for a in catalog.known_installed() if catalog.key(a) not in listed
                 and a.get("package") != catalog.STORE_PACKAGE]
         self.cards = [Card(self, app) for app in apps + gone]
         # the store itself: shown under Installed and Updates
@@ -932,19 +932,19 @@ class Store(QMainWindow):
         def work():
             try:
                 catalog.refresh_app(card.app)  # the newest release right now, not the saved answer
-                path = catalog.download(card.app, lambda d, t: self.sig.download_progress.emit(card.app["repo"], d, t))
+                path = catalog.download(card.app, lambda d, t: self.sig.download_progress.emit(catalog.key(card.app), d, t))
             except catalog.StoreError as err:
-                self.sig.download_failed.emit(card.app["repo"], str(err))
+                self.sig.download_failed.emit(catalog.key(card.app), str(err))
                 return
             except Exception as err:  # a bug shouldn't leave the card spinning forever
-                self.sig.download_failed.emit(card.app["repo"], f"Something went wrong: {err}")
+                self.sig.download_failed.emit(catalog.key(card.app), f"Something went wrong: {err}")
                 return
-            self.sig.downloaded.emit(card.app["repo"], path)
+            self.sig.downloaded.emit(catalog.key(card.app), path)
         background(work)
 
     def card_for(self, repo):
         cards = self.cards + ([self.store_card] if self.store_card else [])
-        return next((c for c in cards if c.app["repo"] == repo), None)
+        return next((c for c in cards if catalog.key(c.app) == repo), None)
 
     def download_progress(self, repo, done, total):
         card = self.card_for(repo)

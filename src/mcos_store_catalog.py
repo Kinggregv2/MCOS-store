@@ -400,8 +400,9 @@ def _arch_ok(arch):
     return arch in FOR_ALL or arch in ARCH_ALIASES.get(ARCH, {ARCH})
 
 
-def pick_package(assets, system=None):
-    """The release's package for this system and computer: (asset, name, version), or None."""
+def pick_package(assets, system=None, package=None):
+    """The release's package for this system and computer: (asset, name, version), or None.
+    package: only that package (a release can carry several apps' packages)."""
     pattern = PATTERNS[system or SYSTEM]
     best = None
     for asset in assets or []:
@@ -409,13 +410,34 @@ def pick_package(assets, system=None):
         if name.endswith(".src.rpm") or not asset.get("browser_download_url"):
             continue
         m = pattern.match(name)
-        if not m or not _arch_ok(m.group("arch")):
+        if not m or not _arch_ok(m.group("arch")) or (package and m.group("name") != package):
             continue
         version = m.group("version") + (f"-{m.group('release')}" if m.group("release") else "")
         found = (asset, m.group("name"), version)
         if best is None or m.group("arch") not in FOR_ALL:  # this computer's own build first
             best = found
     return best
+
+
+def package_names(assets):
+    """Every package name in a release (any system), in the order first seen."""
+    names = []
+    for asset in assets or []:
+        name = asset.get("name", "")
+        if name.endswith(".src.rpm"):
+            continue
+        for pattern in PATTERNS.values():
+            m = pattern.match(name)
+            if m and m.group("name") not in names:
+                names.append(m.group("name"))
+                break
+    return names
+
+
+def key(app):
+    """What tells store entries apart: the repository, plus the package when one
+    repository has several apps (like Server-Link's app and its server part)."""
+    return app.get("key") or app["repo"]
 
 
 def is_mod(repo, release):
@@ -498,8 +520,9 @@ def gather(repo, check_tag=True, keep_store_hidden=False):
         return item
     if store_hidden:
         return None
-    if not any(pick_package((release or {}).get("assets"), system) for system in PATTERNS):
-        item["manifest"] = manifest(files)
+    if has_manifest or not any(pick_package((release or {}).get("assets"), system) for system in PATTERNS):
+        # (the maker's links, an outside repository, or the names of a repository's several apps)
+        item["manifest"] = manifest(files) if has_manifest else None
         source = _source(item["manifest"])
         if source:
             item["source"] = _slim(get(None, source))
@@ -523,8 +546,50 @@ def _api_release(repo_name, full_name=None):
     return fetch_json(f"/repos/{full_name or ORG + '/' + repo_name}/releases/latest")
 
 
-def assemble(item):
-    """The store entry (an app) for one item of the app list, for this computer, or None."""
+def _several(item):
+    """{package: {"name", "description"}} when the repository's release carries several
+    apps' packages, from mcos-store.json's "apps" (or just the package names), else None.
+
+    mcos-store.json for a repository with two apps (e.g. a client and its server part):
+      {"apps": {"server-link": {"name": "Server Link", "description": "…"},
+                "server-link-server": {"name": "Server Link Server", "description": "…"}}}
+    """
+    names = package_names(((item or {}).get("release") or {}).get("assets"))
+    if len(names) < 2:
+        return None
+    listed = ((item.get("manifest") or {}).get("apps")) if isinstance(item.get("manifest"), dict) else None
+    listed = listed if isinstance(listed, dict) else {}
+    out = {}
+    for name in [n for n in listed if n in names] + [n for n in names if n not in listed]:
+        info = listed.get(name) if isinstance(listed.get(name), dict) else {}
+        out[name] = {"name": str(info.get("name") or name), "description": str(info.get("description") or "")}
+    return out
+
+
+def assemble_all(item):
+    """Every store entry for one item of the app list: usually one, one per app when the
+    repository's release carries several apps' packages."""
+    several = _several(item) if item and not item.get("mod") else None
+    if not several:
+        app = assemble(item)
+        return [app] if app else []
+    apps = []
+    for package, info in several.items():
+        if blocked(package):
+            continue
+        app = assemble(item, package)
+        if app:
+            app["name"] = info["name"]
+            app["description"] = info["description"] or app["description"]
+            app["key"] = f"{app['repo']}#{package}"
+            app["only_package"] = package
+            apps.append(app)
+    return apps
+
+
+def assemble(item, package=None):
+    """The store entry (an app) for one item of the app list, for this computer, or None.
+    package: the entry for that package of the release (a repository with several apps)."""
     if not item or item.get("mod") or is_mod(item, item.get("release")):
         return None
     if blocked(item.get("name")):
@@ -541,11 +606,13 @@ def assemble(item):
     release = item.get("release")
     if release:
         app["tag"] = release.get("tag_name")
-        picked = pick_package(release.get("assets"))
+        picked = pick_package(release.get("assets"), package=package)
         if picked:
             asset, app["package"], app["version"] = picked
             app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"],
                             "size": asset.get("size", 0)}
+    if package:
+        return app
     data = item.get("manifest") if not app["asset"] else None
     source = _source(data)
     if source:
@@ -569,8 +636,8 @@ def assemble(item):
 
 
 def entry(repo):
-    """One store entry for a repository, or None when it doesn't belong in the store."""
-    return assemble(gather(repo))
+    """The store entries for a repository (none when it doesn't belong in the store)."""
+    return assemble_all(gather(repo))
 
 
 def refresh_app(app):
@@ -588,7 +655,7 @@ def refresh_app(app):
         release = web_release(f"{owner}/{name}", tag) if tag else None
         if not release:
             return app
-    picked = pick_package((release or {}).get("assets"))
+    picked = pick_package((release or {}).get("assets"), package=app.get("only_package"))
     if picked and picked[1] == app["package"]:
         asset, _, app["version"] = picked
         app["tag"] = release.get("tag_name")
@@ -714,11 +781,9 @@ def catalog(progress=None, with_store=False, with_mods=False):
         apps = []
         for item in items:
             try:
-                app = assemble(item)
+                apps += assemble_all(item)
             except Exception:
                 continue
-            if app:
-                apps.append(app)
     else:
         repos = org_repos()
         apps = []
@@ -726,13 +791,11 @@ def catalog(progress=None, with_store=False, with_mods=False):
             if progress:
                 progress(i, len(repos))
             try:
-                app = entry(repo)
+                apps += entry(repo)
             except StoreError:
                 raise
             except Exception:  # one odd repository mustn't hide the others
                 continue
-            if app:
-                apps.append(app)
         store_release = None
         mods = []
     apps.sort(key=lambda a: a["name"].lower())
@@ -790,7 +853,8 @@ def saved_list():
 
 
 def remember_installed(app):
-    known = [a for a in (_load_json("installed.json") or []) if isinstance(a, dict) and a.get("repo") != app["repo"]]
+    known = [a for a in (_load_json("installed.json") or []) if isinstance(a, dict) and a.get("repo")
+             and key(a) != key(app)]
     try:
         _save_json("installed.json", known + [app])
     except OSError:
@@ -1273,7 +1337,7 @@ def built_package(app):
     except OSError:
         return None
     assets = [{"name": n, "browser_download_url": os.path.join(out, n)} for n in names]
-    picked = pick_package(assets)
+    picked = pick_package(assets, package=app.get("only_package"))
     return os.path.join(out, picked[0]["name"]) if picked else None
 
 
