@@ -53,6 +53,15 @@ class Signals(QObject):
     source_done = pyqtSignal(str, str, str)  # repo, saved file ("" when it failed), message
 
 
+def human_size(size):
+    """1.2 MB, 85 KB, 512 bytes."""
+    if size >= 1e6:
+        return f"{size / 1e6:.1f} MB"
+    if size >= 1e3:
+        return f"{size / 1e3:.0f} KB"
+    return f"{int(size)} bytes"
+
+
 def background(fn, *args):
     threading.Thread(target=fn, args=args, daemon=True).start()
 
@@ -198,7 +207,7 @@ class Card(QFrame):
             size = self.app["asset"].get("size") or 0
             self.main.setText("Install")
             self.note.setText(f"Version {self.app['tag'] or self.app['version']}"
-                              + (f" · {size / 1e6:.1f} MB" if size else "") + where)
+                              + (f" · {human_size(size)}" if size else "") + where)
         elif self.state == "update":
             self.main.setText("Update")
             self.note.setText(f"Version {self.app['tag'] or self.app['version']} is out (you have {have})" + where)
@@ -951,7 +960,7 @@ class Store(QMainWindow):
         if card and total:
             card.bar.setRange(0, 1000)
             card.bar.setValue(int(done * 1000 / total))
-            card.note.setText(f"Downloading… {done / 1e6:.1f} of {total / 1e6:.1f} MB")
+            card.note.setText(f"Downloading… {human_size(done)} of {human_size(total)}")
 
     def download_failed(self, repo, message):
         card = self.card_for(repo)
