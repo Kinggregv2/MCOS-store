@@ -93,6 +93,7 @@ class Catalog(unittest.TestCase):
             {"name": "new-mod", "full_name": "MCOperatingSystem/new-mod", "description": "Unreleased", "topics": []},
             {"name": "zip-mod", "full_name": "MCOperatingSystem/zip-mod", "description": "Zips", "topics": []},
             {"name": "mcos-launcher", "full_name": "MCOperatingSystem/mcos-launcher", "description": "Launcher", "topics": []},
+            {"name": "Server-Link", "full_name": "MCOperatingSystem/Server-Link", "description": "Home servers", "topics": []},
         ]
         answers = {
             "/orgs/MCOperatingSystem/repos?type=public&sort=full_name&per_page=100&page=1": repos,
@@ -121,7 +122,15 @@ class Catalog(unittest.TestCase):
             "/repos/Kinggregv2/MCOS-launcher/releases/latest": {"tag_name": "v3.4", "assets": [
                 asset("mcos-launcher.jar"), asset("mcos-launcher-3.4-1.x86_64.rpm"), asset("mcos-launcher_3.4_amd64.deb")]},
         }
+        answers["/repos/MCOperatingSystem/Server-Link/releases/latest"] = {"tag_name": "v0.1.1", "assets": [
+            asset("server-link-0.1.1-1.fc45.noarch.rpm"), asset("server-link-server-0.1.1-1.fc45.noarch.rpm"),
+            asset("server-link_0.1.1-1_all.deb"), asset("server-link-server_0.1.1-1_all.deb"),
+            asset("server-link-0.1.1-1-any.pkg.tar.zst"), asset("server-link-server-0.1.1-1-any.pkg.tar.zst")]}
+        answers["/repos/MCOperatingSystem/Server-Link/contents"] = [
+            {"name": "mcos-store.json", "type": "file", "download_url": "u/m4"}]
         files = {
+            "u/m4": {"apps": {"server-link": {"name": "Server Link", "description": "Use a home server"},
+                              "server-link-server": {"name": "Server Link Server", "description": "Be a home server"}}},
             "u/m1": {"author": "Someone", "link": "https://someone.example/download"},
             "u/m3": {"releases": "Kinggregv2/MCOS-launcher"},
             "u/m2": {"link": "https://maker.example/", "package": "their-pkg", "version": "2.0-1",
@@ -143,8 +152,20 @@ class Catalog(unittest.TestCase):
 
     def test_catalog(self):
         apps = c.catalog()
-        self.assertEqual([a["name"] for a in apps], ["Cool-App", "mcos-launcher", "Their-Pkg", "Their-Tool"])
-        cool, launcher, pkg, tool = apps  # ("upcoming" has no release yet: not shown)
+        self.assertEqual([a["name"] for a in apps], ["Cool-App", "mcos-launcher", "Server Link", "Server Link Server",
+                                                     "Their-Pkg", "Their-Tool"])
+        cool, launcher, link, link_server, pkg, tool = apps  # ("upcoming" has no release yet: not shown)
+        # one repository, two apps: each its own package, name, description and key
+        self.assertEqual((link["package"], link["asset"]["name"], link["description"], c.key(link)),
+                         ("server-link", "server-link-0.1.1-1.fc45.noarch.rpm", "Use a home server",
+                          "MCOperatingSystem/Server-Link#server-link"))
+        self.assertEqual((link_server["package"], link_server["asset"]["name"], link_server["repo"]),
+                         ("server-link-server", "server-link-server-0.1.1-1.fc45.noarch.rpm", "MCOperatingSystem/Server-Link"))
+        self.assertEqual(c.key(cool), "MCOperatingSystem/Cool-App")
+        with mock.patch.object(c, "SYSTEM", "pacman"):
+            arch = [a for a in c.catalog() if a["repo"].endswith("Server-Link")]
+        self.assertEqual([a["asset"]["name"] for a in arch],
+                         ["server-link-0.1.1-1-any.pkg.tar.zst", "server-link-server-0.1.1-1-any.pkg.tar.zst"])
         self.assertEqual((launcher["package"], launcher["version"], launcher["tag"], launcher["release_repo"]),
                          ("mcos-launcher", "3.4-1", "v3.4", "Kinggregv2/MCOS-launcher"))
         self.assertEqual(c.state(tool), "link")
@@ -367,8 +388,12 @@ class Saved(unittest.TestCase):
                 self.assertIsNone(c.saved_list())  # another kind of build: not its list
             c.remember_installed(app)
             c.remember_installed(dict(app, name="A2"))
+            # two apps of one repository are both remembered
+            c.remember_installed({"name": "B", "repo": "o/b", "package": "b", "key": "o/b#b"})
+            c.remember_installed({"name": "B2", "repo": "o/b", "package": "b2", "key": "o/b#b2"})
+            self.assertEqual(sorted(a["name"] for a in c._load_json("installed.json")), ["A2", "B", "B2"])
             with mock.patch.object(c, "installed_version", return_value="1-1"):
-                self.assertEqual([a["name"] for a in c.known_installed()], ["A2"])
+                self.assertEqual([a["name"] for a in c.known_installed()], ["A2", "B", "B2"])
             with mock.patch.object(c, "installed_version", return_value=None):
                 self.assertEqual(c.known_installed(), [])
 

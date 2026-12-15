@@ -21,6 +21,16 @@ Every repository of the MCOperatingSystem organization is one app:
   - Arch: `NAME-VERSION-REL-ARCH.pkg.tar.zst`, e.g. `my-app-1.2.0-1-x86_64.pkg.tar.zst` (or `any`)
 
   Use the same NAME in all three. The version decides when the store offers Update.
+- **Several apps in one repository** (like Server-Link: an app for your computers and one for
+  the home server): put every app's packages in the same release and name them in
+  `mcos-store.json`; each becomes its own store entry (own name, description, Install and Update):
+
+  ```json
+  {"apps": {"server-link": {"name": "Server Link", "description": "Use a home server"},
+            "server-link-server": {"name": "Server Link Server", "description": "Be a home server"}}}
+  ```
+
+  Without the file, each package still gets an entry, named after the package.
   A system with no package of its kind in the release shows "Not for this computer".
 - **Minecraft mods** are left out of the store (only the MCOS launcher shows them): a repository
   with the topic `minecraft-mod`, whose newest release has `.jar` files and no package, or whose
