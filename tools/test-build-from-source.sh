@@ -18,7 +18,8 @@ esac
 export MCOS_STORE_SYSTEM=$system
 id builder >/dev/null 2>&1 || useradd -m builder
 cp -r "$here" /home/builder/store && chown -R builder /home/builder/store
-py() { sudo -u builder env MCOS_STORE_SYSTEM=$system HOME=/home/builder python3 - "$@"; }
+# MCOS_STORE_BUILD_REF: test a branch of the app instead of its newest code
+py() { sudo -u builder env MCOS_STORE_SYSTEM=$system MCOS_STORE_BUILD_REF="${MCOS_STORE_BUILD_REF:-}" HOME=/home/builder python3 - "$@"; }
 
 echo "== $repo on $system: what the build needs"
 mapfile -t deps < <(py "$repo" <<'PY'

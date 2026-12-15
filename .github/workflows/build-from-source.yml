@@ -49,4 +49,10 @@ jobs:
             MCOS-store) repo=Kinggregv2/MCOS-store ;;
             *) repo=MCOperatingSystem/${{ matrix.app }} ;;
           esac
+          # (until the fixes are merged: their branches)
+          case "${{ matrix.app }}" in
+            MC-launcher) export MCOS_STORE_BUILD_REF=store-build-java ;;
+            WorldPainter) export MCOS_STORE_BUILD_REF=store-build-java21 ;;
+            MCOS-store) export MCOS_STORE_BUILD_REF=build-test ;;
+          esac
           tools/test-build-from-source.sh "$repo"
