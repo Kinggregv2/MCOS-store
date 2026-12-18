@@ -94,7 +94,8 @@ NOT_IN_STORE = {"settlements-2.0"}
 KNOWN_MODS = {"multi-keybinds", "flashclips", "screenshot-size", "kinggregcrown", "settlements-2.0"}  # always mods  # not ready for the store yet (the maintainer's call, Dec 14)
 HIDDEN_TOPIC = "mcos-hidden"
 # An app can block itself from this computer by writing /var/lib/mcos-blocked/<repo name>
-# (Local AI does when asked for AI art). Blocked apps never show up or install again.
+# (Local AI does when asked for "AI art"). Blocked apps are only listed in Advanced mode,
+# where testers can install them again (the helper removes the block first).
 BLOCK_DIR = os.environ.get("MCOS_BLOCK_DIR", "/var/lib/mcos-blocked")
 
 
@@ -592,8 +593,6 @@ def assemble(item, package=None):
     package: the entry for that package of the release (a repository with several apps)."""
     if not item or item.get("mod") or is_mod(item, item.get("release")):
         return None
-    if blocked(item.get("name")):
-        return None
     app = {
         "name": item["name"],
         "repo": item["full_name"],
@@ -602,6 +601,7 @@ def assemble(item, package=None):
         "cover_url": item.get("cover_url"),
         "tag": None, "asset": None, "package": None, "version": None,
         "author": None, "link": None,
+        "blocked": blocked(item.get("name")),
     }
     release = item.get("release")
     if release:
@@ -845,8 +845,8 @@ def saved_list():
     data = _load_json("apps.json")
     if not isinstance(data, dict) or data.get("system") != SYSTEM or not isinstance(data.get("apps"), list):
         return None
-    apps = [a for a in data["apps"] if isinstance(a, dict) and a.get("repo") and a.get("name")
-            and not blocked(a["name"])]
+    apps = [dict(a, blocked=True) if blocked(a["name"]) else a for a in data["apps"]
+            if isinstance(a, dict) and a.get("repo") and a.get("name")]
     store = data.get("store") if isinstance(data.get("store"), dict) else None
     mods = [m for m in data.get("mods") or [] if isinstance(m, dict) and m.get("repo") and m.get("name")]
     return apps, store, data.get("time", 0), mods
