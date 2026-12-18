@@ -20,29 +20,34 @@ concurrency:
 jobs:
   index:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Make the app list
+      - name: Make and publish the app list
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 tools/build-index.py "$RUNNER_TEMP/index.json"
-      - name: Publish it on the index branch (only when it changed)
+        run: tools/publish-index.sh
+      # GitHub starts scheduled runs only every 40-50 minutes, so a new release could take that long to show
+      # in the store and the launcher. Instead the job stays up for 50 minutes and watches the organization's
+      # event feed once a minute (unchanged answers don't count against the API limit); any new event, such
+      # as a release, rebuilds the list within about two minutes. The next scheduled run takes over after.
+      - name: Watch for new releases
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
-          if git fetch -q --depth=1 origin index 2>/dev/null &&
-             git show FETCH_HEAD:index.json > "$RUNNER_TEMP/old.json" 2>/dev/null &&
-             cmp -s "$RUNNER_TEMP/old.json" "$RUNNER_TEMP/index.json"; then
-            echo "No change."
-            exit 0
-          fi
-          mkdir "$RUNNER_TEMP/pub" && cd "$RUNNER_TEMP/pub"
-          git init -q -b index
-          cp "$RUNNER_TEMP/index.json" index.json
-          printf 'The MCOS Store app list, made by .github/workflows/index.yml on main. Don'"'"'t edit by hand.\n' > README.md
-          git add index.json README.md
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "App list"
-          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" index
-          echo "Published."
+          end=$((SECONDS + 50 * 60))
+          etag=""
+          while [ $SECONDS -lt $end ]; do
+            sleep 60
+            code=$(curl -s -o /dev/null -D "$RUNNER_TEMP/headers.txt" -w '%{http_code}' \
+              -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+              ${etag:+-H "If-None-Match: $etag"} \
+              "https://api.github.com/orgs/MCOperatingSystem/events?per_page=5" || echo 000)
+            new=$(grep -i '^etag:' "$RUNNER_TEMP/headers.txt" | cut -d' ' -f2- | tr -d '\r' || true)
+            if [ "$code" = 200 ] && [ -n "$etag" ]; then
+              echo "Something happened in the organization: rebuilding."
+              sleep 20 # let a release finish uploading its files
+              tools/publish-index.sh || echo "Rebuild failed, trying again on the next event."
+            fi
+            [ -n "$new" ] && etag="$new"
+          done
