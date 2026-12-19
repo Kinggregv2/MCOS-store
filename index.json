@@ -1,0 +1,3896 @@
+{
+ "apps": [
+  {
+   "cover_url": null,
+   "description": "Advanced audio and video settings",
+   "full_name": "MCOperatingSystem/Audio-nodes",
+   "html_url": "https://github.com/MCOperatingSystem/Audio-nodes",
+   "manifest": null,
+   "name": "Audio-nodes",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/audionodes-1.0.1-1-aarch64.pkg.tar.zst",
+      "name": "audionodes-1.0.1-1-aarch64.pkg.tar.zst",
+      "size": 41058034
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/audionodes-1.0.1-1-armv7h.pkg.tar.zst",
+      "name": "audionodes-1.0.1-1-armv7h.pkg.tar.zst",
+      "size": 40652479
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/audionodes-1.0.1-1-x86_64.pkg.tar.zst",
+      "name": "audionodes-1.0.1-1-x86_64.pkg.tar.zst",
+      "size": 43793263
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/audionodes-1.0.1-1.aarch64.rpm",
+      "name": "audionodes-1.0.1-1.aarch64.rpm",
+      "size": 42212013
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/audionodes-1.0.1-1.armv7hl.rpm",
+      "name": "audionodes-1.0.1-1.armv7hl.rpm",
+      "size": 41134618
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/audionodes-1.0.1-1.x86_64.rpm",
+      "name": "audionodes-1.0.1-1.x86_64.rpm",
+      "size": 44642702
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/AudioNodes-1.0.1-linux-arm.tar.gz",
+      "name": "AudioNodes-1.0.1-linux-arm.tar.gz",
+      "size": 41458067
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/AudioNodes-1.0.1-linux-arm64.tar.gz",
+      "name": "AudioNodes-1.0.1-linux-arm64.tar.gz",
+      "size": 42502770
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/AudioNodes-1.0.1-linux-x64.tar.gz",
+      "name": "AudioNodes-1.0.1-linux-x64.tar.gz",
+      "size": 44937454
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/AudioNodes-1.0.1-macos-arm64.zip",
+      "name": "AudioNodes-1.0.1-macos-arm64.zip",
+      "size": 45055831
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/AudioNodes-1.0.1-macos-x64.zip",
+      "name": "AudioNodes-1.0.1-macos-x64.zip",
+      "size": 47275832
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/AudioNodes-1.0.1-windows.zip",
+      "name": "AudioNodes-1.0.1-windows.zip",
+      "size": 218975
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/audionodes_1.0.1_amd64.deb",
+      "name": "audionodes_1.0.1_amd64.deb",
+      "size": 35697372
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/audionodes_1.0.1_arm64.deb",
+      "name": "audionodes_1.0.1_arm64.deb",
+      "size": 33102620
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Audio-nodes/releases/download/v1.0.1/audionodes_1.0.1_armhf.deb",
+      "name": "audionodes_1.0.1_armhf.deb",
+      "size": 33453220
+     }
+    ],
+    "tag_name": "v1.0.1"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "generates minecraft commands",
+   "full_name": "MCOperatingSystem/command-generator",
+   "html_url": "https://github.com/MCOperatingSystem/command-generator",
+   "manifest": null,
+   "name": "command-generator",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/command-generator/releases/download/v0.1.2/mcos-command-generator-0.1.2-1-any.pkg.tar.zst",
+      "name": "mcos-command-generator-0.1.2-1-any.pkg.tar.zst",
+      "size": 909990
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/command-generator/releases/download/v0.1.2/mcos-command-generator-0.1.2-1.fc45.noarch.rpm",
+      "name": "mcos-command-generator-0.1.2-1.fc45.noarch.rpm",
+      "size": 893544
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/command-generator/releases/download/v0.1.2/mcos-command-generator_0.1.2-1_all.deb",
+      "name": "mcos-command-generator_0.1.2-1_all.deb",
+      "size": 880372
+     }
+    ],
+    "tag_name": "v0.1.2"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "Looks for cuts in minecraft videos",
+   "full_name": "MCOperatingSystem/Jolt-Cracker",
+   "html_url": "https://github.com/MCOperatingSystem/Jolt-Cracker",
+   "manifest": null,
+   "name": "Jolt-Cracker",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Jolt-Cracker/releases/download/v0.0.2/jolt-cracker-0.0.2-1-any.pkg.tar.zst",
+      "name": "jolt-cracker-0.0.2-1-any.pkg.tar.zst",
+      "size": 35323
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Jolt-Cracker/releases/download/v0.0.2/jolt-cracker-0.0.2-1.fc45.noarch.rpm",
+      "name": "jolt-cracker-0.0.2-1.fc45.noarch.rpm",
+      "size": 38360
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Jolt-Cracker/releases/download/v0.0.2/jolt-cracker_0.0.2-1_all.deb",
+      "name": "jolt-cracker_0.0.2-1_all.deb",
+      "size": 28908
+     }
+    ],
+    "tag_name": "v0.0.2"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "Host local AI localy and idiot proof",
+   "full_name": "MCOperatingSystem/local-ai",
+   "html_url": "https://github.com/MCOperatingSystem/local-ai",
+   "manifest": null,
+   "name": "local-ai",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/local-ai/releases/download/v0.0.9/mcos-local-ai-0.0.9-1-any.pkg.tar.zst",
+      "name": "mcos-local-ai-0.0.9-1-any.pkg.tar.zst",
+      "size": 100388
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/local-ai/releases/download/v0.0.9/mcos-local-ai-0.0.9-1.fc45.noarch.rpm",
+      "name": "mcos-local-ai-0.0.9-1.fc45.noarch.rpm",
+      "size": 93665
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/local-ai/releases/download/v0.0.9/mcos-local-ai_0.0.9-1_all.deb",
+      "name": "mcos-local-ai_0.0.9-1_all.deb",
+      "size": 81912
+     }
+    ],
+    "tag_name": "v0.0.9"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "A user friendly minecraft launcher using Prism and AT",
+   "full_name": "MCOperatingSystem/MC-launcher",
+   "html_url": "https://github.com/MCOperatingSystem/MC-launcher",
+   "manifest": null,
+   "name": "MC-launcher",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MC-launcher/releases/download/v3.4.43.1.181/mcos-launcher-3.4.43.1.181-1-any.pkg.tar.zst",
+      "name": "mcos-launcher-3.4.43.1.181-1-any.pkg.tar.zst",
+      "size": 26082589
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MC-launcher/releases/download/v3.4.43.1.181/mcos-launcher-3.4.43.1.181-1.x86_64.rpm",
+      "name": "mcos-launcher-3.4.43.1.181-1.x86_64.rpm",
+      "size": 67498269
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MC-launcher/releases/download/v3.4.43.1.181/MCOS-Launcher-3.4.43.1.181-x86_64.AppImage",
+      "name": "MCOS-Launcher-3.4.43.1.181-x86_64.AppImage",
+      "size": 121674232
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MC-launcher/releases/download/v3.4.43.1.181/MCOS-Launcher-3.4.43.1.181-x86_64.flatpak",
+      "name": "MCOS-Launcher-3.4.43.1.181-x86_64.flatpak",
+      "size": 98178544
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MC-launcher/releases/download/v3.4.43.1.181/mcos-launcher.jar",
+      "name": "mcos-launcher.jar",
+      "size": 28719675
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MC-launcher/releases/download/v3.4.43.1.181/mcos-launcher_3.4.43.1.181_amd64.deb",
+      "name": "mcos-launcher_3.4.43.1.181_amd64.deb",
+      "size": 64080664
+     }
+    ],
+    "tag_name": "v3.4.43.1.181"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "host local servers",
+   "full_name": "MCOperatingSystem/MCOS-server",
+   "html_url": "https://github.com/MCOperatingSystem/MCOS-server",
+   "manifest": null,
+   "name": "MCOS-server",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MCOS-server/releases/download/v0.0.9/mcos-server-0.0.9-1-any.pkg.tar.zst",
+      "name": "mcos-server-0.0.9-1-any.pkg.tar.zst",
+      "size": 64173
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MCOS-server/releases/download/v0.0.9/mcos-server-0.0.9-1.fc45.noarch.rpm",
+      "name": "mcos-server-0.0.9-1.fc45.noarch.rpm",
+      "size": 63292
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MCOS-server/releases/download/v0.0.9/mcos-server_0.0.9-1_all.deb",
+      "name": "mcos-server_0.0.9-1_all.deb",
+      "size": 51622
+     }
+    ],
+    "tag_name": "v0.0.9"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "Share your files peer to peer, no size limit, no 3d party server.",
+   "full_name": "MCOperatingSystem/MCshare",
+   "html_url": "https://github.com/MCOperatingSystem/MCshare",
+   "manifest": null,
+   "name": "MCshare",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MCshare/releases/download/v0.0.6/mc-share-0.0.6-1-x86_64.pkg.tar.zst",
+      "name": "mc-share-0.0.6-1-x86_64.pkg.tar.zst",
+      "size": 7335941
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MCshare/releases/download/v0.0.6/mc-share-0.0.6-1.fc45.x86_64.rpm",
+      "name": "mc-share-0.0.6-1.fc45.x86_64.rpm",
+      "size": 6971807
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/MCshare/releases/download/v0.0.6/mc-share_0.0.6-1_amd64.deb",
+      "name": "mc-share_0.0.6-1_amd64.deb",
+      "size": 6715588
+     }
+    ],
+    "tag_name": "v0.0.6"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "Wikipedia in english fully offline",
+   "full_name": "MCOperatingSystem/OfflineWIki",
+   "html_url": "https://github.com/MCOperatingSystem/OfflineWIki",
+   "manifest": null,
+   "name": "OfflineWIki",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/OfflineWIki/releases/download/v0.0.2/offline-wiki-0.0.2-1-any.pkg.tar.zst",
+      "name": "offline-wiki-0.0.2-1-any.pkg.tar.zst",
+      "size": 34973
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/OfflineWIki/releases/download/v0.0.2/offline-wiki-0.0.2-1.fc45.noarch.rpm",
+      "name": "offline-wiki-0.0.2-1.fc45.noarch.rpm",
+      "size": 37404
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/OfflineWIki/releases/download/v0.0.2/offline-wiki_0.0.2-1_all.deb",
+      "name": "offline-wiki_0.0.2-1_all.deb",
+      "size": 28358
+     }
+    ],
+    "tag_name": "v0.0.2"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": "https://raw.githubusercontent.com/MCOperatingSystem/ScreenshotFinder/main/cover%20image.png",
+   "description": "Finds locations based of screeshots",
+   "full_name": "MCOperatingSystem/ScreenshotFinder",
+   "html_url": "https://github.com/MCOperatingSystem/ScreenshotFinder",
+   "manifest": null,
+   "name": "ScreenshotFinder",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ScreenshotFinder/releases/download/v0.1.28/screenshotfinder-0.1.28-1-x86_64.pkg.tar.zst",
+      "name": "screenshotfinder-0.1.28-1-x86_64.pkg.tar.zst",
+      "size": 438211
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ScreenshotFinder/releases/download/v0.1.28/screenshotfinder-0.1.28-1.x86_64.rpm",
+      "name": "screenshotfinder-0.1.28-1.x86_64.rpm",
+      "size": 439615
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ScreenshotFinder/releases/download/v0.1.28/screenshotfinder_0.1.28_amd64.deb",
+      "name": "screenshotfinder_0.1.28_amd64.deb",
+      "size": 426172
+     }
+    ],
+    "tag_name": "v0.1.28"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "view world seed in 3d and search for specific seeds (eg. stronghold under mushroom biome within 5000 blocks from spawn)",
+   "full_name": "MCOperatingSystem/seed-map",
+   "html_url": "https://github.com/MCOperatingSystem/seed-map",
+   "manifest": null,
+   "name": "seed-map",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/seed-map/releases/download/v0.1.19/mcos-seed-map-0.1.19-1-x86_64.pkg.tar.zst",
+      "name": "mcos-seed-map-0.1.19-1-x86_64.pkg.tar.zst",
+      "size": 259487
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/seed-map/releases/download/v0.1.19/mcos-seed-map-0.1.19-1.fc45.x86_64.rpm",
+      "name": "mcos-seed-map-0.1.19-1.fc45.x86_64.rpm",
+      "size": 219926
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/seed-map/releases/download/v0.1.19/mcos-seed-map_0.0.1-1_amd64.deb",
+      "name": "mcos-seed-map_0.0.1-1_amd64.deb",
+      "size": 213012
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/seed-map/releases/download/v0.1.19/mcos-seed-map_0.1.19-1_amd64.deb",
+      "name": "mcos-seed-map_0.1.19-1_amd64.deb",
+      "size": 213010
+     }
+    ],
+    "tag_name": "v0.1.19"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "",
+   "full_name": "MCOperatingSystem/Server-Link",
+   "html_url": "https://github.com/MCOperatingSystem/Server-Link",
+   "manifest": {
+    "apps": {
+     "server-link": {
+      "description": "Connect the computers at home: the admin makes text, file, live video and live audio channels between them, and each person decides what those channels are plugged into on their own computer. End-to-end encrypted.",
+      "name": "Server Link"
+     },
+     "server-link-server": {
+      "description": "Install this next to Server Link on a home server: the network's admin decides its setup, not whoever is at its screen.",
+      "name": "Server Link Server"
+     }
+    }
+   },
+   "name": "Server-Link",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.17/server-link-0.0.17-1-any.pkg.tar.zst",
+      "name": "server-link-0.0.17-1-any.pkg.tar.zst",
+      "size": 169661
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.17/server-link-0.0.17-1.fc45.noarch.rpm",
+      "name": "server-link-0.0.17-1.fc45.noarch.rpm",
+      "size": 152850
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.17/server-link-0.0.17-windows-setup.exe",
+      "name": "server-link-0.0.17-windows-setup.exe",
+      "size": 179979766
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.17/server-link-0.0.17.apk",
+      "name": "server-link-0.0.17.apk",
+      "size": 9348724
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.17/server-link-server-0.0.17-1-any.pkg.tar.zst",
+      "name": "server-link-server-0.0.17-1-any.pkg.tar.zst",
+      "size": 2794
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.17/server-link-server-0.0.17-1.fc45.noarch.rpm",
+      "name": "server-link-server-0.0.17-1.fc45.noarch.rpm",
+      "size": 6925
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.17/server-link-server_0.0.17-1_all.deb",
+      "name": "server-link-server_0.0.17-1_all.deb",
+      "size": 12356
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.17/server-link_0.0.17-1_all.deb",
+      "name": "server-link_0.0.17-1_all.deb",
+      "size": 133900
+     }
+    ],
+    "tag_name": "v0.0.17"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "merge texture packs together",
+   "full_name": "MCOperatingSystem/texture-pack-merger",
+   "html_url": "https://github.com/MCOperatingSystem/texture-pack-merger",
+   "manifest": null,
+   "name": "texture-pack-merger",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/texture-pack-merger/releases/download/v0.0.2/texture-pack-merger-0.0.2-1-any.pkg.tar.zst",
+      "name": "texture-pack-merger-0.0.2-1-any.pkg.tar.zst",
+      "size": 45066
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/texture-pack-merger/releases/download/v0.0.2/texture-pack-merger-0.0.2-1.fc45.noarch.rpm",
+      "name": "texture-pack-merger-0.0.2-1.fc45.noarch.rpm",
+      "size": 46095
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/texture-pack-merger/releases/download/v0.0.2/texture-pack-merger_0.0.2-1_all.deb",
+      "name": "texture-pack-merger_0.0.2-1_all.deb",
+      "size": 36364
+     }
+    ],
+    "tag_name": "v0.0.2"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "cover_url": null,
+   "description": "Helps you create minecraft terrain",
+   "full_name": "MCOperatingSystem/WorldPainter",
+   "html_url": "https://github.com/MCOperatingSystem/WorldPainter",
+   "manifest": null,
+   "name": "WorldPainter",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/WorldPainter/releases/download/v2.27.1.mcos10/worldpainter-2.27.1.mcos10-1-any.pkg.tar.zst",
+      "name": "worldpainter-2.27.1.mcos10-1-any.pkg.tar.zst",
+      "size": 21531574
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/WorldPainter/releases/download/v2.27.1.mcos10/worldpainter-2.27.1.mcos10-1.noarch.rpm",
+      "name": "worldpainter-2.27.1.mcos10-1.noarch.rpm",
+      "size": 21216756
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/WorldPainter/releases/download/v2.27.1.mcos10/worldpainter_2.27.1.mcos10_all.deb",
+      "name": "worldpainter_2.27.1.mcos10_all.deb",
+      "size": 21198622
+     }
+    ],
+    "tag_name": "v2.27.1.mcos10"
+   },
+   "source": null,
+   "topics": []
+  }
+ ],
+ "launcher_mods": [],
+ "mods": [
+  {
+   "builds_json": {
+    "builds": [
+     {
+      "files": [
+       {
+        "name": "ai-control-1.0.1+26.4-fabric.jar",
+        "sha512": "d7a3fb877246c482764407ddc1c24402acedd5b301c46d1c208967cd0df624b138eb5800c66186ba2473cbd21fb2a5648ec5fe92dabdaf7232f7b714fee22a09"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.4",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "ai-control-1.0.1+26.3-fabric.jar",
+        "sha512": "683c4de9d06d229f007509e38d2cc86d1a05906bb5e3247772e84e53e8d83cd39ce8e03114bf9b7820413c00a3c655221eee2d1c7f8ce48bda02dd7759b242d3"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.3",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "ai-control-1.0.1+26.2-fabric.jar",
+        "sha512": "140a34b3f3f92b0ce31b924c9d5cf2ce37c765081544db967196569acbd664cddc9aa931673346b45b9b485e7f29246d2429cdee0fef5c884d1202cbc7583763"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.2",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "ai-control-1.0.1+26.1.2-fabric.jar",
+        "sha512": "ebfcfa441551dc5405dbfb746641c94bf904f14d57523daa701c3e2cf153976c56377440e00543ebdc11e0f9fc01d324bf4c066f9a7e170a66bf137ee16a1985"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.2",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "ai-control-1.0.1+26.1.1-fabric.jar",
+        "sha512": "4d4943e0d469ecd986ccdee46c71de462bbd70afba33ec9de66b4a6899e8fff6113e524714ee8cba78d9c6c319c9a92c1d9a184426eb1b088bdc4eaf3117c988"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.1",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "ai-control-1.0.1+26.1-fabric.jar",
+        "sha512": "7d693326c6382a268490a58d1981e121e6d9685dc111338737179a44218dff70fdc78e11f97f90b5ddf0227a17d1a90f75ddf607bab118654c08c03fd7a4743f"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "ai-control-1.0.1+1.21.11-fabric.jar",
+        "sha512": "7f3e7723848077e882633c0373d3cac8236d98bfffa8c69a77f4d1d8c8c693d02ab39717615ce48ede037ce281394e26bd14d523a75dab2708d5c269d0947cd0"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.11",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     }
+    ],
+    "mod_version": "1.0.1"
+   },
+   "builds_tag": "v1.0.1",
+   "cover_url": null,
+   "description": "let an ai control your minecraft character",
+   "full_name": "MCOperatingSystem/ai-control",
+   "html_url": "https://github.com/MCOperatingSystem/ai-control",
+   "manifest": null,
+   "mod": true,
+   "name": "ai-control",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ai-control/releases/download/v1.0.1/ai-control-1.0.1%2B1.21.11-fabric.jar",
+      "name": "ai-control-1.0.1+1.21.11-fabric.jar",
+      "size": 113813
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ai-control/releases/download/v1.0.1/ai-control-1.0.1%2B26.1-fabric.jar",
+      "name": "ai-control-1.0.1+26.1-fabric.jar",
+      "size": 113574
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ai-control/releases/download/v1.0.1/ai-control-1.0.1%2B26.1.1-fabric.jar",
+      "name": "ai-control-1.0.1+26.1.1-fabric.jar",
+      "size": 113576
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ai-control/releases/download/v1.0.1/ai-control-1.0.1%2B26.1.2-fabric.jar",
+      "name": "ai-control-1.0.1+26.1.2-fabric.jar",
+      "size": 113581
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ai-control/releases/download/v1.0.1/ai-control-1.0.1%2B26.2-fabric.jar",
+      "name": "ai-control-1.0.1+26.2-fabric.jar",
+      "size": 113647
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ai-control/releases/download/v1.0.1/ai-control-1.0.1%2B26.3-fabric.jar",
+      "name": "ai-control-1.0.1+26.3-fabric.jar",
+      "size": 113718
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ai-control/releases/download/v1.0.1/ai-control-1.0.1%2B26.4-fabric.jar",
+      "name": "ai-control-1.0.1+26.4-fabric.jar",
+      "size": 113709
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/ai-control/releases/download/v1.0.1/builds.json",
+      "name": "builds.json",
+      "size": 2672
+     }
+    ],
+    "tag_name": "v1.0.1"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "builds_json": {
+    "builds": [
+     {
+      "files": [
+       {
+        "name": "end-bot-1.0.5+26.4-fabric.jar",
+        "sha512": "895c43b0dc23c673a4d4282e9b68627a4093ffb215ec7081e17a9521a41c521a96558e459bb28e276f8d761037eacbe6fffaa5639e4a774b5f0bcd0a9d326aa1"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.4",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "end-bot-1.0.5+26.3-fabric.jar",
+        "sha512": "8d618e8803f8b66ac53cc3be2ea5119f5445cebf5f6a81aa43884c763175cd2942de156619d3248a1fd6494da5b3c963605002adae8496cad758b158612b8c9a"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.3",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "end-bot-1.0.5+26.2-fabric.jar",
+        "sha512": "a9de8131ea1cb56a08db26e1842cb80f404814b263c46f6da6b7040f7a0c25c18e397314b0056b05d4f070d0f5c52d5c8dff71cc78cc3f511fa736a9545e8636"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.2",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "end-bot-1.0.5+26.1.2-fabric.jar",
+        "sha512": "58c54ae76415335b4d52c3d8cfdce45a3fb72412c7a60ad7504c25e192148466e2950e51d9b5557fe01144de9cd4e26ebb7bf13cef36bef63e631b95c95fe864"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.2",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "end-bot-1.0.5+26.1.1-fabric.jar",
+        "sha512": "4326d98391fd9899bb0bec0a86f909f6639abcebe2db8655026a1326b2491b7181a9a553109ae0ec693f2088dd927156624d84dc00052cef1f15fbcd85d1ad0e"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.1",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "end-bot-1.0.5+26.1-fabric.jar",
+        "sha512": "f7bd3b36313052010fc69007f70b78c146a0c96ff2828b448d8e134c1da80e969b028c1626b36e74c7c75f30a13394e4a4f09a1fe447b49bc2ebf96324354e3a"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "end-bot-1.0.5+1.21.11-fabric.jar",
+        "sha512": "fff57cf5f033465bc6b38b3eb130924971ffae4ad996a7bc8ef83e6f58719f7fba1c1b150e7801ca26e39cc584673ea0504c7308361ae90f6f47b72bc538dfd0"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.11",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     }
+    ],
+    "mod_version": "1.0.5"
+   },
+   "builds_tag": "v1.0.5",
+   "cover_url": null,
+   "description": "Flyes in the end and loots elytras",
+   "full_name": "MCOperatingSystem/end-bot",
+   "html_url": "https://github.com/MCOperatingSystem/end-bot",
+   "manifest": null,
+   "mod": true,
+   "name": "end-bot",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/end-bot/releases/download/v1.0.5/builds.json",
+      "name": "builds.json",
+      "size": 2651
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/end-bot/releases/download/v1.0.5/end-bot-1.0.5%2B1.21.11-fabric.jar",
+      "name": "end-bot-1.0.5+1.21.11-fabric.jar",
+      "size": 83117
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/end-bot/releases/download/v1.0.5/end-bot-1.0.5%2B26.1-fabric.jar",
+      "name": "end-bot-1.0.5+26.1-fabric.jar",
+      "size": 82681
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/end-bot/releases/download/v1.0.5/end-bot-1.0.5%2B26.1.1-fabric.jar",
+      "name": "end-bot-1.0.5+26.1.1-fabric.jar",
+      "size": 82684
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/end-bot/releases/download/v1.0.5/end-bot-1.0.5%2B26.1.2-fabric.jar",
+      "name": "end-bot-1.0.5+26.1.2-fabric.jar",
+      "size": 82687
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/end-bot/releases/download/v1.0.5/end-bot-1.0.5%2B26.2-fabric.jar",
+      "name": "end-bot-1.0.5+26.2-fabric.jar",
+      "size": 82715
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/end-bot/releases/download/v1.0.5/end-bot-1.0.5%2B26.3-fabric.jar",
+      "name": "end-bot-1.0.5+26.3-fabric.jar",
+      "size": 82771
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/end-bot/releases/download/v1.0.5/end-bot-1.0.5%2B26.4-fabric.jar",
+      "name": "end-bot-1.0.5+26.4-fabric.jar",
+      "size": 82771
+     }
+    ],
+    "tag_name": "v1.0.5"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "builds_json": {
+    "builds": [
+     {
+      "files": [
+       {
+        "name": "clips-1.2.6+26.4-fabric.jar",
+        "sha512": "eaeadb7a211b55db6ac98e93eb9d91aac57bccce74375f0bb334773c22a2f3b15ed8eb0e18bbc000c5ad9a44b149e1a3280d72ca403382b3b969ac9d664cf06e"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.4",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "clips-1.2.6+26.3-fabric.jar",
+        "sha512": "52a3419afd0600a47de1925c58e89a9c0f9913588290217d58509c9afa1830b93327878fbbaec78b3589020bbf8711d55f4c205e3a96d64bd3813ec3fb3b860d"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.3",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "clips-1.2.6+26.2-fabric.jar",
+        "sha512": "3ef77506991870b2778ebe4beb88074e7b74eea582a46e8752360f3ceb94dfb0fa2ffab7c141898e538b3ca0657cfd580827d08d837e9ba3bee6f6635fe2762b"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.2",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "clips-1.2.6+26.1.2-fabric.jar",
+        "sha512": "82f598da59100fb58c007c6049fca6060d4e9045a3c344746c0bc8333c2be096a2d3cf41ccc1f13889b05cd313333f051e25236543aa480fc12153a43e9503b9"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.2",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "clips-1.2.6+26.1.1-fabric.jar",
+        "sha512": "de91f8ecc4c6e654fa947e9d7f4a4d9fd133c7161e33568d296dcff763147cda0e057066ad7c6ce5fff9824a44cf2619926001ce6ab3da9db9859e96e1ec7181"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.1",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "clips-1.2.6+26.1-fabric.jar",
+        "sha512": "9b7f10985045f97d241b9f046e91182cff6e607a2db580780ffc21b8b92c4267ea0100df9b114e24539fe93d259b82dd7758f1b5b0b2c42ec11f8ad5a3a07168"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "clips-1.2.6+1.21.11-fabric.jar",
+        "sha512": "c3aa9c69c7bb46f83843c8fb622e3ec2afdeaeab5cb2a1c8bdbacb21fecc2e3e1de1c2bf2fabfc5146ed2dae34bdbcbd3b49795b285e278ff78d302ccfc41b21"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.11",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     }
+    ],
+    "mod_version": "1.2.6"
+   },
+   "builds_tag": "v1.2.6",
+   "cover_url": null,
+   "description": "",
+   "full_name": "MCOperatingSystem/FlashClips",
+   "html_url": "https://github.com/MCOperatingSystem/FlashClips",
+   "manifest": null,
+   "mod": true,
+   "name": "FlashClips",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/FlashClips/releases/download/v1.2.6/builds.json",
+      "name": "builds.json",
+      "size": 2637
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/FlashClips/releases/download/v1.2.6/clips-1.2.6%2B1.21.11-fabric.jar",
+      "name": "clips-1.2.6+1.21.11-fabric.jar",
+      "size": 80629578
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/FlashClips/releases/download/v1.2.6/clips-1.2.6%2B26.1-fabric.jar",
+      "name": "clips-1.2.6+26.1-fabric.jar",
+      "size": 80629927
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/FlashClips/releases/download/v1.2.6/clips-1.2.6%2B26.1.1-fabric.jar",
+      "name": "clips-1.2.6+26.1.1-fabric.jar",
+      "size": 80629930
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/FlashClips/releases/download/v1.2.6/clips-1.2.6%2B26.1.2-fabric.jar",
+      "name": "clips-1.2.6+26.1.2-fabric.jar",
+      "size": 80629930
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/FlashClips/releases/download/v1.2.6/clips-1.2.6%2B26.2-fabric.jar",
+      "name": "clips-1.2.6+26.2-fabric.jar",
+      "size": 80629895
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/FlashClips/releases/download/v1.2.6/clips-1.2.6%2B26.3-fabric.jar",
+      "name": "clips-1.2.6+26.3-fabric.jar",
+      "size": 80629957
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/FlashClips/releases/download/v1.2.6/clips-1.2.6%2B26.4-fabric.jar",
+      "name": "clips-1.2.6+26.4-fabric.jar",
+      "size": 80630034
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/FlashClips/releases/download/v1.2.6/montage-generator.jar",
+      "name": "montage-generator.jar",
+      "size": 80880132
+     }
+    ],
+    "tag_name": "v1.2.6"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "builds_json": {
+    "builds": [
+     {
+      "files": [
+       {
+        "name": "kinggregcrown-1.1.0+26.4-fabric.jar",
+        "sha512": "cb80f724d1e5f56d8de24742a6b7b2a21a5bd3b9c189d5f7fb9a68fe1d9075dadbdcf0c3de47766ee7de8cebbbcfd19ee8348debc7f310cc640702aace6abba5"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "kinggregcrown-1.1.0+26.3-fabric.jar",
+        "sha512": "368a62f7d42177b5a9ce01f4f77c3cf7deb2c57842d58550babac47dc320aad2694a20b8d12f0eb366eeafea0534a3b6e3b503b1da3e9bf38efc0690b1fca38d"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.3",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "kinggregcrown-1.1.0+26.2-fabric.jar",
+        "sha512": "e89964de20a4505993e71a77be3e6e1fbf703c756424db28a35de4fb001b55de72a44e9043f834d64fd28db8abc9b3b124278c5af0200ff22bd3bb7f0101cf60"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "kinggregcrown-1.1.0+26.1.2-fabric.jar",
+        "sha512": "752b7a883d7a23db497bcaf6924c21cbd5e2d7f0e48572187dc1f826bf8871f2ebd865b820a77785161b33e8ab5c24909e534d8face1b8af92c3c653348ac065"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "kinggregcrown-1.1.0+26.1.1-fabric.jar",
+        "sha512": "ca7b24845352a44b4472028aa38553a64e660e3e161744b3ae0d67422c15dc834755ce05454ff1f3adc5d66dd2e19a7a0081287f82740742054db93c594d340e"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "kinggregcrown-1.1.0+26.1-fabric.jar",
+        "sha512": "053d0b095454b7c31bbc14a3cfbe970dac47d8451dd9fc3a8c8e14202022b3e7c61b10944ea426a22b7ab5d9a1241a1eaeecd4b4b236b6754a5c430bdd90eae6"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "kinggregcrown-1.1.0+1.21.11-fabric.jar",
+        "sha512": "0364ce12f642716799be240992ff41acf6dd4d31443ea5aca61985446e83b3803b679bb092889903579b0040630d2de51bac4157a6f1c41ba6e21ea68bf2afb6"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.11",
+      "modrinth_requires": []
+     }
+    ],
+    "mod_version": "1.1.0"
+   },
+   "builds_tag": "v1.1.0",
+   "cover_url": null,
+   "description": "",
+   "full_name": "MCOperatingSystem/kinggregcrown",
+   "html_url": "https://github.com/MCOperatingSystem/kinggregcrown",
+   "manifest": null,
+   "mod": true,
+   "name": "kinggregcrown",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/kinggregcrown/releases/download/v1.1.0/builds.json",
+      "name": "builds.json",
+      "size": 2511
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/kinggregcrown/releases/download/v1.1.0/kinggregcrown-1.1.0%2B1.21.11-fabric.jar",
+      "name": "kinggregcrown-1.1.0+1.21.11-fabric.jar",
+      "size": 19994
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/kinggregcrown/releases/download/v1.1.0/kinggregcrown-1.1.0%2B26.1-fabric.jar",
+      "name": "kinggregcrown-1.1.0+26.1-fabric.jar",
+      "size": 19931
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/kinggregcrown/releases/download/v1.1.0/kinggregcrown-1.1.0%2B26.1.1-fabric.jar",
+      "name": "kinggregcrown-1.1.0+26.1.1-fabric.jar",
+      "size": 19934
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/kinggregcrown/releases/download/v1.1.0/kinggregcrown-1.1.0%2B26.1.2-fabric.jar",
+      "name": "kinggregcrown-1.1.0+26.1.2-fabric.jar",
+      "size": 19935
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/kinggregcrown/releases/download/v1.1.0/kinggregcrown-1.1.0%2B26.2-fabric.jar",
+      "name": "kinggregcrown-1.1.0+26.2-fabric.jar",
+      "size": 19933
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/kinggregcrown/releases/download/v1.1.0/kinggregcrown-1.1.0%2B26.3-fabric.jar",
+      "name": "kinggregcrown-1.1.0+26.3-fabric.jar",
+      "size": 19934
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/kinggregcrown/releases/download/v1.1.0/kinggregcrown-1.1.0%2B26.4-fabric.jar",
+      "name": "kinggregcrown-1.1.0+26.4-fabric.jar",
+      "size": 19933
+     }
+    ],
+    "tag_name": "v1.1.0"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "builds_json": {
+    "builds": [
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+26.4-fabric.jar",
+        "sha512": "779970cb418a0361e4cb90325f893aeb214dab007e9daf343cd59681b404b3315dab286e18e6fb726e6b99148f298abac03d7110fda9488201d815b5201998f6"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+26.4-fabric.jar",
+        "sha512": "f5e2c29c61a5cc9fbeb8599956521d5704586a5d42fb10a3e39d9f8f090ec726816257978439ba84dfdae981bf154e22dac12fb0a1835e564a11199efb2a979b"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+26.3-fabric.jar",
+        "sha512": "ea7ddc8f572ece820d4810024a62cd3ff63b539cc6cc67409e48cb465808325f202bef7b1e43052a017a2d109f79ebb77907d0d908dbc3ecad844765d3a27058"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+26.3-fabric.jar",
+        "sha512": "0cde46954d198daf42d6da28a768224a9c72cf37b3a372d8ad36cd1d0095535249660192a6f993f1166f1ac6d72ee1bf3874152c987dd19b1fc6f81eeae66ca0"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.3",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+26.2-fabric.jar",
+        "sha512": "4a3ce0c7dbc8c2cb109081bc0e45f74b201408673518b10b31cddf6379c91bb05f7e9d3a359339178265a1aa02a381296fc662706d2989bd2839986b84c5de28"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+26.2-fabric.jar",
+        "sha512": "d59e27f12242274108baf6948b6099203a196c63c56e0743cc8f3f8f586b3b38cb8a0382df2730b571d949db892056557c2f9a43895351b82af22ead6fcde3a5"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+26.1.2-fabric.jar",
+        "sha512": "0036a81be4a166400c15a893476d511ed1570e07a37ea1ca102e8129724d18a0a72e960b68973b807c2b8a434f0bbfb69bf044607671d5e0aaccac25a5895cef"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+26.1.2-fabric.jar",
+        "sha512": "03b18b279ea611fa54e9dfecfca76e00cb1e60f869d8329d9dc9287af9885da43d02d4d2a3558a3696cfd03f26c1c357d740d06aec93cae0b6726ddbb4fa2822"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+26.1.1-fabric.jar",
+        "sha512": "7df0d5e86468a5287f3532021ff084d8da8d2f54bf911deb7da9660b20f9b171e8e73fc26ee5ac8da5ec01293662a92d0beee99cfdce08c2d9c47d00249d4d8c"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+26.1.1-fabric.jar",
+        "sha512": "1d5a2f48debca6d367859e70b78c9a3de51a7121c5accd92064fbbe4b6a120a10997a4a86ae7502b744f3fa9dde769bc2ce1203a99fd6409489127b2b431051f"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+26.1-fabric.jar",
+        "sha512": "1790ede0e4c66c2bcc17c7f4cce2f95bb66c7e455cdd2b160ceb271458269d813d45adbdb575cd932ab2b0a7b309fdc14e31c9279acbaec0507cdbb41b75729f"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+26.1-fabric.jar",
+        "sha512": "2cf80d4e5340761a4befd7f9c1ddf22b65966981b10ed1fd7aa2031601008dc983aee44632d1c7b93946e8f635576b538affac5cdf1f0ed819e160e072c0fcf7"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.11-fabric.jar",
+        "sha512": "af5621d49bbe890485b432e7aa348de5182ac92df08ed75d2d84be81f27df41aebe5d7b2fa7d033fb0cbbbde34b0fd726696312c53bfa6236610488861b8381d"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.11-fabric.jar",
+        "sha512": "c5c58e432527e700ebf327fc446ea9cd98371f108b7813c54c10fc65df40bdf0f818882595c3666f68ed9498a21ebcc59082353581395bfb554338624400cf7d"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.11",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.10-fabric.jar",
+        "sha512": "96559982f18e0ed8cc179cbd27263908f2ddcbc9dd7e548abdc7b5e2aed22f4c9bd793929543ce19cf39eaf478538dbe99b752ddb1b089be46bd6cdd11cf0fff"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.10-fabric.jar",
+        "sha512": "ad405708ad020d8b6c3c53ac586a6a845c237bf297fa8f10bd2dbe8bfe5ebc28afe7033bcd0444556b5eede55354a01be3c86b292c9eb92bc5decca206094784"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.10",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.9-fabric.jar",
+        "sha512": "2aa235209825160d1a7adb5ece2040932818f082a04b4bcea98ae4b694a35af8dcc80d50c275c84c21c646fba752ae303e72fe2fd9ff28c9121c0d57541102ed"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.9-fabric.jar",
+        "sha512": "8115b5a74aa6d950da1d9ecb5bc51e8bc8f2730b1361732d813d27663c26c553a271484bcf2230186f3bcbdb233043bca9a2eb9634103f897af46fc4c738711c"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.9",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.8-fabric.jar",
+        "sha512": "cf91a0e636edd0a321a06853b6b2c9be6251b3453b1cededf101a8738e6021921e32fcfb121469c49723026694cd4d57c41a2ec5cef393e15af7c52d816f75f4"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.8-fabric.jar",
+        "sha512": "417d8591b55c54260020d291e182639d775d594b3d679171db5ea5c494b09dc404241c5dac63a4eb0e03deb4f0901a8ddffe728870becd27f751946d54551379"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.8",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.7-fabric.jar",
+        "sha512": "2a1991003b9d26b1c36b265f7431d99f2129479d98eb487730c40be64bd3bcb987a1bb94c79a38e029109541d6480e121e1116e8e5f5a8cd25cde5b88534d08b"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.7-fabric.jar",
+        "sha512": "9c811976910954ddf633a7419ea5937fb5885764158a13b33425235e3cce927026976aae91af4affcf4362722d6bd6c2cf926eede06b2d8acca3f0e3e8677752"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.7",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.6-fabric.jar",
+        "sha512": "ce1980844e55ecc317f3680bf0f476435ef8d2ca0d8281a58f727d5996a7e17ee5eef882d0330eed13db7334f794703062ce8a1e4bc0929ab242edca62a865a3"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.6-fabric.jar",
+        "sha512": "70058140fff1cae5e0a7592467e5e0696a5231e9edd9c7e6a986ab6d239623f989dbdd411d434d5720e0df1b03ead739d749c2f3dcaa36c37578d144b7345a7a"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.6",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.5-fabric.jar",
+        "sha512": "5bc0b1c38e6c07237f70dd9ab4fc271d1d19dab1270b5625b3e9eb6c9e50711f9f65c0f65eb3c71ba47690228b4b14cf986207d51eb0a51393ae8fba0db57abb"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.5-fabric.jar",
+        "sha512": "83e3aa174e7f12b5abeae10b57efe5c554c0dd3f48c4523660d3fd3284b0bd08afbe902ba6ba0f573775a2f58c0c121b55a992748aec6105b5dcc3391a71dd9e"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.5",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.4-fabric.jar",
+        "sha512": "faa2617b274fee83af2c95a3fbc5f12b2e4fd6848b9560f904ced56903c02468e65da8b2dea4c470ab9543df3934c2dd0acc2ea962aac95abec60a7ad48cff9b"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.4-fabric.jar",
+        "sha512": "14ceb118d37befdbd8499d3b598f24429569c42e8fbe4fa342adee544331a95b2c3f7a504c2ba72a91e1e3544b142bfa930c820e0c3e51187ab7adb9217a7136"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.3-fabric.jar",
+        "sha512": "cf07eb26209d37d7742ae2da3c847057b9ab2f4073b7096dcbafa5f6248abeed588071970b4a0370e1df72d56817c6397b0fe78246beb7e16f3e7fb8e48285b3"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.3-fabric.jar",
+        "sha512": "9cc34707ec6251c70e6711906ca5883c2caec4cd26a3e75bfd3c3d03e29627afb9e9e20976419451a40a9acc36775ee6617ac1af75ae3aa475585ac6b3a08e64"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.3",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.2-fabric.jar",
+        "sha512": "04128a677ccdc4d0ee54e6690ddd8161db7e1c41bb2b0b0325dd3bd6edd7609565e846d70e031bea6f0e9866db2f75d9659df88865d1c366dce3a6382abc4d5c"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.2-fabric.jar",
+        "sha512": "95ed534ee5a0b4bfc69239d093c4905edf05b7ded2a17a4bbb4aac6f8f0708cb4f589f94add23758c24a3928ef20791a2c96d14cb6186e265ead82bf0adfb735"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21.1-fabric.jar",
+        "sha512": "8639a6a1f8dc6c3e2ccba3a31ee9fcdc7f5a4cec6549b9484c708a01467c5bddbd0332298bd876fabd6281f1011184591714c8d975e11ca61f877a9157735bd8"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21.1-fabric.jar",
+        "sha512": "bf386b1b34521e4efb6c938161f3ced1c5c69d0217818d4154a06df5832391b39ffd29e5ab363fb471478a588d08be87f24859a877bf05ad3ebf3492b4338dca"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.21-fabric.jar",
+        "sha512": "3f5f82810dd43af12a8fade8918f09d1ea8410d26518c2f00caad094595d0de4813161ecf49c78f8df9e6ae0015efb4136a21747270163e15d4c57763761eead"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.21-fabric.jar",
+        "sha512": "d73db2a72f8fed8e84b3812f0e695c9a750234d1a4f806a24ac8b52c7521f7b45c0e1aa28ccab6b0b3bb3ea69ee204ff8cf5eac1a6b78d160aef9174f2aa5595"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.20.6-fabric.jar",
+        "sha512": "938316a389b69285254d86708f12843ab94e565e8a79f51132738c3dfe0fc6f2cf9e9d8fbf3d2b9e811f7dcef55a02e8f3bffbf5cf666086b098f7177928f393"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.20.6-fabric.jar",
+        "sha512": "6447a1fa2ad3038c48508fa12ae794a7a449e7a34a32483ff9c1b3bccaabac23f92e55d92e1a7759186272929723b8ffcbf9a58654b770cc398c9fc9eda49e87"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.20.6",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.20.5-fabric.jar",
+        "sha512": "ca9dbe9dad2c0fff1cecc6cddb2f2245d8a5bf8a785c23de6d869fc7b9b3d59ece563929a332a68c4750d83c74d052115c2e62a105c7b149d87cd20787f3eb75"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.20.5-fabric.jar",
+        "sha512": "dc6463aaa9927f265f54bbf4e2e9a5f612aea4bee9d03432f5aba8f4ce8b518e47b2319b99f518ac03edfddd538fdd4a479dbd3c8be903b0d48ca9250ab6ee21"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.20.5",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.20.4-fabric.jar",
+        "sha512": "791382bf943faa77ab2b37189a5155bbd4f349a8ad9b6c40e023d58eabde26a0954a6b964dfd736f7fd198897cba9b958a6fe69bb32a19f3980ad0f2f406da9f"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.20.4-fabric.jar",
+        "sha512": "06495e54425d93e1faeb5eff66819fd877a88d4cddc1fa0efb4fd06914cbeef060e646d5776e09449a6fea4055460f38efaff94f7d83086438429f223a309a06"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.20.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.20.3-fabric.jar",
+        "sha512": "6d8ae65533df4201970b2d0f4f3f0edb571c81cc6277c98afda4e0baec49fa3f74808f2a453029b4e493ae591001a004ba7b5333d8b79cea1b85ef5307a3fbba"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.20.3-fabric.jar",
+        "sha512": "524c505b4609ab85504554e1e7c8dd2d398770e67cc8707474e0cf2c979f1318d273863f6302f43cda331adc23bce6f838323645098574bb4b3331c087b93381"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.20.3",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.20.2-fabric.jar",
+        "sha512": "b7d3225e948afbc904dabd7adbfdb060325a100f24ece35cb8c6d39d5b7cd85277c726d14a25162f4938bba79b7aa3a75181da4510e97234c77ba2b078fc7e1d"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.20.2-fabric.jar",
+        "sha512": "1e2047efaf01b34a0ea0fca0d3e89ba8bd95bbe5ffd4aea22ef0ca4d8a2f7f7d6b93f5805237479772a272331a47b32ed2039bf3f35a2dec1c8c6ce051e597c9"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.20.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.20.1-fabric.jar",
+        "sha512": "ae24549cfab2f7358a770886cde62e40dd5e7be3eccc22b02fbf9e417b428e3befa3d57188153e091637c3f0aea45d30806fa15b477ab55edb58cac5de7282e8"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.20.1-fabric.jar",
+        "sha512": "f356f72ce1d678efa3ad59d40400ed74652b435cf12bd2d6b08f0aca80db31180e355f1b69caa7c82a6fa883016dcb81bd049a3f804ae43702315e94a00a4922"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.20.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.20-fabric.jar",
+        "sha512": "bc4f53f8423cde3ced13814cefb10c59b039fab4571b9b1e1b5630160041d4274a6bd3bbf5e8ec8907e500a831f5fb568aef7f5b160490ba384bdca11943b612"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.20-fabric.jar",
+        "sha512": "6b42215bad9f3ff35943bc90e8f57c742345204f15ede8d08c49b0c4f26f6ddc3ea2761f0ef7d56e3076da8686880f02bdebf5cf8b3c421d92d9f2358182f9e1"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.20",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.19.4-fabric.jar",
+        "sha512": "f1fa74773a74f6097a804cd5a8099815416595663a3fabad57488975c2836dab4d7cba36c33293bc7e57bba09db7e3093952c1c8cb0624351a0d4a92b76b49f0"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.19.4-fabric.jar",
+        "sha512": "ff813d43da535af342aa3b3b5f96f786f96ff0507857d706331b8925122b3a3ed63284cd3098a5e055e374d0cccb17193bc01139deee3d8cf9f14c63a5166c72"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.19.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.19.3-fabric.jar",
+        "sha512": "767c72f2dca3138af3221c6a1fd94fe0c40f58df2fb8f9756656c1680586f675d5afc45134338b4aa52eda2b7366a24e08ab81d650ea83229a6aa5e0704320f6"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.19.3-fabric.jar",
+        "sha512": "dc22dec645a93e25776a54176b5741f9f672fe0766cecf9313aea9c5ad7f84626b54f4d05fd3ca5b1a0e43d3e7f99fb2ffaccceb194655a1d3b12a5e3a494f26"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.19.3",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.19.2-fabric.jar",
+        "sha512": "6ffcb62c2655f9b1d5bbae924c8aad1e28ab421b8ec4b7bb23b18751a596782886853d9a1009d6a7d7360c9d865b634ec627b9720474d0e377c251d4eb3534af"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.19.2-fabric.jar",
+        "sha512": "e29996c2ee8b81fe52b47a132b5b34aa2ccdc702b28eb0b38716a7a5b12475a1a5b310dfb4ae932fdd69cee13b7d092e1209013846483b9f95620f87024211d2"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.19.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.19.1-fabric.jar",
+        "sha512": "4824d31ce786bb22ad81e6b6b4fc3f0f865b789b08d1d5c86e0a4c4f1ec4aeb58ee48a7da3c0b2c8ff03689cd3025227e6552736b46f08b1248d1eed289d2231"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.19.1-fabric.jar",
+        "sha512": "7cd582dd485c677f5840eeaf641c40ab20afa119f63e58533967501e36dd284c7869c1bdec751ac4189b2e813d33b6d512b30879e7ad88f90309811881c09b28"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.19.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.19-fabric.jar",
+        "sha512": "c476d258c617395e835a1c5554b01981d7d1f7bfee98268777b9734292a8b589fe6890e7c1cfb800a38b3d25946801e95b170eb8a42e5041890570be2c8b3e8b"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.19-fabric.jar",
+        "sha512": "e21d5289aada7cebf102d4df9e8c2b44ef7a64b733f97e6e6da937c596b57dc58eb12a807d8a63f92f84bf2a031f7351f33e08f968ee5601dd5050ff99e2e154"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.19",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.18.2-fabric.jar",
+        "sha512": "324501542070792ba39cae344d2830ca554a68bb96a804fdf768875cb9091b4c910e6abf285103fee7e8079d3109cfc80a1fe6f6ad2ce94d476c2752381ce1c0"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.18.2-fabric.jar",
+        "sha512": "6ab5a35810ec326febf9290434f8b0fda8d4d61140613950bece7c5224ee8fa2e9c25a3ef7760f719fa0bc1525ccc268f5f228fc326002521566393d491bf23b"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.18.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.18.1-fabric.jar",
+        "sha512": "77423c04c9f7a8b28847dc381de60af3dd54909b1381b6c082053e7e127b50e330d677660bb34024e22ce284809d13f3d0490b4e85bed440d0c703e8b1f760d6"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.18.1-fabric.jar",
+        "sha512": "060245d127a2be283c1fe6ac316d57e382ca120b1d87f37c2cb6866bdaf01e0742d595308f3afc0002e64e693f602b672322ae2050ba30a8a74f40a5e0362782"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.18.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.18-fabric.jar",
+        "sha512": "039c191a7203d364c09efd917a2cbdea6ca49ea9efb7887fcd3578d87e379d699bd203926685eb0d3184a845c88d22993e98e92d3df7db090350f347fe3b0a30"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.18-fabric.jar",
+        "sha512": "170917cd9ae4b769cc691c4e23c91e4b899c51d690f124dd5fb90283b6f15794be529822e716b5cac139707cafecc8331486a81b1e2f77662b9946e42f813350"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.18",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.17.1-fabric.jar",
+        "sha512": "8c72162fd27b240a026cbe87fa12c281830a06286d77266b92fc7a5aff945e49256ef69ad14130a32e63e58da37827737a7b9652fc7f9d4654270d98ed31ba43"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.17.1-fabric.jar",
+        "sha512": "1e47f68516fe27974067239ce26b3e2cc77b826f8d75c6f50cc4a3b38dc7ee1963c3f077fd1e085a93fc0edafca912a655eb19212a69b01ace252b4942796bcd"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.17.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.17-fabric.jar",
+        "sha512": "631693b4424f1b80b84f255c0e050e225ee872ff5f49c3ecf6e42928357ad5c14126433f25c8fd8d6a7f80509c79e6e9eef9377c7973aaa5f2a2431389511f6c"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.17-fabric.jar",
+        "sha512": "ec2cff419f95a7c85143e617eaa3c36da4ac34a0ef2c2c76a536d9d94832685b0c0c552780ba1f0c12fca01c13acc06b1f6dcffbc9c44a900318e979ed4f29fe"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.17",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.16.5-fabric.jar",
+        "sha512": "2bd976279734876ef4b3567f4f87ac72e39603dcc6793b1c63e93845899af287baeca58ee5b5f7588428bd2e4577a73fef8602caacae8276f31921dc01db387a"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.16.5-fabric.jar",
+        "sha512": "00ea7cc71143d96aba04eac728117e70777dae601a7a4fa3d80aead900a533125097d884d898aee31390d9496f7c4d56865830f4b70aecffd12cfcbdf8a6b067"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.16.5",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.16.4-fabric.jar",
+        "sha512": "a3ce9d7ebbb4bc0b59663c84e2edc7088d1ed95a57bdde88a943249c46c7410dfb8e485612bc4450b66b28aefa26c35ab46e3d180df4e269ed0b4918c5149a6d"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.16.4-fabric.jar",
+        "sha512": "9afc1ece02bc622abf03198b0524da1146bc52e285f90c231a3d7b7b041d744ef0c3998f66ab98eefb64d746d6f54acddcee9a3141136d6c1edce1b2136572dc"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.16.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.16.3-fabric.jar",
+        "sha512": "95b9c928118e76fa957cb7f7bb14d82a7d25b055c0b24aa64aff917c83b4753a8348acd04019990edfbca968fbeddea3515d05911710f5aace563973da6e2991"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.16.3-fabric.jar",
+        "sha512": "b6061903dd9ae752623f5abd052a5685b10d3ba811f49be074a27652bc52ae4a7d86bfce6219fb6f405f1a2ebe7046607c239e9fe7c2b62b10c0f6e74f12eb74"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.16.3",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.16.2-fabric.jar",
+        "sha512": "919e307515934cb2f8cf70b308f109395a174759108f9a285ac3b01ee5f44c966409fd10949f93e369d5dcec46b0d7bfe13c1a4e571a12afb070cc6e30a46c64"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.16.2-fabric.jar",
+        "sha512": "ae62095dfc56606a66b16a6a88f07bbca82f016e84666dcf2877892256da198b11ade564fed44cf7ec65a1c590956d9bae94f144150a9d3be07a46eecd1fbc94"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.16.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.16.1-fabric.jar",
+        "sha512": "891af3dce28243654202f4a9d56a23001af323a19db6429decdaddb83232fdd9f4794d9608d43e189c6307f54a0e2f2ed7a52ad2c9d98b4eb260d1018d1ac96d"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.16.1-fabric.jar",
+        "sha512": "8c1bcf31abe644aa2554cbf06377a6f366930d64aaa15f857a4aa8cdb6883aa681d0dce61941a985a9c3c8b78536c6f12c4691cd87d91a1adbabddcceec2950e"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.16.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.16-fabric.jar",
+        "sha512": "6aa478ec1f0c24a7ae05205e5d58d993a2a41cba8007acf64131b915e0354b45c0c9e05e012c0f9101573d76db1929f72bf2d772df85770fc5afc64ac6471ff8"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.16-fabric.jar",
+        "sha512": "cc9e6eccb736ae9d144d0f5da741f91bc462800ab7027131c95fe7c374e46daca9c48e8d548a12b6008d1dc9215357d0ab7311fb9c88049c9942981e0101a98d"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.16",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.15.2-fabric.jar",
+        "sha512": "b19d3741f372ecdbbad12119c4bef2c1bd89623af2d6b90697858e23cd28cc2ef0db6318732e2d7d136d11e9dde7aac287a23b3aeebc5e0feb46d8860ce0da83"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.15.2-fabric.jar",
+        "sha512": "ce8d158e2b335632df6bf6342395522e93a44b659c0dbec21cccb10b59af3e0814c77d30370c22869ca1edf1ada75d2dca376e70c337cb5b7ad08d27fa75eea8"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.15.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.15.1-fabric.jar",
+        "sha512": "be226d4ae370f7a6624c933db96929e9985ce94f546eb69d9cd266b2397837c82775ea231503fc3bd0eb2885a74d530e78a77efb124eb502ad1ba6465a448001"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.15.1-fabric.jar",
+        "sha512": "a962c691263ac37ed754a53965f06739165820bc13d379d35f923d4a585626f4e340170c26272687a47da8cbecc885dd5e6bf0acbbbe7424cc44b1d20c8e5979"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.15.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.15-fabric.jar",
+        "sha512": "cb9eb7ed2a638302b35f837e32002e0124128d2e2f784f8cb7810b7648f9bfe568568652d7580c365b670c2279caadb656de716e3231bb3c9735a369c7fc3c18"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.15-fabric.jar",
+        "sha512": "b379d45de31d5b2bfe67bef2be0c7524101240b264f73e69d377a0dc40ed888cd943c6492a22f3abb65e9accd39ce43e717c7e89ffcc315a44371f0187605039"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.15",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.14.4-fabric.jar",
+        "sha512": "f74b9a34425923e98521f84e109ee2698a7f66a8c43330b59e9f8a88921b7bb2202e69c9b10bcd0275caf24665cb31c242c6f1d6bf5457d4130f4ec219c8d339"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.14.4-fabric.jar",
+        "sha512": "4e77c56576bd925bb01b92722b4b4c615a2f31cd8de76192c75329a7c7aebc97b51087f8bab2a6a88f2d27ec06e6267abb9d33b6f409a0d2b6b519449af63162"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.14.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.14.3-fabric.jar",
+        "sha512": "f74b9a34425923e98521f84e109ee2698a7f66a8c43330b59e9f8a88921b7bb2202e69c9b10bcd0275caf24665cb31c242c6f1d6bf5457d4130f4ec219c8d339"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.14.3-fabric.jar",
+        "sha512": "4e77c56576bd925bb01b92722b4b4c615a2f31cd8de76192c75329a7c7aebc97b51087f8bab2a6a88f2d27ec06e6267abb9d33b6f409a0d2b6b519449af63162"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.14.3",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.14.2-fabric.jar",
+        "sha512": "f74b9a34425923e98521f84e109ee2698a7f66a8c43330b59e9f8a88921b7bb2202e69c9b10bcd0275caf24665cb31c242c6f1d6bf5457d4130f4ec219c8d339"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.14.2-fabric.jar",
+        "sha512": "4e77c56576bd925bb01b92722b4b4c615a2f31cd8de76192c75329a7c7aebc97b51087f8bab2a6a88f2d27ec06e6267abb9d33b6f409a0d2b6b519449af63162"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.14.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.14.1-fabric.jar",
+        "sha512": "f74b9a34425923e98521f84e109ee2698a7f66a8c43330b59e9f8a88921b7bb2202e69c9b10bcd0275caf24665cb31c242c6f1d6bf5457d4130f4ec219c8d339"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.14.1-fabric.jar",
+        "sha512": "4e77c56576bd925bb01b92722b4b4c615a2f31cd8de76192c75329a7c7aebc97b51087f8bab2a6a88f2d27ec06e6267abb9d33b6f409a0d2b6b519449af63162"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.14.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.14-fabric.jar",
+        "sha512": "f74b9a34425923e98521f84e109ee2698a7f66a8c43330b59e9f8a88921b7bb2202e69c9b10bcd0275caf24665cb31c242c6f1d6bf5457d4130f4ec219c8d339"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.14-fabric.jar",
+        "sha512": "4e77c56576bd925bb01b92722b4b4c615a2f31cd8de76192c75329a7c7aebc97b51087f8bab2a6a88f2d27ec06e6267abb9d33b6f409a0d2b6b519449af63162"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.14",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.13.2-ornithe.jar",
+        "sha512": "6f38bf5f007f81fe449a5ef3e8e57766f7d54d99c51b6515ba5f88bcf20e04dbf328ac9a24add822cb3e73d3d1ad613847a4e0cc48c40080baf4a7b7f7ecbc17"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.13.2-ornithe.jar",
+        "sha512": "fc883ae1258602bf90bc1aad92da2a2ec356acb675da2402a1168641b5a87b4be2c8e1f2cc29d053d8bc952e86b64c16c45469f3b27d831146733d88055da791"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.13.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.13.1-ornithe.jar",
+        "sha512": "6f38bf5f007f81fe449a5ef3e8e57766f7d54d99c51b6515ba5f88bcf20e04dbf328ac9a24add822cb3e73d3d1ad613847a4e0cc48c40080baf4a7b7f7ecbc17"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.13.1-ornithe.jar",
+        "sha512": "fc883ae1258602bf90bc1aad92da2a2ec356acb675da2402a1168641b5a87b4be2c8e1f2cc29d053d8bc952e86b64c16c45469f3b27d831146733d88055da791"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.13.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.13-ornithe.jar",
+        "sha512": "d86ef4114b44bdeb7e3335e8169741697efd5158895de00ec83aa186fbd8d26cedcd4a8ef3beeb0dda7ab3abb4558943b8c71fa89a9da7bebec6e481550c13f9"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.13-ornithe.jar",
+        "sha512": "258cca03d907d8dfb234517fecb4da14b96f80c0071d0a9f7575f7ddbf97afb33a22d3a38f382c82c3d1c1e94a19b994d7b806356567191c01bf6052650f97f0"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.13",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.12.2-ornithe.jar",
+        "sha512": "50bc859f0a7ffe68b663020329b36bdff6ce912cbc24fa02ac3c5d5e1711b5d3084911b95b1d031f6bb4b5213c39c6e2c4c4d60efcf6110ecb11451b6e4a0535"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.12.2-ornithe.jar",
+        "sha512": "548e5b7af5ed9b2992b4d0958be02ab5b02cf3d7ba489b6b62d5fd9685e61b597239f1a6bcdc391adff9ddd446feabe2a5843a8f17a98f00a42beec6a8d3c846"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.12.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.12.1-ornithe.jar",
+        "sha512": "50bc859f0a7ffe68b663020329b36bdff6ce912cbc24fa02ac3c5d5e1711b5d3084911b95b1d031f6bb4b5213c39c6e2c4c4d60efcf6110ecb11451b6e4a0535"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.12.1-ornithe.jar",
+        "sha512": "548e5b7af5ed9b2992b4d0958be02ab5b02cf3d7ba489b6b62d5fd9685e61b597239f1a6bcdc391adff9ddd446feabe2a5843a8f17a98f00a42beec6a8d3c846"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.12.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.12-ornithe.jar",
+        "sha512": "50bc859f0a7ffe68b663020329b36bdff6ce912cbc24fa02ac3c5d5e1711b5d3084911b95b1d031f6bb4b5213c39c6e2c4c4d60efcf6110ecb11451b6e4a0535"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.12-ornithe.jar",
+        "sha512": "548e5b7af5ed9b2992b4d0958be02ab5b02cf3d7ba489b6b62d5fd9685e61b597239f1a6bcdc391adff9ddd446feabe2a5843a8f17a98f00a42beec6a8d3c846"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.12",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.11.2-ornithe.jar",
+        "sha512": "bc688e26d211b695c6d1086491bf759bae1d863942d8eb3a7041a6e6d11fdeb1bb6ffaa2c5fc2b187eeffe481785f417b35ed2e760841873f1ca6464df17f1ff"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.11.2-ornithe.jar",
+        "sha512": "ccc8af8c173ffb252c64b75fe815e32ec70fdedaebcfac98ad4ca356ad68a758052aa64ab1ea485d0154482e3aba58adc718a03e20db1894a3f11c6f1dbdfe00"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.11.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.11.1-ornithe.jar",
+        "sha512": "bc688e26d211b695c6d1086491bf759bae1d863942d8eb3a7041a6e6d11fdeb1bb6ffaa2c5fc2b187eeffe481785f417b35ed2e760841873f1ca6464df17f1ff"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.11.1-ornithe.jar",
+        "sha512": "ccc8af8c173ffb252c64b75fe815e32ec70fdedaebcfac98ad4ca356ad68a758052aa64ab1ea485d0154482e3aba58adc718a03e20db1894a3f11c6f1dbdfe00"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.11.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.11-ornithe.jar",
+        "sha512": "bc688e26d211b695c6d1086491bf759bae1d863942d8eb3a7041a6e6d11fdeb1bb6ffaa2c5fc2b187eeffe481785f417b35ed2e760841873f1ca6464df17f1ff"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.11-ornithe.jar",
+        "sha512": "ccc8af8c173ffb252c64b75fe815e32ec70fdedaebcfac98ad4ca356ad68a758052aa64ab1ea485d0154482e3aba58adc718a03e20db1894a3f11c6f1dbdfe00"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.11",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.10.2-ornithe.jar",
+        "sha512": "95aeaea0c4dc567f530c25f4d8cc5b450a38549e2c8011ed747213423a66592d4fc690c14c7c318934863d053756addd6593b3bc223b11b6310abaeb7292d74f"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.10.2-ornithe.jar",
+        "sha512": "e26a3c7d9e312ddd6fdfc24f38276007ff40021b43e9599de397a2722d1e8f831ed6bc66f67a25e0eadbc3501d06efce8d504f10544817753695defaf2153186"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.10.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.10.1-ornithe.jar",
+        "sha512": "95aeaea0c4dc567f530c25f4d8cc5b450a38549e2c8011ed747213423a66592d4fc690c14c7c318934863d053756addd6593b3bc223b11b6310abaeb7292d74f"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.10.1-ornithe.jar",
+        "sha512": "e26a3c7d9e312ddd6fdfc24f38276007ff40021b43e9599de397a2722d1e8f831ed6bc66f67a25e0eadbc3501d06efce8d504f10544817753695defaf2153186"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.10.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.10-ornithe.jar",
+        "sha512": "95aeaea0c4dc567f530c25f4d8cc5b450a38549e2c8011ed747213423a66592d4fc690c14c7c318934863d053756addd6593b3bc223b11b6310abaeb7292d74f"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.10-ornithe.jar",
+        "sha512": "e26a3c7d9e312ddd6fdfc24f38276007ff40021b43e9599de397a2722d1e8f831ed6bc66f67a25e0eadbc3501d06efce8d504f10544817753695defaf2153186"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.10",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.9.4-ornithe.jar",
+        "sha512": "6f7694a70bd532447e97199e3a542db9b4498559470ed8947aa01a6c4f318826055950cc618130f0321470c0480e27ee092ae9dbe5078c9211634796e19aa973"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.9.4-ornithe.jar",
+        "sha512": "83a63a501d90b80c21f536d8b5da3a96616b9dacda9c50356468d5aee4259ffb608b78f48fe8a93f21ac380664ba1d7dc5a3a2edb4c422217d721265b02ea180"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.9.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.9.3-ornithe.jar",
+        "sha512": "6f7694a70bd532447e97199e3a542db9b4498559470ed8947aa01a6c4f318826055950cc618130f0321470c0480e27ee092ae9dbe5078c9211634796e19aa973"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.9.3-ornithe.jar",
+        "sha512": "83a63a501d90b80c21f536d8b5da3a96616b9dacda9c50356468d5aee4259ffb608b78f48fe8a93f21ac380664ba1d7dc5a3a2edb4c422217d721265b02ea180"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.9.3",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.9.2-ornithe.jar",
+        "sha512": "6f7694a70bd532447e97199e3a542db9b4498559470ed8947aa01a6c4f318826055950cc618130f0321470c0480e27ee092ae9dbe5078c9211634796e19aa973"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.9.2-ornithe.jar",
+        "sha512": "83a63a501d90b80c21f536d8b5da3a96616b9dacda9c50356468d5aee4259ffb608b78f48fe8a93f21ac380664ba1d7dc5a3a2edb4c422217d721265b02ea180"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.9.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.9.1-ornithe.jar",
+        "sha512": "6f7694a70bd532447e97199e3a542db9b4498559470ed8947aa01a6c4f318826055950cc618130f0321470c0480e27ee092ae9dbe5078c9211634796e19aa973"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.9.1-ornithe.jar",
+        "sha512": "83a63a501d90b80c21f536d8b5da3a96616b9dacda9c50356468d5aee4259ffb608b78f48fe8a93f21ac380664ba1d7dc5a3a2edb4c422217d721265b02ea180"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.9.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.9-ornithe.jar",
+        "sha512": "6f7694a70bd532447e97199e3a542db9b4498559470ed8947aa01a6c4f318826055950cc618130f0321470c0480e27ee092ae9dbe5078c9211634796e19aa973"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.9-ornithe.jar",
+        "sha512": "83a63a501d90b80c21f536d8b5da3a96616b9dacda9c50356468d5aee4259ffb608b78f48fe8a93f21ac380664ba1d7dc5a3a2edb4c422217d721265b02ea180"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.9",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.8.9-ornithe.jar",
+        "sha512": "4ba1bd00febd2636f4b8c5166bdb76e86259a538e286ec6a0cb78aebc469ca4db9dc0d1d7f3f8d3cc43a5ad48ce2814a626035283f69e8f0f1f9890cb9ad3a12"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.8.9-ornithe.jar",
+        "sha512": "b52230bbfff48b723228513993ccc0a51b2a052f4184c381a8e5f95eae0acf74a446319b3e7010851ed58739d7536e4485189e62db598c4d31cff13819273824"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.8.9",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.8.8-ornithe.jar",
+        "sha512": "4ba1bd00febd2636f4b8c5166bdb76e86259a538e286ec6a0cb78aebc469ca4db9dc0d1d7f3f8d3cc43a5ad48ce2814a626035283f69e8f0f1f9890cb9ad3a12"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.8.8-ornithe.jar",
+        "sha512": "b52230bbfff48b723228513993ccc0a51b2a052f4184c381a8e5f95eae0acf74a446319b3e7010851ed58739d7536e4485189e62db598c4d31cff13819273824"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.8.8",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.8.7-ornithe.jar",
+        "sha512": "4ba1bd00febd2636f4b8c5166bdb76e86259a538e286ec6a0cb78aebc469ca4db9dc0d1d7f3f8d3cc43a5ad48ce2814a626035283f69e8f0f1f9890cb9ad3a12"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.8.7-ornithe.jar",
+        "sha512": "b52230bbfff48b723228513993ccc0a51b2a052f4184c381a8e5f95eae0acf74a446319b3e7010851ed58739d7536e4485189e62db598c4d31cff13819273824"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.8.7",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.8.6-ornithe.jar",
+        "sha512": "4ba1bd00febd2636f4b8c5166bdb76e86259a538e286ec6a0cb78aebc469ca4db9dc0d1d7f3f8d3cc43a5ad48ce2814a626035283f69e8f0f1f9890cb9ad3a12"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.8.6-ornithe.jar",
+        "sha512": "b52230bbfff48b723228513993ccc0a51b2a052f4184c381a8e5f95eae0acf74a446319b3e7010851ed58739d7536e4485189e62db598c4d31cff13819273824"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.8.6",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.8.5-ornithe.jar",
+        "sha512": "4ba1bd00febd2636f4b8c5166bdb76e86259a538e286ec6a0cb78aebc469ca4db9dc0d1d7f3f8d3cc43a5ad48ce2814a626035283f69e8f0f1f9890cb9ad3a12"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.8.5-ornithe.jar",
+        "sha512": "b52230bbfff48b723228513993ccc0a51b2a052f4184c381a8e5f95eae0acf74a446319b3e7010851ed58739d7536e4485189e62db598c4d31cff13819273824"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.8.5",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.8.4-ornithe.jar",
+        "sha512": "4ba1bd00febd2636f4b8c5166bdb76e86259a538e286ec6a0cb78aebc469ca4db9dc0d1d7f3f8d3cc43a5ad48ce2814a626035283f69e8f0f1f9890cb9ad3a12"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.8.4-ornithe.jar",
+        "sha512": "b52230bbfff48b723228513993ccc0a51b2a052f4184c381a8e5f95eae0acf74a446319b3e7010851ed58739d7536e4485189e62db598c4d31cff13819273824"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.8.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.8.3-ornithe.jar",
+        "sha512": "4ba1bd00febd2636f4b8c5166bdb76e86259a538e286ec6a0cb78aebc469ca4db9dc0d1d7f3f8d3cc43a5ad48ce2814a626035283f69e8f0f1f9890cb9ad3a12"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.8.3-ornithe.jar",
+        "sha512": "b52230bbfff48b723228513993ccc0a51b2a052f4184c381a8e5f95eae0acf74a446319b3e7010851ed58739d7536e4485189e62db598c4d31cff13819273824"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.8.3",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.8.2-ornithe.jar",
+        "sha512": "4ba1bd00febd2636f4b8c5166bdb76e86259a538e286ec6a0cb78aebc469ca4db9dc0d1d7f3f8d3cc43a5ad48ce2814a626035283f69e8f0f1f9890cb9ad3a12"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.8.2-ornithe.jar",
+        "sha512": "b52230bbfff48b723228513993ccc0a51b2a052f4184c381a8e5f95eae0acf74a446319b3e7010851ed58739d7536e4485189e62db598c4d31cff13819273824"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.8.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.8.1-ornithe.jar",
+        "sha512": "4ba1bd00febd2636f4b8c5166bdb76e86259a538e286ec6a0cb78aebc469ca4db9dc0d1d7f3f8d3cc43a5ad48ce2814a626035283f69e8f0f1f9890cb9ad3a12"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.8.1-ornithe.jar",
+        "sha512": "b52230bbfff48b723228513993ccc0a51b2a052f4184c381a8e5f95eae0acf74a446319b3e7010851ed58739d7536e4485189e62db598c4d31cff13819273824"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.8.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.8-ornithe.jar",
+        "sha512": "4ba1bd00febd2636f4b8c5166bdb76e86259a538e286ec6a0cb78aebc469ca4db9dc0d1d7f3f8d3cc43a5ad48ce2814a626035283f69e8f0f1f9890cb9ad3a12"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.8-ornithe.jar",
+        "sha512": "b52230bbfff48b723228513993ccc0a51b2a052f4184c381a8e5f95eae0acf74a446319b3e7010851ed58739d7536e4485189e62db598c4d31cff13819273824"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.8",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.7.10-ornithe.jar",
+        "sha512": "3b9a7bce19dfc3a7da259065e3f6f7b573eb26acf969b060fceac561b0181b4b6e2e223c25d9f107efad173b87834911afa179ed5aedad9845102fb420880724"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.7.10-ornithe.jar",
+        "sha512": "001b008ea4a00f36172005f69a9a4fe69b75a5e11d3723b795cc586497e4bf7babc42d768d85351cd884d777f165249c3a462bd59c65fdba0dedf6c4316c16d7"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.7.10",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.7.9-ornithe.jar",
+        "sha512": "3b9a7bce19dfc3a7da259065e3f6f7b573eb26acf969b060fceac561b0181b4b6e2e223c25d9f107efad173b87834911afa179ed5aedad9845102fb420880724"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.7.9-ornithe.jar",
+        "sha512": "001b008ea4a00f36172005f69a9a4fe69b75a5e11d3723b795cc586497e4bf7babc42d768d85351cd884d777f165249c3a462bd59c65fdba0dedf6c4316c16d7"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.7.9",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.7.8-ornithe.jar",
+        "sha512": "3b9a7bce19dfc3a7da259065e3f6f7b573eb26acf969b060fceac561b0181b4b6e2e223c25d9f107efad173b87834911afa179ed5aedad9845102fb420880724"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.7.8-ornithe.jar",
+        "sha512": "001b008ea4a00f36172005f69a9a4fe69b75a5e11d3723b795cc586497e4bf7babc42d768d85351cd884d777f165249c3a462bd59c65fdba0dedf6c4316c16d7"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.7.8",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.7.7-ornithe.jar",
+        "sha512": "3b9a7bce19dfc3a7da259065e3f6f7b573eb26acf969b060fceac561b0181b4b6e2e223c25d9f107efad173b87834911afa179ed5aedad9845102fb420880724"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.7.7-ornithe.jar",
+        "sha512": "001b008ea4a00f36172005f69a9a4fe69b75a5e11d3723b795cc586497e4bf7babc42d768d85351cd884d777f165249c3a462bd59c65fdba0dedf6c4316c16d7"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.7.7",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.7.6-ornithe.jar",
+        "sha512": "3b9a7bce19dfc3a7da259065e3f6f7b573eb26acf969b060fceac561b0181b4b6e2e223c25d9f107efad173b87834911afa179ed5aedad9845102fb420880724"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.7.6-ornithe.jar",
+        "sha512": "001b008ea4a00f36172005f69a9a4fe69b75a5e11d3723b795cc586497e4bf7babc42d768d85351cd884d777f165249c3a462bd59c65fdba0dedf6c4316c16d7"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.7.6",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.7.5-ornithe.jar",
+        "sha512": "3b9a7bce19dfc3a7da259065e3f6f7b573eb26acf969b060fceac561b0181b4b6e2e223c25d9f107efad173b87834911afa179ed5aedad9845102fb420880724"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.7.5-ornithe.jar",
+        "sha512": "001b008ea4a00f36172005f69a9a4fe69b75a5e11d3723b795cc586497e4bf7babc42d768d85351cd884d777f165249c3a462bd59c65fdba0dedf6c4316c16d7"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.7.5",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.7.4-ornithe.jar",
+        "sha512": "3b9a7bce19dfc3a7da259065e3f6f7b573eb26acf969b060fceac561b0181b4b6e2e223c25d9f107efad173b87834911afa179ed5aedad9845102fb420880724"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.7.4-ornithe.jar",
+        "sha512": "001b008ea4a00f36172005f69a9a4fe69b75a5e11d3723b795cc586497e4bf7babc42d768d85351cd884d777f165249c3a462bd59c65fdba0dedf6c4316c16d7"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.7.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.7.3-ornithe.jar",
+        "sha512": "3b9a7bce19dfc3a7da259065e3f6f7b573eb26acf969b060fceac561b0181b4b6e2e223c25d9f107efad173b87834911afa179ed5aedad9845102fb420880724"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.7.3-ornithe.jar",
+        "sha512": "001b008ea4a00f36172005f69a9a4fe69b75a5e11d3723b795cc586497e4bf7babc42d768d85351cd884d777f165249c3a462bd59c65fdba0dedf6c4316c16d7"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.7.3",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.7.2-ornithe.jar",
+        "sha512": "3b9a7bce19dfc3a7da259065e3f6f7b573eb26acf969b060fceac561b0181b4b6e2e223c25d9f107efad173b87834911afa179ed5aedad9845102fb420880724"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.7.2-ornithe.jar",
+        "sha512": "001b008ea4a00f36172005f69a9a4fe69b75a5e11d3723b795cc586497e4bf7babc42d768d85351cd884d777f165249c3a462bd59c65fdba0dedf6c4316c16d7"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.7.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.6.4-ornithe.jar",
+        "sha512": "db136657e54861bdc25718ac8f027b5894b2f498ab547aa3eb6d537c8e50cc6df3a650aa0284de21da4398061430519d720cfde55ff2d1c0ed350c49b617a91d"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.6.4-ornithe.jar",
+        "sha512": "6f6b61b00f6c4593963a5983ac95b6c9b6c88da4085e250398059060e0a07a4baf197eab719b4b582a99913d28e811e90c0db7967e887698943e06a306653459"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.6.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.6.2-ornithe.jar",
+        "sha512": "db136657e54861bdc25718ac8f027b5894b2f498ab547aa3eb6d537c8e50cc6df3a650aa0284de21da4398061430519d720cfde55ff2d1c0ed350c49b617a91d"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.6.2-ornithe.jar",
+        "sha512": "6f6b61b00f6c4593963a5983ac95b6c9b6c88da4085e250398059060e0a07a4baf197eab719b4b582a99913d28e811e90c0db7967e887698943e06a306653459"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.6.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.6.1-ornithe.jar",
+        "sha512": "db136657e54861bdc25718ac8f027b5894b2f498ab547aa3eb6d537c8e50cc6df3a650aa0284de21da4398061430519d720cfde55ff2d1c0ed350c49b617a91d"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.6.1-ornithe.jar",
+        "sha512": "6f6b61b00f6c4593963a5983ac95b6c9b6c88da4085e250398059060e0a07a4baf197eab719b4b582a99913d28e811e90c0db7967e887698943e06a306653459"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.6.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.5.2-ornithe.jar",
+        "sha512": "92585224b95e012e3b4b895e2800d6a52b422c247eec46531d8b81d102d1fd0d766995007ed8f5d6471cf0e931c295075cebf93b51add165f7fddb8aceeb2aa9"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.5.2-ornithe.jar",
+        "sha512": "6f9414c21d5a5af7e8d24e7965be5fb4dae2056bfa8ca6881b9c2822fcc6c3220265e8b2df73a802278a89a258141ff287da7024ea26bd79facebdd2755f56e1"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.5.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.5.1-ornithe.jar",
+        "sha512": "92585224b95e012e3b4b895e2800d6a52b422c247eec46531d8b81d102d1fd0d766995007ed8f5d6471cf0e931c295075cebf93b51add165f7fddb8aceeb2aa9"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.5.1-ornithe.jar",
+        "sha512": "6f9414c21d5a5af7e8d24e7965be5fb4dae2056bfa8ca6881b9c2822fcc6c3220265e8b2df73a802278a89a258141ff287da7024ea26bd79facebdd2755f56e1"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.5.1",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.4.7-ornithe.jar",
+        "sha512": "a1b64a14677a549152966c86237218d439a76708c993440aa2afdb498ccc5661a3dac872dff78b60a31b2a3d0a6a125f2e55634a2f81a5326196b3d943abd654"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.4.7-ornithe.jar",
+        "sha512": "3cb343e941269b6df5559bf232db92aa21cebe9430d538b2f28a62aa8b035fe56f3cea021403b2fa7bf64f1f0f015e6f42d92b4c91daae5131a81e45e3dfad98"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.4.7",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.4.6-ornithe.jar",
+        "sha512": "a1b64a14677a549152966c86237218d439a76708c993440aa2afdb498ccc5661a3dac872dff78b60a31b2a3d0a6a125f2e55634a2f81a5326196b3d943abd654"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.4.6-ornithe.jar",
+        "sha512": "3cb343e941269b6df5559bf232db92aa21cebe9430d538b2f28a62aa8b035fe56f3cea021403b2fa7bf64f1f0f015e6f42d92b4c91daae5131a81e45e3dfad98"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.4.6",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.4.5-ornithe.jar",
+        "sha512": "a1b64a14677a549152966c86237218d439a76708c993440aa2afdb498ccc5661a3dac872dff78b60a31b2a3d0a6a125f2e55634a2f81a5326196b3d943abd654"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.4.5-ornithe.jar",
+        "sha512": "3cb343e941269b6df5559bf232db92aa21cebe9430d538b2f28a62aa8b035fe56f3cea021403b2fa7bf64f1f0f015e6f42d92b4c91daae5131a81e45e3dfad98"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.4.5",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.4.4-ornithe.jar",
+        "sha512": "a1b64a14677a549152966c86237218d439a76708c993440aa2afdb498ccc5661a3dac872dff78b60a31b2a3d0a6a125f2e55634a2f81a5326196b3d943abd654"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.4.4-ornithe.jar",
+        "sha512": "3cb343e941269b6df5559bf232db92aa21cebe9430d538b2f28a62aa8b035fe56f3cea021403b2fa7bf64f1f0f015e6f42d92b4c91daae5131a81e45e3dfad98"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.4.4",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.4.2-ornithe.jar",
+        "sha512": "a1b64a14677a549152966c86237218d439a76708c993440aa2afdb498ccc5661a3dac872dff78b60a31b2a3d0a6a125f2e55634a2f81a5326196b3d943abd654"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.4.2-ornithe.jar",
+        "sha512": "3cb343e941269b6df5559bf232db92aa21cebe9430d538b2f28a62aa8b035fe56f3cea021403b2fa7bf64f1f0f015e6f42d92b4c91daae5131a81e45e3dfad98"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.4.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.3.2-ornithe.jar",
+        "sha512": "9c9eda9d5b8ec597db84a2f58caf6eec319d7a2886cc73b8982b1e036bbf7947654839ee3ebf77c38e21cc21a4c3aaa95e398d7b47383548dde2e993829bcb58"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.3.2-ornithe.jar",
+        "sha512": "0417603d883613e6192e9c8f2b4495057e7545fa09050a854fcfed118ffef407c394c4b2c11e1a2e9c8cf4abca9751cae3b4f2c65688cf9a11eb509b9cfb53ea"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.3.2",
+      "modrinth_requires": []
+     },
+     {
+      "files": [
+       {
+        "name": "multi-keybinds-1.2.1+1.3.1-ornithe.jar",
+        "sha512": "9c9eda9d5b8ec597db84a2f58caf6eec319d7a2886cc73b8982b1e036bbf7947654839ee3ebf77c38e21cc21a4c3aaa95e398d7b47383548dde2e993829bcb58"
+       },
+       {
+        "name": "keybind-profiles-1.2.1+1.3.1-ornithe.jar",
+        "sha512": "0417603d883613e6192e9c8f2b4495057e7545fa09050a854fcfed118ffef407c394c4b2c11e1a2e9c8cf4abca9751cae3b4f2c65688cf9a11eb509b9cfb53ea"
+       }
+      ],
+      "loader": "ornithe",
+      "minecraft": "1.3.1",
+      "modrinth_requires": []
+     }
+    ],
+    "mod_version": "1.2.1"
+   },
+   "builds_tag": "v1.2.1",
+   "cover_url": null,
+   "description": "",
+   "full_name": "MCOperatingSystem/multi-keybinds",
+   "html_url": "https://github.com/MCOperatingSystem/multi-keybinds",
+   "manifest": null,
+   "mod": true,
+   "name": "multi-keybinds",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/builds.json",
+      "name": "builds.json",
+      "size": 57117
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.10-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.10-ornithe.jar",
+      "size": 86636
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.10.1-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.10.1-ornithe.jar",
+      "size": 86636
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.10.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.10.2-ornithe.jar",
+      "size": 86636
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.11-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.11-ornithe.jar",
+      "size": 86635
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.11.1-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.11.1-ornithe.jar",
+      "size": 86635
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.11.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.11.2-ornithe.jar",
+      "size": 86635
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.12-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.12-ornithe.jar",
+      "size": 86938
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.12.1-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.12.1-ornithe.jar",
+      "size": 86938
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.12.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.12.2-ornithe.jar",
+      "size": 86938
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.13-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.13-ornithe.jar",
+      "size": 84386
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.13.1-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.13.1-ornithe.jar",
+      "size": 84405
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.13.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.13.2-ornithe.jar",
+      "size": 84405
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.14-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.14-fabric.jar",
+      "size": 83703
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.14.1-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.14.1-fabric.jar",
+      "size": 83703
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.14.2-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.14.2-fabric.jar",
+      "size": 83703
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.14.3-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.14.3-fabric.jar",
+      "size": 83703
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.14.4-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.14.4-fabric.jar",
+      "size": 83703
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.15-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.15-fabric.jar",
+      "size": 83689
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.15.1-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.15.1-fabric.jar",
+      "size": 83694
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.15.2-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.15.2-fabric.jar",
+      "size": 83701
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.16-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.16-fabric.jar",
+      "size": 83751
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.16.1-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.16.1-fabric.jar",
+      "size": 83753
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.16.2-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.16.2-fabric.jar",
+      "size": 83763
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.16.3-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.16.3-fabric.jar",
+      "size": 83758
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.16.4-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.16.4-fabric.jar",
+      "size": 83760
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.16.5-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.16.5-fabric.jar",
+      "size": 83760
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.17-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.17-fabric.jar",
+      "size": 84802
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.17.1-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.17.1-fabric.jar",
+      "size": 84805
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.18-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.18-fabric.jar",
+      "size": 84810
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.18.1-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.18.1-fabric.jar",
+      "size": 84811
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.18.2-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.18.2-fabric.jar",
+      "size": 84823
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.19-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.19-fabric.jar",
+      "size": 84812
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.19.1-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.19.1-fabric.jar",
+      "size": 84812
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.19.2-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.19.2-fabric.jar",
+      "size": 84819
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.19.3-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.19.3-fabric.jar",
+      "size": 84954
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.19.4-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.19.4-fabric.jar",
+      "size": 84991
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.20-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.20-fabric.jar",
+      "size": 84966
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.20.1-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.20.1-fabric.jar",
+      "size": 84966
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.20.2-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.20.2-fabric.jar",
+      "size": 85029
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.20.3-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.20.3-fabric.jar",
+      "size": 85032
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.20.4-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.20.4-fabric.jar",
+      "size": 85037
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.20.5-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.20.5-fabric.jar",
+      "size": 85008
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.20.6-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.20.6-fabric.jar",
+      "size": 85009
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21-fabric.jar",
+      "size": 84995
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.1-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.1-fabric.jar",
+      "size": 85002
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.10-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.10-fabric.jar",
+      "size": 85134
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.11-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.11-fabric.jar",
+      "size": 85102
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.2-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.2-fabric.jar",
+      "size": 85004
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.3-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.3-fabric.jar",
+      "size": 85009
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.4-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.4-fabric.jar",
+      "size": 84982
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.5-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.5-fabric.jar",
+      "size": 84980
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.6-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.6-fabric.jar",
+      "size": 84976
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.7-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.7-fabric.jar",
+      "size": 84974
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.8-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.8-fabric.jar",
+      "size": 84975
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.21.9-fabric.jar",
+      "name": "keybind-profiles-1.2.1+1.21.9-fabric.jar",
+      "size": 85130
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.3.1-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.3.1-ornithe.jar",
+      "size": 86792
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.3.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.3.2-ornithe.jar",
+      "size": 86792
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.4.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.4.2-ornithe.jar",
+      "size": 86812
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.4.4-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.4.4-ornithe.jar",
+      "size": 86812
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.4.5-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.4.5-ornithe.jar",
+      "size": 86812
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.4.6-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.4.6-ornithe.jar",
+      "size": 86812
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.4.7-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.4.7-ornithe.jar",
+      "size": 86812
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.5.1-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.5.1-ornithe.jar",
+      "size": 86795
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.5.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.5.2-ornithe.jar",
+      "size": 86795
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.6.1-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.6.1-ornithe.jar",
+      "size": 86768
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.6.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.6.2-ornithe.jar",
+      "size": 86768
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.6.4-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.6.4-ornithe.jar",
+      "size": 86768
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.7.10-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.7.10-ornithe.jar",
+      "size": 86728
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.7.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.7.2-ornithe.jar",
+      "size": 86728
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.7.3-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.7.3-ornithe.jar",
+      "size": 86728
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.7.4-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.7.4-ornithe.jar",
+      "size": 86728
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.7.5-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.7.5-ornithe.jar",
+      "size": 86728
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.7.6-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.7.6-ornithe.jar",
+      "size": 86728
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.7.7-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.7.7-ornithe.jar",
+      "size": 86728
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.7.8-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.7.8-ornithe.jar",
+      "size": 86728
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.7.9-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.7.9-ornithe.jar",
+      "size": 86728
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.8-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.8-ornithe.jar",
+      "size": 86738
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.8.1-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.8.1-ornithe.jar",
+      "size": 86738
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.8.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.8.2-ornithe.jar",
+      "size": 86738
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.8.3-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.8.3-ornithe.jar",
+      "size": 86738
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.8.4-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.8.4-ornithe.jar",
+      "size": 86738
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.8.5-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.8.5-ornithe.jar",
+      "size": 86738
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.8.6-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.8.6-ornithe.jar",
+      "size": 86738
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.8.7-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.8.7-ornithe.jar",
+      "size": 86738
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.8.8-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.8.8-ornithe.jar",
+      "size": 86738
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.8.9-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.8.9-ornithe.jar",
+      "size": 86738
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.9-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.9-ornithe.jar",
+      "size": 86645
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.9.1-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.9.1-ornithe.jar",
+      "size": 86645
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.9.2-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.9.2-ornithe.jar",
+      "size": 86645
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.9.3-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.9.3-ornithe.jar",
+      "size": 86645
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B1.9.4-ornithe.jar",
+      "name": "keybind-profiles-1.2.1+1.9.4-ornithe.jar",
+      "size": 86645
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B26.1-fabric.jar",
+      "name": "keybind-profiles-1.2.1+26.1-fabric.jar",
+      "size": 84872
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B26.1.1-fabric.jar",
+      "name": "keybind-profiles-1.2.1+26.1.1-fabric.jar",
+      "size": 84880
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B26.1.2-fabric.jar",
+      "name": "keybind-profiles-1.2.1+26.1.2-fabric.jar",
+      "size": 84883
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B26.2-fabric.jar",
+      "name": "keybind-profiles-1.2.1+26.2-fabric.jar",
+      "size": 84893
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B26.3-fabric.jar",
+      "name": "keybind-profiles-1.2.1+26.3-fabric.jar",
+      "size": 84819
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/keybind-profiles-1.2.1%2B26.4-fabric.jar",
+      "name": "keybind-profiles-1.2.1+26.4-fabric.jar",
+      "size": 84824
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.10-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.10-ornithe.jar",
+      "size": 96589
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.10.1-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.10.1-ornithe.jar",
+      "size": 96589
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.10.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.10.2-ornithe.jar",
+      "size": 96589
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.11-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.11-ornithe.jar",
+      "size": 96588
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.11.1-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.11.1-ornithe.jar",
+      "size": 96588
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.11.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.11.2-ornithe.jar",
+      "size": 96588
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.12-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.12-ornithe.jar",
+      "size": 96894
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.12.1-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.12.1-ornithe.jar",
+      "size": 96894
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.12.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.12.2-ornithe.jar",
+      "size": 96894
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.13-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.13-ornithe.jar",
+      "size": 94934
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.13.1-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.13.1-ornithe.jar",
+      "size": 94949
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.13.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.13.2-ornithe.jar",
+      "size": 94949
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.14-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.14-fabric.jar",
+      "size": 94090
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.14.1-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.14.1-fabric.jar",
+      "size": 94090
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.14.2-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.14.2-fabric.jar",
+      "size": 94090
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.14.3-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.14.3-fabric.jar",
+      "size": 94090
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.14.4-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.14.4-fabric.jar",
+      "size": 94090
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.15-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.15-fabric.jar",
+      "size": 94074
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.15.1-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.15.1-fabric.jar",
+      "size": 94080
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.15.2-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.15.2-fabric.jar",
+      "size": 94086
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.16-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.16-fabric.jar",
+      "size": 94136
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.16.1-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.16.1-fabric.jar",
+      "size": 94139
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.16.2-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.16.2-fabric.jar",
+      "size": 94148
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.16.3-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.16.3-fabric.jar",
+      "size": 94143
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.16.4-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.16.4-fabric.jar",
+      "size": 94146
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.16.5-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.16.5-fabric.jar",
+      "size": 94146
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.17-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.17-fabric.jar",
+      "size": 95092
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.17.1-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.17.1-fabric.jar",
+      "size": 95096
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.18-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.18-fabric.jar",
+      "size": 95110
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.18.1-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.18.1-fabric.jar",
+      "size": 95111
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.18.2-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.18.2-fabric.jar",
+      "size": 95124
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.19-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.19-fabric.jar",
+      "size": 95112
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.19.1-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.19.1-fabric.jar",
+      "size": 95112
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.19.2-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.19.2-fabric.jar",
+      "size": 95120
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.19.3-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.19.3-fabric.jar",
+      "size": 95255
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.19.4-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.19.4-fabric.jar",
+      "size": 95292
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.20-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.20-fabric.jar",
+      "size": 95266
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.20.1-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.20.1-fabric.jar",
+      "size": 95267
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.20.2-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.20.2-fabric.jar",
+      "size": 95330
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.20.3-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.20.3-fabric.jar",
+      "size": 95333
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.20.4-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.20.4-fabric.jar",
+      "size": 95337
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.20.5-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.20.5-fabric.jar",
+      "size": 95303
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.20.6-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.20.6-fabric.jar",
+      "size": 95304
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21-fabric.jar",
+      "size": 95291
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.1-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.1-fabric.jar",
+      "size": 95298
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.10-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.10-fabric.jar",
+      "size": 95444
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.11-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.11-fabric.jar",
+      "size": 95416
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.2-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.2-fabric.jar",
+      "size": 95299
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.3-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.3-fabric.jar",
+      "size": 95305
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.4-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.4-fabric.jar",
+      "size": 95277
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.5-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.5-fabric.jar",
+      "size": 95275
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.6-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.6-fabric.jar",
+      "size": 95271
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.7-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.7-fabric.jar",
+      "size": 95269
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.8-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.8-fabric.jar",
+      "size": 95270
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.21.9-fabric.jar",
+      "name": "multi-keybinds-1.2.1+1.21.9-fabric.jar",
+      "size": 95439
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.3.1-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.3.1-ornithe.jar",
+      "size": 96701
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.3.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.3.2-ornithe.jar",
+      "size": 96701
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.4.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.4.2-ornithe.jar",
+      "size": 96722
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.4.4-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.4.4-ornithe.jar",
+      "size": 96722
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.4.5-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.4.5-ornithe.jar",
+      "size": 96722
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.4.6-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.4.6-ornithe.jar",
+      "size": 96722
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.4.7-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.4.7-ornithe.jar",
+      "size": 96722
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.5.1-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.5.1-ornithe.jar",
+      "size": 96705
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.5.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.5.2-ornithe.jar",
+      "size": 96705
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.6.1-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.6.1-ornithe.jar",
+      "size": 96677
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.6.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.6.2-ornithe.jar",
+      "size": 96677
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.6.4-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.6.4-ornithe.jar",
+      "size": 96677
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.7.10-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.7.10-ornithe.jar",
+      "size": 96634
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.7.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.7.2-ornithe.jar",
+      "size": 96634
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.7.3-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.7.3-ornithe.jar",
+      "size": 96634
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.7.4-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.7.4-ornithe.jar",
+      "size": 96634
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.7.5-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.7.5-ornithe.jar",
+      "size": 96634
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.7.6-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.7.6-ornithe.jar",
+      "size": 96634
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.7.7-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.7.7-ornithe.jar",
+      "size": 96634
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.7.8-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.7.8-ornithe.jar",
+      "size": 96634
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.7.9-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.7.9-ornithe.jar",
+      "size": 96634
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.8-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.8-ornithe.jar",
+      "size": 96644
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.8.1-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.8.1-ornithe.jar",
+      "size": 96644
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.8.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.8.2-ornithe.jar",
+      "size": 96644
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.8.3-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.8.3-ornithe.jar",
+      "size": 96644
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.8.4-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.8.4-ornithe.jar",
+      "size": 96644
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.8.5-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.8.5-ornithe.jar",
+      "size": 96644
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.8.6-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.8.6-ornithe.jar",
+      "size": 96644
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.8.7-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.8.7-ornithe.jar",
+      "size": 96644
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.8.8-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.8.8-ornithe.jar",
+      "size": 96644
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.8.9-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.8.9-ornithe.jar",
+      "size": 96644
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.9-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.9-ornithe.jar",
+      "size": 96602
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.9.1-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.9.1-ornithe.jar",
+      "size": 96602
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.9.2-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.9.2-ornithe.jar",
+      "size": 96602
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.9.3-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.9.3-ornithe.jar",
+      "size": 96602
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B1.9.4-ornithe.jar",
+      "name": "multi-keybinds-1.2.1+1.9.4-ornithe.jar",
+      "size": 96602
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B26.1-fabric.jar",
+      "name": "multi-keybinds-1.2.1+26.1-fabric.jar",
+      "size": 95138
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B26.1.1-fabric.jar",
+      "name": "multi-keybinds-1.2.1+26.1.1-fabric.jar",
+      "size": 95147
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B26.1.2-fabric.jar",
+      "name": "multi-keybinds-1.2.1+26.1.2-fabric.jar",
+      "size": 95150
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B26.2-fabric.jar",
+      "name": "multi-keybinds-1.2.1+26.2-fabric.jar",
+      "size": 95241
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B26.3-fabric.jar",
+      "name": "multi-keybinds-1.2.1+26.3-fabric.jar",
+      "size": 95167
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/multi-keybinds/releases/download/v1.2.1/multi-keybinds-1.2.1%2B26.4-fabric.jar",
+      "name": "multi-keybinds-1.2.1+26.4-fabric.jar",
+      "size": 95171
+     }
+    ],
+    "tag_name": "v1.2.1"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "builds_json": {
+    "builds": [
+     {
+      "files": [
+       {
+        "name": "no-spam-1.0.3+26.4-fabric.jar",
+        "sha512": "71d560cb8ba7db435dd471462524c0fe895b5118b7ad976b75faae0df88e6d618f51ec2a41e8e1bf740bbcf0321ea04c0cf21d9886463a4b7785bfe9cd121551"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.4",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "no-spam-1.0.3+26.3-fabric.jar",
+        "sha512": "949fc888e7a7a540a0509a7e627e427fb161b261024adb5e38194d4d6925400c080ceedd58de0325b997371aea2f97b12c2b4dcf3cf19e3fea6a952910739710"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.3",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "no-spam-1.0.3+26.2-fabric.jar",
+        "sha512": "481a72b4976f6ad30ae2e06ba3e23fcc0a4f80a63608bf6923a2e08c678f4e8b05e4a222635dd131360481d611d58e7a8092eff4202e8222d04a91a76ebb1014"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.2",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "no-spam-1.0.3+26.1.2-fabric.jar",
+        "sha512": "3ec4b281ab33c4c30bef47e7a20488e2609475a28e2fa465be87e6619918e0e0e178042cff34659bfb41f4c7429cd4b31bf04def050955bb27f76c33344c33e6"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.2",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "no-spam-1.0.3+26.1.1-fabric.jar",
+        "sha512": "72cd97e38d3c82246c13e7bb65ccfca60fe5e63e0643fd30a0c301d3219c5092a15ebcc65bffc56599ab0261765e1479135f1aba494b823147fc51e00ab5147e"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.1",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "no-spam-1.0.3+26.1-fabric.jar",
+        "sha512": "12e2bb77e36223edaf265fd31b0eea4da39098e633ea6164c78a52fcfe0430f62e28155ab1a13584ab0998861a6aeeaa56ad5b0f5ae58301bcdf9df27c585d94"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "no-spam-1.0.3+1.21.11-fabric.jar",
+        "sha512": "128eae9f34de3c4ee4bf4aa25a043c51eb605207c02d7caeca66c6fd5233f1a5e8369829c58857bf9627c6203b1eb990e4f4be85d5b57b6b09a6f80c938b4865"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.11",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     }
+    ],
+    "mod_version": "1.0.3"
+   },
+   "builds_tag": "v1.0.3",
+   "cover_url": null,
+   "description": "",
+   "full_name": "MCOperatingSystem/no-spam",
+   "html_url": "https://github.com/MCOperatingSystem/no-spam",
+   "manifest": null,
+   "mod": true,
+   "name": "no-spam",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/no-spam/releases/download/v1.0.3/builds.json",
+      "name": "builds.json",
+      "size": 2651
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/no-spam/releases/download/v1.0.3/no-spam-1.0.3%2B1.21.11-fabric.jar",
+      "name": "no-spam-1.0.3+1.21.11-fabric.jar",
+      "size": 55316
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/no-spam/releases/download/v1.0.3/no-spam-1.0.3%2B26.1-fabric.jar",
+      "name": "no-spam-1.0.3+26.1-fabric.jar",
+      "size": 53935
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/no-spam/releases/download/v1.0.3/no-spam-1.0.3%2B26.1.1-fabric.jar",
+      "name": "no-spam-1.0.3+26.1.1-fabric.jar",
+      "size": 53937
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/no-spam/releases/download/v1.0.3/no-spam-1.0.3%2B26.1.2-fabric.jar",
+      "name": "no-spam-1.0.3+26.1.2-fabric.jar",
+      "size": 53940
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/no-spam/releases/download/v1.0.3/no-spam-1.0.3%2B26.2-fabric.jar",
+      "name": "no-spam-1.0.3+26.2-fabric.jar",
+      "size": 54010
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/no-spam/releases/download/v1.0.3/no-spam-1.0.3%2B26.3-fabric.jar",
+      "name": "no-spam-1.0.3+26.3-fabric.jar",
+      "size": 54015
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/no-spam/releases/download/v1.0.3/no-spam-1.0.3%2B26.4-fabric.jar",
+      "name": "no-spam-1.0.3+26.4-fabric.jar",
+      "size": 54027
+     }
+    ],
+    "tag_name": "v1.0.3"
+   },
+   "source": null,
+   "topics": []
+  },
+  {
+   "builds_json": {
+    "builds": [
+     {
+      "files": [
+       {
+        "name": "hires-screenshots-1.1.1+26.4-fabric.jar",
+        "sha512": "f856a14a496c61a602ad0b1d9c6ed60629557e30d433f2d995ce4d85cd5e5ea6b645304ee9efef6b98a29c7a3dfbd8612b1f114a203e3e22c200228348e0a19b"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.4",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "hires-screenshots-1.1.1+26.3-fabric.jar",
+        "sha512": "512676a40b16edc844c2cd3a599a3dc6d0c3c59391a50fe6fb9240ed228f4631398b479f9e518fa7ed9eb823f64b67c9de1cfa9f761a0d522699349b10ecb0ae"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.3",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "hires-screenshots-1.1.1+26.2-fabric.jar",
+        "sha512": "52343859c5a7d82063067c77155ef3d916f9a42f39a3827f9c0f29438ee5f26b44dfb813ad0547f3b9fc11c02ddf8bba8a3924410b5d99ed0c2411612e3db481"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.2",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "hires-screenshots-1.1.1+26.1.2-fabric.jar",
+        "sha512": "eff86bc45849dedd7e09235a8b9efd8a9fc76d57a0f251351e4d5474363db98eece3d5773d94c78a3568bfce784cdb9f7e5ba0d8c76ce6d040f600e7f307a925"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.2",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "hires-screenshots-1.1.1+26.1.1-fabric.jar",
+        "sha512": "295334f6d449f89aec29161d4e40864d7c1e7afe341d53a9d5031b87e89ef50bee5a3b0ef5d330bc731ffc144e97ba76a7df36990e5f97670694c94080e06021"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1.1",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "hires-screenshots-1.1.1+26.1-fabric.jar",
+        "sha512": "879b2f0638caf355341a81ad07909fc6420abeb353b3f864183e1ed7950aca4cabcbe0e3f3c769190a8b817076f021242c082a0eec56a98ba6e511f8025c27e1"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "26.1",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     },
+     {
+      "files": [
+       {
+        "name": "hires-screenshots-1.1.1+1.21.11-fabric.jar",
+        "sha512": "4420b8549ce5137937d21fec328f001bd50e77135147702459ebe014c68b3898ae3b99f4e357a1bad5f07d2bd09f613c5aa567a2ff7919cbf5bda4d0a4d3a6c6"
+       }
+      ],
+      "loader": "fabric",
+      "minecraft": "1.21.11",
+      "modrinth_requires": [
+       "P7dR8mSH"
+      ]
+     }
+    ],
+    "mod_version": "1.1.1"
+   },
+   "builds_tag": "v1.1.1",
+   "cover_url": null,
+   "description": "",
+   "full_name": "MCOperatingSystem/Screenshot-size",
+   "html_url": "https://github.com/MCOperatingSystem/Screenshot-size",
+   "manifest": null,
+   "mod": true,
+   "name": "Screenshot-size",
+   "release": {
+    "assets": [
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Screenshot-size/releases/download/v1.1.1/builds.json",
+      "name": "builds.json",
+      "size": 2721
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Screenshot-size/releases/download/v1.1.1/hires-screenshots-1.1.1%2B1.21.11-fabric.jar",
+      "name": "hires-screenshots-1.1.1+1.21.11-fabric.jar",
+      "size": 28410
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Screenshot-size/releases/download/v1.1.1/hires-screenshots-1.1.1%2B26.1-fabric.jar",
+      "name": "hires-screenshots-1.1.1+26.1-fabric.jar",
+      "size": 28011
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Screenshot-size/releases/download/v1.1.1/hires-screenshots-1.1.1%2B26.1.1-fabric.jar",
+      "name": "hires-screenshots-1.1.1+26.1.1-fabric.jar",
+      "size": 28016
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Screenshot-size/releases/download/v1.1.1/hires-screenshots-1.1.1%2B26.1.2-fabric.jar",
+      "name": "hires-screenshots-1.1.1+26.1.2-fabric.jar",
+      "size": 28018
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Screenshot-size/releases/download/v1.1.1/hires-screenshots-1.1.1%2B26.2-fabric.jar",
+      "name": "hires-screenshots-1.1.1+26.2-fabric.jar",
+      "size": 28043
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Screenshot-size/releases/download/v1.1.1/hires-screenshots-1.1.1%2B26.3-fabric.jar",
+      "name": "hires-screenshots-1.1.1+26.3-fabric.jar",
+      "size": 28067
+     },
+     {
+      "browser_download_url": "https://github.com/MCOperatingSystem/Screenshot-size/releases/download/v1.1.1/hires-screenshots-1.1.1%2B26.4-fabric.jar",
+      "name": "hires-screenshots-1.1.1+26.4-fabric.jar",
+      "size": 28103
+     }
+    ],
+    "tag_name": "v1.1.1"
+   },
+   "source": null,
+   "topics": []
+  }
+ ],
+ "org": "MCOperatingSystem",
+ "store": {
+  "assets": [
+   {
+    "browser_download_url": "https://github.com/Kinggregv2/MCOS-store/releases/download/v0.1.26/mcos-store-0.1.26-1-any.pkg.tar.zst",
+    "name": "mcos-store-0.1.26-1-any.pkg.tar.zst",
+    "size": 67962
+   },
+   {
+    "browser_download_url": "https://github.com/Kinggregv2/MCOS-store/releases/download/v0.1.26/mcos-store-0.1.26-1.fc45.noarch.rpm",
+    "name": "mcos-store-0.1.26-1.fc45.noarch.rpm",
+    "size": 66894
+   },
+   {
+    "browser_download_url": "https://github.com/Kinggregv2/MCOS-store/releases/download/v0.1.26/mcos-store_0.1.26-1_all.deb",
+    "name": "mcos-store_0.1.26-1_all.deb",
+    "size": 56108
+   }
+  ],
+  "tag_name": "v0.1.26"
+ },
+ "version": 1
+}
