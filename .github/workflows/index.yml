@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # to start the next run (see "Keep watching")
 
 concurrency:
   group: app-list
@@ -51,3 +52,12 @@ jobs:
             fi
             [ -n "$new" ] && etag="$new"
           done
+      # GitHub's schedule can skip hours at a time (none ran from 06:53 to 11:59 on Dec 20, so four new mods
+      # stayed out of the launcher), so when the watch ends, the job starts the next run itself. Runs started with
+      # GITHUB_TOKEN by workflow_dispatch do start; the concurrency group keeps it to one at a time. The schedule
+      # stays as a restart in case this chain ever breaks.
+      - name: Keep watching
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run index.yml --repo "$GITHUB_REPOSITORY" --ref main
