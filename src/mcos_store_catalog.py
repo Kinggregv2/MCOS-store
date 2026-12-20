@@ -25,6 +25,7 @@ No Qt in here, so it can be tested on its own.
 import hashlib
 import errno
 import json
+import sys
 import os
 import re
 import shutil
@@ -704,6 +705,7 @@ def build_index(progress=None):
     """The app list file's contents (made by the scheduled job, signed in with its token)."""
     items = []
     repos = org_repos()
+    print(f"{len(repos)} repositories: " + ", ".join(r.get("name", "?") for r in repos), file=sys.stderr)
     for i, repo in enumerate(repos):
         if progress:
             progress(i, len(repos))
@@ -711,10 +713,13 @@ def build_index(progress=None):
             item = gather(repo, check_tag=False, keep_store_hidden=True)
         except StoreError:
             raise
-        except Exception:  # one odd repository mustn't hide the others
+        except Exception as err:  # one odd repository mustn't hide the others
+            print(f"skipped {repo.get('name')}: {err!r}", file=sys.stderr)
             continue
         if item:
             items.append(item)
+        else:
+            print(f"not listed: {repo.get('name')}", file=sys.stderr)
     items.sort(key=lambda it: it["name"].lower())
     # (mods in a list of their own: stores from before the Mods tab only read "apps";
     # "launcher_mods" are the mods left out of the store, which only the MCOS launcher reads)
