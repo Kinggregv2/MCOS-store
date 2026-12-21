@@ -1035,14 +1035,16 @@ def download(app, progress=None):
         os.makedirs(folder, exist_ok=True)
         with urllib.request.urlopen(req, timeout=60) as r, open(target + ".part", "wb") as f:
             total = int(r.headers.get("Content-Length") or asset.get("size") or 0)
-            done = 0
+            done, shown = 0, 0.0
             while True:
                 block = r.read(1 << 16)
                 if not block:
                     break
                 f.write(block)
                 done += len(block)
-                if progress:
+                now = time.monotonic()
+                if progress and (now - shown >= 0.1 or done == total):  # ~10 updates a second is plenty
+                    shown = now
                     progress(done, total)
     except urllib.error.HTTPError as err:
         raise StoreError(f"The download didn't work (GitHub answered {err.code}). Try again in a few minutes.") from err
