@@ -11,6 +11,7 @@
 # downloaded from GitHub.
 
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -60,6 +61,32 @@ def human_size(size):
     if size >= 1e3:
         return f"{size / 1e3:.0f} KB"
     return f"{int(size)} bytes"
+
+
+def launch_app(desktop):
+    """Opens an app in its own systemd scope, like the app menu does. Started straight from
+    the store it would stay in the store's group, and the task manager would count the
+    app's CPU and memory as the MCOS Store's."""
+    name = os.path.basename(desktop)
+    if name.endswith(".desktop"):
+        name = name[:-8]
+    safe = "".join(ch if ch.isalnum() or ch in "_." else "_" for ch in name) or "app"
+    unit = f"app-{safe}-{int(time.time() * 1000)}.scope"
+    if shutil.which("systemd-run"):
+        try:
+            proc = subprocess.Popen(["systemd-run", "--user", "--scope", "--quiet", "--collect",
+                                     "--slice=app.slice", f"--unit={unit}", "gio", "launch", desktop],
+                                    start_new_session=True, stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                if proc.wait(timeout=2) != 0:
+                    raise OSError("systemd-run failed")
+            except subprocess.TimeoutExpired:
+                pass  # still running: the scope is up (gio usually ends right away)
+            return
+        except OSError:
+            pass
+    subprocess.Popen(["gio", "launch", desktop], start_new_session=True)
 
 
 def background(fn, *args):
@@ -236,7 +263,7 @@ class Card(QFrame):
             QDesktopServices.openUrl(QUrl(self.app["link"]))
         elif self.state == "installed":
             for desktop in catalog.launchers(self.app["package"])[:1]:
-                subprocess.Popen(["gio", "launch", desktop], start_new_session=True)
+                launch_app(desktop)
 
     def matches(self, text):
         text = text.lower()
