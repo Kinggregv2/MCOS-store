@@ -63,6 +63,29 @@ class Assets(unittest.TestCase):
             self.assertEqual(c.pick_package([asset("tool_2.1_all.deb")], "deb")[1:], ("tool", "2.1"))
             self.assertEqual(c.pick_package([asset("tool-2.1-3-any.pkg.tar.zst")], "pacman")[1:], ("tool", "2.1-3"))
 
+    def test_arm(self):
+        assets = [asset("app-1.0-1.x86_64.rpm"), asset("app-1.0-1.aarch64.rpm"), asset("app-1.0-1.armv7hl.rpm"),
+                  asset("app_1.0-1_amd64.deb"), asset("app_1.0-1_arm64.deb"),
+                  asset("app-1.0-1-x86_64.pkg.tar.zst"), asset("app-1.0-1-aarch64.pkg.tar.zst")]
+        for order in (assets, assets[::-1]):
+            for arch, names in (
+                    ("aarch64", {"rpm": "app-1.0-1.aarch64.rpm", "deb": "app_1.0-1_arm64.deb",
+                                 "pacman": "app-1.0-1-aarch64.pkg.tar.zst"}),
+                    ("x86_64", {"rpm": "app-1.0-1.x86_64.rpm", "deb": "app_1.0-1_amd64.deb",
+                                "pacman": "app-1.0-1-x86_64.pkg.tar.zst"})):
+                with mock.patch.object(c, "ARCH", arch):
+                    for system, name in names.items():
+                        self.assertEqual(c.pick_package(order, system)[0]["name"], name)
+
+    def test_other_kind(self):
+        with mock.patch.object(c, "ARCH", "aarch64"), mock.patch.object(c, "SYSTEM", "rpm"):
+            self.assertEqual(c.other_kind([asset("app-1.0-1.x86_64.rpm")]), "Intel/AMD")
+            self.assertIsNone(c.other_kind([asset("app-1.0-1.noarch.rpm")]))
+            self.assertIsNone(c.other_kind([asset("app_1.0-1_amd64.deb")]))
+            item = {"name": "App", "full_name": "MCOperatingSystem/App",
+                    "release": {"tag_name": "v1", "assets": [asset("app-1.0-1.x86_64.rpm")]}}
+            self.assertEqual(c.other_computer(c.assemble(item)), "Intel/AMD")
+
     def test_mod(self):
         jar = {"assets": [asset("mod-1.0+1.21-fabric.jar")]}
         self.assertTrue(c.is_mod({}, jar))

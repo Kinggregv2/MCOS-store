@@ -197,7 +197,8 @@ class Card(QFrame):
         where = f" · from {maker}'s website" if outside and self.state != "link" else ""
         if self.state == "unavailable":
             self.main.setText("Not released yet" if not self.app["tag"] else "Not for this computer")
-            self.note.setText("")
+            kind = catalog.other_computer(self.app)
+            self.note.setText(f"Only made for {kind} computers so far." if kind else "")
         elif self.state == "link":
             self.main.setText(f"Get it from {maker}")
             self.main.setToolTip(self.app["link"])
@@ -359,7 +360,8 @@ class BuildDialog(QDialog):
             return self.fail(f"The code couldn't be downloaded: {error}")
         self.step("Building… (this can take a while)")
         out = os.path.join(catalog.build_folder(self.app), "out")
-        env = {"MCOS_SYSTEM": catalog.SYSTEM, "MCOS_OUT": out, "MCOS_VERSION": catalog.build_version(self.app)}
+        env = {"MCOS_SYSTEM": catalog.SYSTEM, "MCOS_OUT": out, "MCOS_VERSION": catalog.build_version(self.app),
+               "PKGEXT": ".pkg.tar.zst"}  # (Arch Linux ARM's makepkg makes .xz by default; the builds look for .zst)
         self.log.appendPlainText(f"$ {self.recipe['build']}   (version {env['MCOS_VERSION']})")
         self.run(["bash", "-c", self.recipe["build"]], self.built, cwd=folder, env=env)
 
