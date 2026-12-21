@@ -6,6 +6,7 @@ root=$(mktemp -d)
 chmod 755 "$root"
 install -Dm755 src/mcos-store "$root/usr/bin/mcos-store"
 install -Dm755 src/mcos-store-helper "$root/usr/libexec/mcos-store-helper"
+install -Dm755 src/mcos-store-autoupdate "$root/usr/libexec/mcos-store-autoupdate"
 install -Dm644 -t "$root/usr/share/mcos-store" src/mcos_store_catalog.py src/mcos_store_github.py
 echo deb > "$root/usr/share/mcos-store/system"
 install -Dm755 src/mcos-store-check "$root/usr/share/mcos-store/mcos-store-check"
