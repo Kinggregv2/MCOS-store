@@ -14,6 +14,7 @@ package() {
     local src=${MCOS_STORE_SRC:-$startdir/../..}
     install -Dm755 "$src/src/mcos-store" "$pkgdir/usr/bin/mcos-store"
     install -Dm755 "$src/src/mcos-store-helper" "$pkgdir/usr/lib/mcos-store/mcos-store-helper"
+    install -Dm755 "$src/src/mcos-store-autoupdate" "$pkgdir/usr/lib/mcos-store/mcos-store-autoupdate"
     install -Dm644 -t "$pkgdir/usr/share/mcos-store" "$src/src/mcos_store_catalog.py" "$src/src/mcos_store_github.py"
     echo pacman > "$pkgdir/usr/share/mcos-store/system"
     install -Dm755 "$src/src/mcos-store-check" "$pkgdir/usr/share/mcos-store/mcos-store-check"
@@ -22,7 +23,7 @@ package() {
     ln -s ../mcos-store-check.timer "$pkgdir/usr/lib/systemd/user/timers.target.wants/mcos-store-check.timer"
     install -Dm644 "$src/data/no-cover.png" "$pkgdir/usr/share/mcos-store/no-cover.png"
     install -Dm644 "$src/data/mcos-store.desktop" "$pkgdir/usr/share/applications/mcos-store.desktop"
-    sed 's|/usr/libexec/mcos-store-helper|/usr/lib/mcos-store/mcos-store-helper|' "$src/data/org.mcos.store.policy" |
+    sed 's|/usr/libexec/|/usr/lib/mcos-store/|' "$src/data/org.mcos.store.policy" |
         install -Dm644 /dev/stdin "$pkgdir/usr/share/polkit-1/actions/org.mcos.store.policy"
     install -Dm644 "$src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

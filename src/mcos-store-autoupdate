@@ -1,0 +1,58 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+# MCOS Store: installs the updates of apps that are already installed, run as root through
+# pkexec by mcos-store-check (polkit action org.mcos.store.autoupdate, no password).
+# It takes no arguments on purpose: it only ever updates installed MCOS Store apps (and the
+# store) to their newest release from GitHub, so it can't be used to install anything else.
+# Prints one line per app: "updated NAME" or "failed NAME".
+
+import fcntl
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/share/mcos-store")
+os.environ["XDG_CACHE_HOME"] = "/var/cache"  # root's own folders, never the caller's
+os.environ["XDG_DATA_HOME"] = "/var/lib"
+import mcos_store_catalog as catalog  # noqa: E402
+
+HELPER = next((p for p in ("/usr/libexec/mcos-store-helper", "/usr/lib/mcos-store/mcos-store-helper")
+               if os.path.exists(p)), "/usr/libexec/mcos-store-helper")
+
+
+def main():
+    if os.geteuid() != 0:
+        print("run through pkexec", file=sys.stderr)
+        return 2
+    os.makedirs("/run/mcos-store", exist_ok=True)
+    lock = open("/run/mcos-store/autoupdate.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return 0  # another user's check is already doing it
+    try:
+        apps, store_app = catalog.catalog(with_store=True)
+    except Exception:
+        return 1
+    ready = [a for a in apps if catalog.state(a) == "update"]
+    if store_app and catalog.state(store_app) == "update":
+        ready.append(store_app)  # last: the rest still finish if the new store changes something
+    failed = False
+    for app in ready:
+        try:
+            path = catalog.download(app)
+            ok = subprocess.run([HELPER, "install", path], stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                timeout=3600).returncode == 0
+        except Exception:
+            ok = False
+        if ok and catalog.state(app) == "installed":
+            print("updated", app["name"], flush=True)
+        else:
+            failed = True
+            print("failed", app["name"], flush=True)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

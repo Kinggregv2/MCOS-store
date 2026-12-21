@@ -857,6 +857,19 @@ def _load_json(name):
         return None
 
 
+def auto_update():
+    """Whether the hourly check installs updates by itself (on unless the player turned it off)."""
+    data = _load_json("settings.json")
+    return not isinstance(data, dict) or data.get("auto_update", True) is not False
+
+
+def set_auto_update(on):
+    data = _load_json("settings.json")
+    data = data if isinstance(data, dict) else {}
+    data["auto_update"] = bool(on)
+    _save_json("settings.json", data)
+
+
 def save_list(apps, store_app, mods=None):
     if mods is None:  # (keep the saved mods)
         mods = (_load_json("apps.json") or {}).get("mods") or []

@@ -92,6 +92,11 @@ maker's website.
 
 On MC OS, installed apps are also kept up to date by MC-OS Update.
 
+"Update apps automatically" (on by default) lets the hourly check (`mcos-store-check.timer`) install
+new versions of installed apps by itself, without a password, through `mcos-store-autoupdate`
+(polkit action `org.mcos.store.autoupdate`). It takes no arguments and only ever updates apps that
+are already installed to their newest release, so it can't install anything new.
+
 ## Signing in and bug reports
 
 A player can sign in to GitHub in the store (or open GitHub's page to make an account),

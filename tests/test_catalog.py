@@ -483,3 +483,16 @@ class ModIndex(unittest.TestCase):
         item = {"name": "a", "full_name": "O/a", "release": self.release("v2"), "builds_json": {"builds": []},
                 "builds_tag": "v1"}
         self.assertIsNone(c.assemble_mod(item)["builds_json"])
+
+
+class AutoUpdate(unittest.TestCase):
+    def test_on_by_default_and_saved(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(c, "DATA", d):
+            self.assertTrue(c.auto_update())
+            c.set_auto_update(False)
+            self.assertFalse(c.auto_update())
+            c.set_auto_update(True)
+            self.assertTrue(c.auto_update())
+            with open(os.path.join(d, "settings.json"), "w") as f:
+                f.write("not json")
+            self.assertTrue(c.auto_update())
