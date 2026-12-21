@@ -1,0 +1,38 @@
+# Every store app on an ARM computer: installs what the store would pick there, and checks
+# the programs in it are ARM ones.
+name: Apps on ARM
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 4 * * *"
+  pull_request:
+    paths:
+      - src/mcos_store_catalog.py
+      - tools/test-install.py
+      - .github/workflows/arm.yml
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install every app on ARM ${{ matrix.system }}
+    runs-on: ubuntu-24.04-arm
+    container: ${{ matrix.image }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: fedora
+            image: fedora:latest
+          - system: debian
+            image: debian:stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          if command -v dnf; then dnf -y -q install python3; else apt-get -qq update && apt-get -qq install -y python3 ca-certificates; fi
+      - name: Install them all
+        run: python3 tools/test-install.py

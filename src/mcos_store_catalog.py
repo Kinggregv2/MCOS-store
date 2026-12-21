@@ -420,6 +420,26 @@ def pick_package(assets, system=None, package=None):
     return best
 
 
+def other_kind(assets, package=None):
+    """When a release has this system's package, but only for another processor: which kind of
+    computer it is for ("ARM", "Intel/AMD"), else None."""
+    kinds = set()
+    for asset in assets or []:
+        m = PATTERNS[SYSTEM].match(asset.get("name", ""))
+        if m and (not package or m.group("name") == package):
+            if _arch_ok(m.group("arch")):
+                return None
+            for arch, kind in (("x86_64", "Intel/AMD"), ("aarch64", "ARM")):
+                if m.group("arch") in ARCH_ALIASES[arch]:
+                    kinds.add(kind)
+    return " and ".join(sorted(kinds)) or None
+
+
+def other_computer(app):
+    """Which kind of computer an app is for when it isn't for this one, or None."""
+    return app.get("other_computer")
+
+
 def package_names(assets):
     """Every package name in a release (any system), in the order first seen."""
     names = []
@@ -612,6 +632,8 @@ def assemble(item, package=None):
             asset, app["package"], app["version"] = picked
             app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"],
                             "size": asset.get("size", 0)}
+        else:
+            app["other_computer"] = other_kind(release.get("assets"), package)
     if package:
         return app
     data = item.get("manifest") if not app["asset"] else None

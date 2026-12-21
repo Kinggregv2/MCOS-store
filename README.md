@@ -15,7 +15,8 @@ Every repository of the MCOperatingSystem organization is one app:
 | Cover picture | a file named `cover image` in the repository's top folder: `cover image.png`, `.jpg`, `.jpeg` or `.webp` (`cover-image` and `cover_image` work too). Shown 16:9, cropped to the middle. Without one, the store shows `data/no-cover.png`. |
 | Install / Update | the package in the repository's newest release that fits the computer: `.rpm` on MC OS and Fedora, `.deb` on Debian and Ubuntu, `.pkg.tar.zst` on Arch |
 
-- Put one package of each kind in each release, named the usual way for its kind:
+- Put one package of each kind (and one per processor, unless it fits all: `x86_64`/`amd64` for
+  Intel/AMD, `aarch64`/`arm64` for ARM computers; the store picks its own) in each release, named the usual way for its kind:
   - Fedora / MC OS: `NAME-VERSION-RELEASE.ARCH.rpm`, e.g. `my-app-1.2.0-1.fc45.x86_64.rpm` (or `noarch`)
   - Debian / Ubuntu: `NAME_VERSION-REVISION_ARCH.deb`, e.g. `my-app_1.2.0-1_amd64.deb` (or `all`)
   - Arch: `NAME-VERSION-REL-ARCH.pkg.tar.zst`, e.g. `my-app-1.2.0-1-x86_64.pkg.tar.zst` (or `any`)
