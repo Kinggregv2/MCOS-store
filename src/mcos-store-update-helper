@@ -1,0 +1,48 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# MCOS Store update helper. Runs as root through pkexec (polkit action
+# org.mcos.store.update), started by mcos-store when an installed app has a newer release.
+#
+#   update URL    URL is the new release's package on GitHub:
+#                 https://github.com/MCOperatingSystem/REPO/releases/download/TAG/FILE
+#                 (or the MCOS Store's own releases). This helper downloads it itself, as
+#                 root, and installs it only if that app is already installed: so it can
+#                 only UPDATE store apps, from the store's own GitHub source. MC OS lets its
+#                 admin users run this without a password (MC OS's polkit rule); installing a
+#                 new app or removing one still goes through mcos-store-helper, which asks.
+set -uo pipefail
+export LANG=C.UTF-8
+
+url=${2:-}
+[[ ${1:-} == update && $# -eq 2 ]] || { echo "usage: $0 update URL" >&2; exit 2; }
+re='^https://github\.com/(MCOperatingSystem/[A-Za-z0-9._-]+|Kinggregv2/MCOS-store)/releases/download/[A-Za-z0-9._+-]+/[A-Za-z0-9._+-]+\.(rpm|deb|pkg\.tar\.(zst|xz|gz))$'
+shopt -s nocasematch
+[[ $url =~ $re ]] || { echo "not an MCOS Store release package: $url"; exit 2; }
+
+shopt -u nocasematch
+main=
+for p in "$(dirname -- "$(readlink -f -- "$0")")/mcos-store-helper" /usr/libexec/mcos-store-helper /usr/lib/mcos-store/mcos-store-helper; do
+    [[ -x $p ]] && { main=$p; break; }
+done
+[[ -n $main ]] || { echo "mcos-store-helper is missing"; exit 1; }
+
+dir=$(mktemp -d) || exit 1
+chmod 755 "$dir"
+trap 'rm -rf -- "$dir"' EXIT
+file="$dir/${url##*/}"
+echo "## Downloading…"
+curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$file" -- "$url" ||
+    { echo "The update couldn't be downloaded."; exit 1; }
+chmod 644 "$file"
+
+# the package inside, and is it installed already?
+case $file in
+    *.rpm) name=$(rpm -qp --qf '%{NAME}' -- "$file" 2>/dev/null); have() { rpm -q -- "$1" >/dev/null 2>&1; } ;;
+    *.deb) name=$(dpkg-deb -f -- "$file" Package 2>/dev/null)
+           have() { dpkg-query -W -f '${db:Status-Abbrev}' -- "$1" 2>/dev/null | grep -q '^ii'; } ;;
+    *) name=$(pacman -Qp -- "$file" 2>/dev/null | cut -d' ' -f1); have() { pacman -Q -- "$1" >/dev/null 2>&1; } ;;
+esac
+[[ -n ${name:-} ]] || { echo "the file isn't a readable package"; exit 1; }
+have "$name" || { echo "$name isn't installed, so this isn't an update"; exit 3; }
+
+exec "$main" install "$file"

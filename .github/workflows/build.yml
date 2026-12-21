@@ -56,6 +56,7 @@ jobs:
       - name: Test
         run: |
           bash -n src/mcos-store-helper
+          bash -n src/mcos-store-update-helper
           python3 -m py_compile src/mcos-store src/mcos_store_catalog.py src/mcos_store_github.py
           python3 -m unittest discover -s tests -v
       - name: Build the .rpm

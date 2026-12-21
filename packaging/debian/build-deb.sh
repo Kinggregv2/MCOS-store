@@ -6,6 +6,7 @@ root=$(mktemp -d)
 chmod 755 "$root"
 install -Dm755 src/mcos-store "$root/usr/bin/mcos-store"
 install -Dm755 src/mcos-store-helper "$root/usr/libexec/mcos-store-helper"
+install -Dm755 src/mcos-store-update-helper "$root/usr/libexec/mcos-store-update-helper"
 install -Dm644 -t "$root/usr/share/mcos-store" src/mcos_store_catalog.py src/mcos_store_github.py
 echo deb > "$root/usr/share/mcos-store/system"
 install -Dm755 src/mcos-store-check "$root/usr/share/mcos-store/mcos-store-check"
@@ -15,6 +16,7 @@ ln -s ../mcos-store-check.timer "$root/usr/lib/systemd/user/timers.target.wants/
 install -Dm644 data/no-cover.png "$root/usr/share/mcos-store/no-cover.png"
 install -Dm644 data/mcos-store.desktop "$root/usr/share/applications/mcos-store.desktop"
 install -Dm644 data/org.mcos.store.policy "$root/usr/share/polkit-1/actions/org.mcos.store.policy"
+install -Dm644 data/org.mcos.store.update.policy "$root/usr/share/polkit-1/actions/org.mcos.store.update.policy"
 install -Dm644 LICENSE "$root/usr/share/doc/mcos-store/copyright"
 mkdir -p "$root/DEBIAN"
 cat > "$root/DEBIAN/control" <<CONTROL
