@@ -7,10 +7,12 @@
     <description>Update apps installed from the MCOS Store</description>
     <message>MCOS Store needs your password to update apps</message>
     <icon_name>system-software-update</icon_name>
+    <!-- no password for the person at the computer: it can only update apps that are already
+         installed, from MCOperatingSystem's own releases (installing and removing still ask) -->
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
+      <allow_active>yes</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/mcos-store-update-helper</annotate>
   </action>

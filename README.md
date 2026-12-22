@@ -92,6 +92,11 @@ maker's website.
 
 On MC OS, installed apps are also kept up to date by MC-OS Update.
 
+Pressing Update (or Update all) on an installed app doesn't ask for a password either, on any
+system: it goes through `mcos-store-update-helper` (polkit action `org.mcos.store.update`), which only
+installs MCOperatingSystem release packages of apps that are already installed. Installing a new app
+and removing one still ask.
+
 "Update apps automatically" (on by default) lets the hourly check (`mcos-store-check.timer`) install
 new versions of installed apps by itself, without a password, through `mcos-store-autoupdate`
 (polkit action `org.mcos.store.autoupdate`). It takes no arguments and only ever updates apps that
