@@ -25,6 +25,13 @@ except catalog.StoreError as err:
     sys.exit(f"build-index: {err}")
 if not index["apps"]:
     sys.exit("build-index: no apps found; not publishing an empty list")
+# Stores that are already installed only know their own section list: send the section along as
+# a topic, so a new app is in the right one without waiting for a store update.
+for app in index["apps"]:
+    if not any(t in catalog.CATEGORY_TOPICS for t in app.get("topics") or []):
+        sections = catalog.DEFAULT_CATEGORIES.get(app["name"].lower(), [])
+        app["topics"] = (app.get("topics") or []) + [
+            t for t, section in catalog.CATEGORY_TOPICS.items() if section in sections]
 out = sys.argv[1] if len(sys.argv) > 1 else "index.json"
 with open(out, "w") as f:
     json.dump(index, f, indent=1, sort_keys=True)
