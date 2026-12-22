@@ -608,6 +608,29 @@ def assemble_all(item):
     return apps
 
 
+# The store's sections (the dropdown in the top right). A repository picks its own with the
+# topics mcos-minecraft, mcos-general and mcos-artist (any number); without one, the list below
+# decides, and anything else is General.
+CATEGORIES = ("Minecraft", "General", "Artist")
+CATEGORY_TOPICS = {"mcos-minecraft": "Minecraft", "mcos-general": "General", "mcos-artist": "Artist"}
+DEFAULT_CATEGORIES = {
+    "command-generator": ["Minecraft"], "jolt-cracker": ["Minecraft"], "mc-launcher": ["Minecraft"],
+    "mcos-server": ["Minecraft"], "mcshare": ["Minecraft"], "screenshotfinder": ["Minecraft"],
+    "seed-map": ["Minecraft"], "splicefinder": ["Minecraft"],
+    "texture-pack-merger": ["Minecraft", "Artist"], "worldpainter": ["Minecraft", "Artist"],
+    "audio-nodes": ["General", "Artist"], "local-ai": ["General"], "offlinewiki": ["General"],
+    "server-link": ["General"], "mcos-store": ["General"],
+}
+
+
+def categories(name, topics=None):
+    """The store sections an app is in: from its repository's topics, else the list above."""
+    picked = [CATEGORY_TOPICS[t] for t in topics or [] if t in CATEGORY_TOPICS]
+    if picked:
+        return [c for c in CATEGORIES if c in picked]
+    return DEFAULT_CATEGORIES.get((name or "").lower(), ["General"])
+
+
 def assemble(item, package=None):
     """The store entry (an app) for one item of the app list, for this computer, or None.
     package: the entry for that package of the release (a repository with several apps)."""
@@ -623,6 +646,7 @@ def assemble(item, package=None):
         "cover_url": item.get("cover_url"),
         "tag": None, "asset": None, "package": None, "version": None,
         "author": None, "link": None,
+        "categories": categories(item["name"], item.get("topics")),
     }
     release = item.get("release")
     if release:

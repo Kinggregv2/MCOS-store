@@ -97,6 +97,12 @@ new versions of installed apps by itself, without a password, through `mcos-stor
 (polkit action `org.mcos.store.autoupdate`). It takes no arguments and only ever updates apps that
 are already installed to their newest release, so it can't install anything new.
 
+## Sections
+
+The dropdown in the top right shows All apps, Minecraft, General or Artist. A repository picks its
+sections with the topics `mcos-minecraft`, `mcos-general` and `mcos-artist` (any number of them).
+Without one, `DEFAULT_CATEGORIES` in `src/mcos_store_catalog.py` decides, and anything else is General.
+
 ## Signing in and bug reports
 
 A player can sign in to GitHub in the store (or open GitHub's page to make an account),

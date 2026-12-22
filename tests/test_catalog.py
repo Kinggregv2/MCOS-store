@@ -496,3 +496,11 @@ class AutoUpdate(unittest.TestCase):
             with open(os.path.join(d, "settings.json"), "w") as f:
                 f.write("not json")
             self.assertTrue(c.auto_update())
+
+
+class Categories(unittest.TestCase):
+    def test_topics_win_then_list_then_general(self):
+        self.assertEqual(c.categories("Anything", ["mcos-artist", "mcos-minecraft"]), ["Minecraft", "Artist"])
+        self.assertEqual(c.categories("WorldPainter", []), ["Minecraft", "Artist"])
+        self.assertEqual(c.categories("local-ai"), ["General"])
+        self.assertEqual(c.categories("brand-new-app", ["other"]), ["General"])
