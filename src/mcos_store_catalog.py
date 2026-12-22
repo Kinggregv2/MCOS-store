@@ -617,8 +617,8 @@ DEFAULT_CATEGORIES = {
     "command-generator": ["Minecraft"], "jolt-cracker": ["Minecraft"], "mc-launcher": ["Minecraft"],
     "mcos-server": ["Minecraft"], "mcshare": ["Minecraft"], "screenshotfinder": ["Minecraft"],
     "seed-map": ["Minecraft"], "splicefinder": ["Minecraft"],
-    "texture-pack-merger": ["Minecraft", "Artist"], "worldpainter": ["Minecraft", "Artist"],
-    "audio-nodes": ["General", "Artist"], "local-ai": ["General"], "offlinewiki": ["General"],
+    "texture-pack-merger": ["Minecraft"], "worldpainter": ["Minecraft"],
+    "audio-nodes": ["General"], "local-ai": ["General"], "offlinewiki": ["General"],
     "server-link": ["General"], "mcos-store": ["General"],
 }
 

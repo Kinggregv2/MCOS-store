@@ -973,7 +973,7 @@ class Store(QMainWindow):
         self.columns = columns
         if self.cards and not shown:
             self.status.setText("No app matches that." if text else
-                                f"No {section} apps here yet." if section and tab != 2 else
+                                ("No art apps yet. They'll show up here when there are some." if section == "Artist" else f"No {section} apps here yet.") if section and tab != 2 else
                                 ("Nothing from the store is installed yet." if tab == 1 else
                                  "Everything is up to date." if tab == 2 else "No apps yet."))
             self.status.show()
