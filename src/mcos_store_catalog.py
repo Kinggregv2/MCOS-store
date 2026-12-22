@@ -420,6 +420,26 @@ def pick_package(assets, system=None, package=None):
     return best
 
 
+def other_kind(assets, package=None):
+    """When a release has this system's package, but only for another processor: which kind of
+    computer it is for ("ARM", "Intel/AMD"), else None."""
+    kinds = set()
+    for asset in assets or []:
+        m = PATTERNS[SYSTEM].match(asset.get("name", ""))
+        if m and (not package or m.group("name") == package):
+            if _arch_ok(m.group("arch")):
+                return None
+            for arch, kind in (("x86_64", "Intel/AMD"), ("aarch64", "ARM")):
+                if m.group("arch") in ARCH_ALIASES[arch]:
+                    kinds.add(kind)
+    return " and ".join(sorted(kinds)) or None
+
+
+def other_computer(app):
+    """Which kind of computer an app is for when it isn't for this one, or None."""
+    return app.get("other_computer")
+
+
 def package_names(assets):
     """Every package name in a release (any system), in the order first seen."""
     names = []
@@ -588,6 +608,29 @@ def assemble_all(item):
     return apps
 
 
+# The store's sections (the dropdown in the top right). A repository picks its own with the
+# topics mcos-minecraft, mcos-general and mcos-artist (any number); without one, the list below
+# decides, and anything else is General.
+CATEGORIES = ("Minecraft", "General", "Artist")
+CATEGORY_TOPICS = {"mcos-minecraft": "Minecraft", "mcos-general": "General", "mcos-artist": "Artist"}
+DEFAULT_CATEGORIES = {
+    "command-generator": ["Minecraft"], "jolt-cracker": ["Minecraft"], "mc-launcher": ["Minecraft"],
+    "mcos-server": ["Minecraft"], "mcshare": ["Minecraft"], "screenshotfinder": ["Minecraft"],
+    "seed-map": ["Minecraft"], "splicefinder": ["Minecraft"],
+    "texture-pack-merger": ["Minecraft"], "worldpainter": ["Minecraft"],
+    "audio-nodes": ["General"], "local-ai": ["General"], "offlinewiki": ["General"],
+    "server-link": ["General"], "mcos-store": ["General"],
+}
+
+
+def categories(name, topics=None):
+    """The store sections an app is in: from its repository's topics, else the list above."""
+    picked = [CATEGORY_TOPICS[t] for t in topics or [] if t in CATEGORY_TOPICS]
+    if picked:
+        return [c for c in CATEGORIES if c in picked]
+    return DEFAULT_CATEGORIES.get((name or "").lower(), ["General"])
+
+
 def assemble(item, package=None):
     """The store entry (an app) for one item of the app list, for this computer, or None.
     package: the entry for that package of the release (a repository with several apps)."""
@@ -603,6 +646,7 @@ def assemble(item, package=None):
         "cover_url": item.get("cover_url"),
         "tag": None, "asset": None, "package": None, "version": None,
         "author": None, "link": None,
+        "categories": categories(item["name"], item.get("topics")),
     }
     release = item.get("release")
     if release:
@@ -612,6 +656,8 @@ def assemble(item, package=None):
             asset, app["package"], app["version"] = picked
             app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"],
                             "size": asset.get("size", 0)}
+        else:
+            app["other_computer"] = other_kind(release.get("assets"), package)
     if package:
         return app
     data = item.get("manifest") if not app["asset"] else None
@@ -835,6 +881,19 @@ def _load_json(name):
         return None
 
 
+def auto_update():
+    """Whether the hourly check installs updates by itself (on unless the player turned it off)."""
+    data = _load_json("settings.json")
+    return not isinstance(data, dict) or data.get("auto_update", True) is not False
+
+
+def set_auto_update(on):
+    data = _load_json("settings.json")
+    data = data if isinstance(data, dict) else {}
+    data["auto_update"] = bool(on)
+    _save_json("settings.json", data)
+
+
 def save_list(apps, store_app, mods=None):
     if mods is None:  # (keep the saved mods)
         mods = (_load_json("apps.json") or {}).get("mods") or []
@@ -1035,14 +1094,16 @@ def download(app, progress=None):
         os.makedirs(folder, exist_ok=True)
         with urllib.request.urlopen(req, timeout=60) as r, open(target + ".part", "wb") as f:
             total = int(r.headers.get("Content-Length") or asset.get("size") or 0)
-            done = 0
+            done, shown = 0, 0.0
             while True:
                 block = r.read(1 << 16)
                 if not block:
                     break
                 f.write(block)
                 done += len(block)
-                if progress:
+                now = time.monotonic()
+                if progress and (now - shown >= 0.1 or done == total):  # ~10 updates a second is plenty
+                    shown = now
                     progress(done, total)
     except urllib.error.HTTPError as err:
         raise StoreError(f"The download didn't work (GitHub answered {err.code}). Try again in a few minutes.") from err

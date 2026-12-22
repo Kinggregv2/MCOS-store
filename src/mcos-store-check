@@ -1,7 +1,9 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # MCOS Store: looks for app updates in the background (mcos-store-check.timer, every hour)
-# and shows a notification when new ones are out. "Open MCOS Store" opens its Updates tab.
+# and, with "Update apps automatically" on (the default), installs them by itself through
+# mcos-store-autoupdate (no password). Otherwise, or when one fails, it shows a notification
+# when new ones are out. "Open MCOS Store" opens its Updates tab.
 # Each update is announced once; with no internet it quietly waits for the next hour.
 
 import os
@@ -12,6 +14,30 @@ import sys
 sys.path.insert(0, os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"))
 import mcos_store_catalog as catalog  # noqa: E402
 
+AUTOUPDATE = next((p for p in ("/usr/libexec/mcos-store-autoupdate", "/usr/lib/mcos-store/mcos-store-autoupdate")
+                   if os.path.exists(p)), None)
+
+
+def install_updates():
+    """Names of the apps that were updated in the background."""
+    if not AUTOUPDATE or not shutil.which("pkexec"):
+        return []
+    try:
+        r = subprocess.run(["pkexec", AUTOUPDATE], capture_output=True, text=True,
+                           stdin=subprocess.DEVNULL, timeout=4 * 3600)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return [line[len("updated "):] for line in r.stdout.splitlines() if line.startswith("updated ")]
+
+
+def tell(title, text):
+    if shutil.which("notify-send"):
+        try:
+            subprocess.run(["notify-send", "--app-name=MCOS Store", "--icon=system-software-update",
+                            title, text], timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+
 
 def main():
     try:
@@ -20,6 +46,11 @@ def main():
         return 0
     catalog.save_list(apps, store_app)  # (the store then opens with this list)
     ready = [a for a in apps + ([store_app] if store_app else []) if catalog.state(a) == "update"]
+    if ready and catalog.auto_update():
+        done = install_updates()
+        if done:
+            tell("1 app updated" if len(done) == 1 else f"{len(done)} apps updated", ", ".join(done))
+        ready = [a for a in ready if catalog.state(a) == "update"]  # what's still left (a failed one)
     keys = [f"{catalog.key(a)}@{a['version']}" for a in ready]
     seen = catalog._load_json("notified.json") or []
     try:

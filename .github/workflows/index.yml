@@ -38,6 +38,7 @@ jobs:
         run: |
           end=$((SECONDS + 50 * 60))
           etag=""
+          last=$SECONDS
           while [ $SECONDS -lt $end ]; do
             sleep 60
             code=$(curl -s -o /dev/null -D "$RUNNER_TEMP/headers.txt" -w '%{http_code}' \
@@ -49,6 +50,14 @@ jobs:
               echo "Something happened in the organization: rebuilding."
               sleep 20 # let a release finish uploading its files
               tools/publish-index.sh || echo "Rebuild failed, trying again on the next event."
+              last=$SECONDS
+            elif [ $((SECONDS - ${last:-0})) -ge 600 ]; then
+              # GitHub's event feed can lag by minutes, and a release made as a draft first (files
+              # uploaded, then published) may be read before it's public: rebuild every 10 minutes
+              # anyway, so a new app never waits for the next run (Dec 22: yt-downloader was missed)
+              echo "Ten minutes since the last build: rebuilding."
+              tools/publish-index.sh || echo "Rebuild failed, trying again later."
+              last=$SECONDS
             fi
             [ -n "$new" ] && etag="$new"
           done

@@ -52,7 +52,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tools
-        run: dnf -y install rpm-build rpmdevtools desktop-file-utils python3 python3-pyqt6 polkit
+        # a stuck Fedora mirror can hang dnf for hours: give each try 8 minutes, then try another mirror
+        run: |
+          for i in 1 2 3; do
+            timeout 480 dnf -y --setopt=timeout=30 --setopt=retries=3 --setopt=fastestmirror=True \
+              install rpm-build rpmdevtools desktop-file-utils python3 python3-pyqt6 polkit && exit 0
+            echo "dnf didn't finish (try $i), trying again"; dnf clean all || true
+          done
+          exit 1
       - name: Test
         run: |
           bash -n src/mcos-store-helper

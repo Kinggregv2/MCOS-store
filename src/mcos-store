@@ -12,6 +12,7 @@
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -25,7 +26,7 @@ from PyQt6.QtCore import QObject, QProcess, QProcessEnvironment, Qt, QTimer, pyq
 from PyQt6.QtCore import QSettings, QStandardPaths, QUrl  # noqa: E402
 from PyQt6.QtGui import QDesktopServices, QFont, QIcon, QPixmap  # noqa: E402
 from PyQt6.QtWidgets import (  # noqa: E402
-    QApplication, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
+    QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QProgressBar,
     QPushButton, QScrollArea, QSizePolicy, QTabBar, QToolButton, QVBoxLayout, QWidget,
 )
@@ -68,6 +69,32 @@ def human_size(size):
     if size >= 1e3:
         return f"{size / 1e3:.0f} KB"
     return f"{int(size)} bytes"
+
+
+def launch_app(desktop):
+    """Opens an app in its own systemd scope, like the app menu does. Started straight from
+    the store it would stay in the store's group, and the task manager would count the
+    app's CPU and memory as the MCOS Store's."""
+    name = os.path.basename(desktop)
+    if name.endswith(".desktop"):
+        name = name[:-8]
+    safe = "".join(ch if ch.isalnum() or ch in "_." else "_" for ch in name) or "app"
+    unit = f"app-{safe}-{int(time.time() * 1000)}.scope"
+    if shutil.which("systemd-run"):
+        try:
+            proc = subprocess.Popen(["systemd-run", "--user", "--scope", "--quiet", "--collect",
+                                     "--slice=app.slice", f"--unit={unit}", "gio", "launch", desktop],
+                                    start_new_session=True, stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                if proc.wait(timeout=2) != 0:
+                    raise OSError("systemd-run failed")
+            except subprocess.TimeoutExpired:
+                pass  # still running: the scope is up (gio usually ends right away)
+            return
+        except OSError:
+            pass
+    subprocess.Popen(["gio", "launch", desktop], start_new_session=True)
 
 
 def background(fn, *args):
@@ -205,7 +232,8 @@ class Card(QFrame):
         where = f" · from {maker}'s website" if outside and self.state != "link" else ""
         if self.state == "unavailable":
             self.main.setText("Not released yet" if not self.app["tag"] else "Not for this computer")
-            self.note.setText("")
+            kind = catalog.other_computer(self.app)
+            self.note.setText(f"Only made for {kind} computers so far." if kind else "")
         elif self.state == "link":
             self.main.setText(f"Get it from {maker}")
             self.main.setToolTip(self.app["link"])
@@ -244,7 +272,7 @@ class Card(QFrame):
             QDesktopServices.openUrl(QUrl(self.app["link"]))
         elif self.state == "installed":
             for desktop in catalog.launchers(self.app["package"])[:1]:
-                subprocess.Popen(["gio", "launch", desktop], start_new_session=True)
+                launch_app(desktop)
 
     def matches(self, text):
         text = text.lower()
@@ -367,7 +395,8 @@ class BuildDialog(QDialog):
             return self.fail(f"The code couldn't be downloaded: {error}")
         self.step("Building… (this can take a while)")
         out = os.path.join(catalog.build_folder(self.app), "out")
-        env = {"MCOS_SYSTEM": catalog.SYSTEM, "MCOS_OUT": out, "MCOS_VERSION": catalog.build_version(self.app)}
+        env = {"MCOS_SYSTEM": catalog.SYSTEM, "MCOS_OUT": out, "MCOS_VERSION": catalog.build_version(self.app),
+               "PKGEXT": ".pkg.tar.zst"}  # (Arch Linux ARM's makepkg makes .xz by default; the builds look for .zst)
         self.log.appendPlainText(f"$ {self.recipe['build']}   (version {env['MCOS_VERSION']})")
         self.run(["bash", "-c", self.recipe["build"]], self.built, cwd=folder, env=env)
 
@@ -614,6 +643,11 @@ class Store(QMainWindow):
         self.reload_button = QPushButton(QIcon.fromTheme("view-refresh"), "Check for updates")
         self.reload_button.clicked.connect(self.load)
         top.addWidget(self.reload_button)
+        self.auto_box = QCheckBox("Update apps automatically")
+        self.auto_box.setToolTip("Every hour, installs new versions of your apps by itself (no password)")
+        self.auto_box.setChecked(catalog.auto_update())
+        self.auto_box.toggled.connect(self.set_auto_update)
+        top.addWidget(self.auto_box)
         self.account = QPushButton(QIcon.fromTheme("im-user"), "Sign in to GitHub")
         self.account.clicked.connect(self.account_clicked)
         self.account.setVisible(github.can_sign_in())
@@ -634,7 +668,21 @@ class Store(QMainWindow):
         self.store_bug_action = more_menu.addAction(QIcon.fromTheme("tools-report-bug"), "Report a bug in the MCOS Store",
                                                     lambda: self.report_bug(github.STORE_REPO, APP_NAME, None))
         self.store_bug_action.setVisible(self.advanced)
+        # the version this window runs (None when run from the source code)
+        self.running_version = catalog.installed_version(catalog.STORE_PACKAGE)
+        more_menu.addSeparator()
+        more_menu.addAction(f"MCOS Store {self.running_version}" if self.running_version
+                            else "MCOS Store (from source)").setEnabled(False)
         self.more.setMenu(more_menu)
+        # sections: Minecraft / General / Artist (the repositories' mcos-* topics)
+        self.section = QComboBox()
+        self.section.setToolTip("Show one kind of app")
+        self.section.addItem("All apps", "")
+        for name in catalog.CATEGORIES:
+            self.section.addItem(name, name)
+        self.section.setCurrentIndex(max(0, self.section.findData(self.settings.value("section", "", type=str))))
+        self.section.currentIndexChanged.connect(self.section_changed)
+        top.addWidget(self.section)
         top.addWidget(self.more)
         outer.addLayout(top)
 
@@ -670,6 +718,19 @@ class Store(QMainWindow):
         bar.addWidget(self.update_all_button)
         self.updates.hide()
         outer.addWidget(self.updates)
+        # "a newer store was installed": this window still runs the old one
+        self.restart_bar = QFrame()
+        self.restart_bar.setObjectName("updates")
+        bar = QHBoxLayout(self.restart_bar)
+        self.restart_text = QLabel()
+        self.restart_text.setWordWrap(True)
+        bar.addWidget(self.restart_text, 1)
+        restart = QPushButton(QIcon.fromTheme("view-refresh"), "Restart the store")
+        restart.setMinimumHeight(34)
+        restart.clicked.connect(self.restart)
+        bar.addWidget(restart)
+        self.restart_bar.hide()
+        outer.addWidget(self.restart_bar)
         self.store_card = None
         self.queue = []
 
@@ -708,6 +769,10 @@ class Store(QMainWindow):
         self.recheck = QTimer(self)
         self.recheck.timeout.connect(lambda: None if self.working else self.load())
         self.recheck.start(60 * 60 * 1000)
+        # the hourly auto-update may install a newer store while this window is open
+        self.restart_check = QTimer(self)
+        self.restart_check.timeout.connect(self.check_restart)
+        self.restart_check.start(5 * 60 * 1000)
 
     # ------------------------------------------------------------------ GitHub account
 
@@ -747,6 +812,21 @@ class Store(QMainWindow):
         github.forget_token()
         catalog.token = None
         self.got_login("")
+
+    def section_changed(self, *_):
+        self.settings.setValue("section", self.section.currentData())
+        self.relayout()
+
+    def set_auto_update(self, on):
+        try:
+            catalog.set_auto_update(on)
+        except OSError as err:
+            QMessageBox.warning(self, APP_NAME, f"The setting couldn't be saved: {err}")
+            return
+        if on and shutil.which("systemctl"):  # update now, not in an hour
+            subprocess.Popen(["systemctl", "--user", "start", "--no-block", "mcos-store-check.service"],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
 
     def set_advanced(self, on):
         self.advanced = on
@@ -871,6 +951,7 @@ class Store(QMainWindow):
         if self.store_card:
             self.store_card.hide()
         self.show_updates()
+        self.check_restart()
         if apps:
             if not saved:
                 self.status.hide()
@@ -910,6 +991,10 @@ class Store(QMainWindow):
             pool = [c for c in every if c.state in ("installed", "update")]
         else:
             pool = [c for c in every if c.state == "update"]
+        section = self.section.currentData()
+        if section and tab != 2:  # (the Updates tab always shows every update)
+            pool = [c for c in pool if section in (c.app.get("categories") or
+                                                   catalog.categories(c.app.get("name")))]
         # apps with an update come first
         shown = sorted((c for c in pool if not text or c.matches(text)), key=lambda c: c.state != "update")
         for i, card in enumerate(shown):
@@ -919,6 +1004,7 @@ class Store(QMainWindow):
         self.columns = columns
         if self.cards and not shown:
             self.status.setText("No app matches that." if text else
+                                ("No art apps yet. They'll show up here when there are some." if section == "Artist" else f"No {section} apps here yet.") if section and tab != 2 else
                                 ("Nothing from the store is installed yet." if tab == 1 else
                                  "Everything is up to date." if tab == 2 else "No apps yet."))
             self.status.show()
@@ -1028,9 +1114,7 @@ class Store(QMainWindow):
         self.set_working(False)
         for c in self.cards + ([self.store_card] if self.store_card else []):
             c.refresh()
-        if card is self.store_card and card.state == "installed":
-            QMessageBox.information(self, APP_NAME, "The MCOS Store was updated. Close it and open it "
-                                    "again to use the new version.")
+        self.check_restart()
         if self.queue:
             self.next_update()
             return
@@ -1041,6 +1125,28 @@ class Store(QMainWindow):
         self.relayout()
 
     # ------------------------------------------------------------------ updates
+
+    def check_restart(self):
+        """Shows "Restart the store" when a newer store was installed (by its Update button
+        or by the hourly auto-update) since this window opened."""
+        if not self.running_version:
+            return
+        now = catalog.installed_version(catalog.STORE_PACKAGE)
+        if now and now != self.running_version:
+            self.restart_text.setText(f"The MCOS Store was updated to {now.split('-')[0]}. "
+                                      "Restart it to use the new version.")
+            self.restart_bar.show()
+            if self.store_card and not self.working:
+                self.store_card.refresh()  # (no longer "update ready")
+                self.show_updates()
+
+    def restart(self):
+        if self.working:
+            QMessageBox.information(self, APP_NAME, "Wait until the install is done, then restart.")
+            return
+        args = [a for a in sys.argv[1:] if a != "--updates"]
+        if QProcess.startDetached(sys.executable, [os.path.abspath(sys.argv[0])] + args)[0]:
+            QApplication.quit()
 
     def pending_updates(self):
         cards = self.cards + ([self.store_card] if self.store_card else [])

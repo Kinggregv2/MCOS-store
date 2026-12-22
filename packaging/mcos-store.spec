@@ -30,6 +30,7 @@ on GitHub.
 install -Dm755 src/mcos-store %{buildroot}%{_bindir}/mcos-store
 install -Dm755 src/mcos-store-helper %{buildroot}%{_libexecdir}/mcos-store-helper
 install -Dm755 src/mcos-store-update-helper %{buildroot}%{_libexecdir}/mcos-store-update-helper
+install -Dm755 src/mcos-store-autoupdate %{buildroot}%{_libexecdir}/mcos-store-autoupdate
 install -Dm644 src/mcos_store_catalog.py %{buildroot}%{_datadir}/mcos-store/mcos_store_catalog.py
 install -Dm644 src/mcos_store_github.py %{buildroot}%{_datadir}/mcos-store/mcos_store_github.py
 install -Dm755 src/mcos-store-check %{buildroot}%{_datadir}/mcos-store/mcos-store-check
@@ -52,6 +53,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/mcos-store.desktop
 %{_bindir}/mcos-store
 %{_libexecdir}/mcos-store-helper
 %{_libexecdir}/mcos-store-update-helper
+%{_libexecdir}/mcos-store-autoupdate
 %{_datadir}/mcos-store/
 %{_datadir}/applications/mcos-store.desktop
 %{_userunitdir}/mcos-store-check.service
