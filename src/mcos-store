@@ -11,6 +11,7 @@
 # downloaded from GitHub.
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -35,6 +36,13 @@ APP_NAME = "MCOS Store"
 HELPER = os.environ.get("MCOS_STORE_HELPER") or next(
     (p for p in ("/usr/libexec/mcos-store-helper", "/usr/lib/mcos-store/mcos-store-helper") if os.path.exists(p)),
     "/usr/libexec/mcos-store-helper")
+# updates of installed apps: downloads the release itself; MC OS lets its admins run it without
+# a password (installing and removing still ask)
+UPDATE_HELPER = next(
+    (p for p in ("/usr/libexec/mcos-store-update-helper", "/usr/lib/mcos-store/mcos-store-update-helper")
+     if os.path.exists(p)), None)
+UPDATE_URL = re.compile(r"^https://github\.com/(MCOperatingSystem/[A-Za-z0-9._-]+|Kinggregv2/MCOS-store)"
+                        r"/releases/download/[A-Za-z0-9._+-]+/[A-Za-z0-9._+-]+\.(rpm|deb|pkg\.tar\.(zst|xz|gz))$", re.IGNORECASE)
 GITHUB_APPS = "/usr/libexec/mcos-github-apps"
 # Shown when a repository has no "cover image" (drawn by the MC OS maintainer)
 NO_COVER = os.path.join(os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"), "no-cover.png")
@@ -1061,6 +1069,13 @@ class Store(QMainWindow):
         updating = card.state in ("update", "installed")
         card.bar.setRange(0, 0)
         card.note.setText("Updating…" if updating else "Installing…")
+        url = (card.app.get("asset") or {}).get("url") or ""
+        if updating and UPDATE_HELPER and UPDATE_URL.match(url):
+            # an update from the app's own GitHub releases: no password on MC OS
+            self.run_helper(card, ["update", url],
+                            lambda ok, out: self.installed(card, path, updating, ok, out),
+                            helper=UPDATE_HELPER)
+            return
         self.run_helper(card, ["install", path],
                         lambda ok, out: self.installed(card, path, updating, ok, out))
 
@@ -1162,7 +1177,7 @@ class Store(QMainWindow):
                 return
         self.show_updates()
 
-    def run_helper(self, card, args, done):
+    def run_helper(self, card, args, done, helper=HELPER):
         proc = QProcess(self)
         proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         output = []
@@ -1184,7 +1199,7 @@ class Store(QMainWindow):
 
         proc.readyReadStandardOutput.connect(read)
         proc.finished.connect(finished)
-        proc.start("pkexec", [HELPER] + args)
+        proc.start("pkexec", [helper] + args)
 
     def show_error(self, message, output):
         reason = catalog.explain_failure(output)
