@@ -660,6 +660,11 @@ class Store(QMainWindow):
         self.store_bug_action = more_menu.addAction(QIcon.fromTheme("tools-report-bug"), "Report a bug in the MCOS Store",
                                                     lambda: self.report_bug(github.STORE_REPO, APP_NAME, None))
         self.store_bug_action.setVisible(self.advanced)
+        # the version this window runs (None when run from the source code)
+        self.running_version = catalog.installed_version(catalog.STORE_PACKAGE)
+        more_menu.addSeparator()
+        more_menu.addAction(f"MCOS Store {self.running_version}" if self.running_version
+                            else "MCOS Store (from source)").setEnabled(False)
         self.more.setMenu(more_menu)
         # sections: Minecraft / General / Artist (the repositories' mcos-* topics)
         self.section = QComboBox()
@@ -705,6 +710,19 @@ class Store(QMainWindow):
         bar.addWidget(self.update_all_button)
         self.updates.hide()
         outer.addWidget(self.updates)
+        # "a newer store was installed": this window still runs the old one
+        self.restart_bar = QFrame()
+        self.restart_bar.setObjectName("updates")
+        bar = QHBoxLayout(self.restart_bar)
+        self.restart_text = QLabel()
+        self.restart_text.setWordWrap(True)
+        bar.addWidget(self.restart_text, 1)
+        restart = QPushButton(QIcon.fromTheme("view-refresh"), "Restart the store")
+        restart.setMinimumHeight(34)
+        restart.clicked.connect(self.restart)
+        bar.addWidget(restart)
+        self.restart_bar.hide()
+        outer.addWidget(self.restart_bar)
         self.store_card = None
         self.queue = []
 
@@ -743,6 +761,10 @@ class Store(QMainWindow):
         self.recheck = QTimer(self)
         self.recheck.timeout.connect(lambda: None if self.working else self.load())
         self.recheck.start(60 * 60 * 1000)
+        # the hourly auto-update may install a newer store while this window is open
+        self.restart_check = QTimer(self)
+        self.restart_check.timeout.connect(self.check_restart)
+        self.restart_check.start(5 * 60 * 1000)
 
     # ------------------------------------------------------------------ GitHub account
 
@@ -921,6 +943,7 @@ class Store(QMainWindow):
         if self.store_card:
             self.store_card.hide()
         self.show_updates()
+        self.check_restart()
         if apps:
             if not saved:
                 self.status.hide()
@@ -1076,9 +1099,7 @@ class Store(QMainWindow):
         self.set_working(False)
         for c in self.cards + ([self.store_card] if self.store_card else []):
             c.refresh()
-        if card is self.store_card and card.state == "installed":
-            QMessageBox.information(self, APP_NAME, "The MCOS Store was updated. Close it and open it "
-                                    "again to use the new version.")
+        self.check_restart()
         if self.queue:
             self.next_update()
             return
@@ -1089,6 +1110,28 @@ class Store(QMainWindow):
         self.relayout()
 
     # ------------------------------------------------------------------ updates
+
+    def check_restart(self):
+        """Shows "Restart the store" when a newer store was installed (by its Update button
+        or by the hourly auto-update) since this window opened."""
+        if not self.running_version:
+            return
+        now = catalog.installed_version(catalog.STORE_PACKAGE)
+        if now and now != self.running_version:
+            self.restart_text.setText(f"The MCOS Store was updated to {now.split('-')[0]}. "
+                                      "Restart it to use the new version.")
+            self.restart_bar.show()
+            if self.store_card and not self.working:
+                self.store_card.refresh()  # (no longer "update ready")
+                self.show_updates()
+
+    def restart(self):
+        if self.working:
+            QMessageBox.information(self, APP_NAME, "Wait until the install is done, then restart.")
+            return
+        args = [a for a in sys.argv[1:] if a != "--updates"]
+        if QProcess.startDetached(sys.executable, [os.path.abspath(sys.argv[0])] + args)[0]:
+            QApplication.quit()
 
     def pending_updates(self):
         cards = self.cards + ([self.store_card] if self.store_card else [])
