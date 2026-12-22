@@ -620,7 +620,7 @@ DEFAULT_CATEGORIES = {
     "texture-pack-merger": ["Minecraft"], "worldpainter": ["Minecraft"],
     "audio-nodes": ["General"], "local-ai": ["General"], "offlinewiki": ["General"],
     "server-link": ["General"], "mcos-store": ["General"],
-    "opendex": ["Artist"],
+    "opendex": ["Artist"], "blender": ["Artist"],
 }
 
 
