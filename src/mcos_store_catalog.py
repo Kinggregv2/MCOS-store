@@ -1062,6 +1062,101 @@ def state(app):
     return "update" if compare_evr(app["version"], have) > 0 else "installed"
 
 
+# ---------------------------------------------------------------------------- the Can Opener
+#
+# Any app's install file, dropped on the store: installed the way this computer installs
+# things, then opened.
+
+KIND_NAMES = {"rpm": "Fedora / MC OS (.rpm)", "deb": "Debian / Ubuntu (.deb)", "pacman": "Arch (.pkg.tar.zst)"}
+
+
+def file_kind(path):
+    """"rpm", "deb", "pacman", "appimage", "flatpak", "flatpakref" or None."""
+    low = os.path.basename(path).lower()
+    if low.endswith(".rpm"):
+        return "rpm"
+    if low.endswith(".deb"):
+        return "deb"
+    if re.search(r"\.pkg\.tar(\.(zst|xz|gz|bz2))?$", low):
+        return "pacman"
+    if low.endswith(".flatpakref"):
+        return "flatpakref"
+    if low.endswith(".flatpak"):
+        return "flatpak"
+    try:
+        with open(path, "rb") as f:
+            head = f.read(11)
+    except OSError:
+        return None
+    if low.endswith(".appimage") or (head[:4] == b"\x7fELF" and head[8:11] in (b"AI\x01", b"AI\x02")):
+        return "appimage"
+    return None
+
+
+def file_problem(path):
+    """Why this file can't be opened on this computer, in one plain sentence, or None."""
+    if not os.path.isfile(path):
+        return "That isn't a file."
+    kind = file_kind(path)
+    if kind is None:
+        return ("The Can Opener doesn't know this kind of file. It takes app install files: "
+                f"{KIND_NAMES[SYSTEM]}, AppImage and Flatpak.")
+    if kind in KIND_NAMES and kind != SYSTEM:
+        return (f"This install file is for {KIND_NAMES[kind]} computers, and this one is "
+                f"{KIND_NAMES[SYSTEM].split(' (')[0]}. Look for the {KIND_NAMES[SYSTEM]} version "
+                "of the app on its download page (or an AppImage or Flatpak).")
+    if kind in ("flatpak", "flatpakref") and not shutil.which("flatpak"):
+        return "Flatpak isn't installed on this computer, so Flatpak files can't be opened."
+    return None
+
+
+def package_file_name(path):
+    """The package name inside a .rpm/.deb/Arch package file (this computer's kind), or None."""
+    cmd = {"rpm": ["rpm", "-qp", "--qf", "%{NAME}", "--", path],
+           "deb": ["dpkg-deb", "-f", "--", path, "Package"],
+           "pacman": ["pacman", "-Qp", "--", path]}.get(SYSTEM)
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError, TypeError):
+        return None
+    name = r.stdout.strip().split(" ")[0] if r.returncode == 0 else ""
+    return name or None
+
+
+APPIMAGES = os.path.expanduser("~/Applications")
+
+
+def install_appimage(path):
+    """Copies an AppImage to ~/Applications, makes it runnable and gives it an app menu entry.
+    Returns (program path, .desktop path)."""
+    base = os.path.basename(path)
+    name = re.sub(r"(?i)\.appimage$", "", base)
+    pretty = re.sub(r"[-_ ]?(x86_64|amd64|aarch64|arm64|v?\d[\w.]*)+$", "", name).replace("_", " ").strip() or name
+    os.makedirs(APPIMAGES, exist_ok=True)
+    target = os.path.join(APPIMAGES, base if base.lower().endswith(".appimage") else base + ".AppImage")
+    if os.path.abspath(path) != os.path.abspath(target):
+        shutil.copyfile(path, target)
+    os.chmod(target, 0o755)
+    menu = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "applications")
+    os.makedirs(menu, exist_ok=True)
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", pretty).strip("-").lower() or "app"
+    desktop = os.path.join(menu, f"appimage-{slug}.desktop")
+    with open(desktop, "w") as f:
+        f.write("[Desktop Entry]\nType=Application\n"
+                f"Name={pretty}\nExec=\"{target}\" %F\nIcon=application-x-executable\n"
+                "Comment=AppImage opened with the MCOS Store's Can Opener\nTerminal=false\n")
+    return target, desktop
+
+
+def flatpak_apps():
+    try:
+        r = subprocess.run(["flatpak", "list", "--app", "--columns=application"],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    return {line.strip() for line in r.stdout.splitlines() if line.strip()}
+
+
 def launchers(package):
     """The app menu entries the package brings (.desktop files)."""
     cmd = {"rpm": ["rpm", "-ql", "--", package], "deb": ["dpkg", "-L", "--", package],

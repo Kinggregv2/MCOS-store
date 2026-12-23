@@ -643,6 +643,11 @@ class Store(QMainWindow):
         self.reload_button = QPushButton(QIcon.fromTheme("view-refresh"), "Check for updates")
         self.reload_button.clicked.connect(self.load)
         top.addWidget(self.reload_button)
+        self.opener_button = QPushButton(QIcon.fromTheme("archive-extract", QIcon.fromTheme("package-x-generic")),
+                                         "Can Opener")
+        self.opener_button.setToolTip("Install any app from its install file: drag the file in, it installs and opens")
+        self.opener_button.clicked.connect(lambda: self.open_can_opener())
+        top.addWidget(self.opener_button)
         self.auto_box = QCheckBox("Update apps automatically")
         self.auto_box.setToolTip("Every hour, installs new versions of your apps by itself (no password)")
         self.auto_box.setChecked(catalog.auto_update())
@@ -812,6 +817,19 @@ class Store(QMainWindow):
         github.forget_token()
         catalog.token = None
         self.got_login("")
+
+    def open_can_opener(self, path=None):
+        CanOpener(self, path).exec()
+
+    def dragEnterEvent(self, event):
+        if event.mimeData().hasUrls() and any(u.isLocalFile() for u in event.mimeData().urls()):
+            event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        files = [u.toLocalFile() for u in event.mimeData().urls() if u.isLocalFile()]
+        if files:
+            event.acceptProposedAction()
+            QTimer.singleShot(0, lambda: self.open_can_opener(files[0]))
 
     def section_changed(self, *_):
         self.settings.setValue("section", self.section.currentData())
@@ -1144,7 +1162,7 @@ class Store(QMainWindow):
         if self.working:
             QMessageBox.information(self, APP_NAME, "Wait until the install is done, then restart.")
             return
-        args = [a for a in sys.argv[1:] if a != "--updates"]
+        args = []  # (not --updates, nor a file the Can Opener already opened)
         if QProcess.startDetached(sys.executable, [os.path.abspath(sys.argv[0])] + args)[0]:
             QApplication.quit()
 
@@ -1213,14 +1231,203 @@ class Store(QMainWindow):
         box.exec()
 
 
+class CanOpener(QDialog):
+    """Drop any app's install file here: it's installed the way this computer installs
+    things (or set up, for an AppImage or Flatpak), then opened. No commands to type."""
+
+    def __init__(self, store, path=None):
+        super().__init__(store)
+        self.store = store
+        self.busy = False
+        self.setWindowTitle("Can Opener")
+        self.setAcceptDrops(True)
+        self.resize(560, 360)
+        layout = QVBoxLayout(self)
+        self.drop = QLabel()
+        self.drop.setObjectName("drop")
+        self.drop.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.drop.setWordWrap(True)
+        self.drop.setMinimumHeight(190)
+        self.drop.setStyleSheet("#drop { border: 3px dashed palette(mid); border-radius: 14px; font-size: 15pt; }"
+                                "#drop[hover=\"true\"] { border-color: palette(highlight); }")
+        layout.addWidget(self.drop, 1)
+        kinds = f"{catalog.KIND_NAMES[catalog.SYSTEM]}, AppImage or Flatpak"
+        self.hint = QLabel(f"Takes an app's install file: {kinds}. It installs the app and opens it.")
+        self.hint.setObjectName("note")
+        self.hint.setWordWrap(True)
+        layout.addWidget(self.hint)
+        self.bar = QProgressBar()
+        self.bar.setRange(0, 0)
+        self.bar.setTextVisible(False)
+        self.bar.setFixedHeight(6)
+        self.bar.hide()
+        layout.addWidget(self.bar)
+        row = QHBoxLayout()
+        self.choose = QPushButton(QIcon.fromTheme("document-open"), "Choose a file…")
+        self.choose.setMinimumHeight(34)
+        self.choose.clicked.connect(self.pick)
+        row.addWidget(self.choose)
+        row.addStretch(1)
+        self.close_button = QPushButton("Close")
+        self.close_button.setMinimumHeight(34)
+        self.close_button.clicked.connect(self.reject)
+        row.addWidget(self.close_button)
+        layout.addLayout(row)
+        self.say("Drop an app's install file here")
+        if path:
+            QTimer.singleShot(0, lambda: self.open_file(path))
+
+    def say(self, text):
+        self.drop.setText(text)
+
+    def set_hover(self, on):
+        self.drop.setProperty("hover", on)
+        self.drop.style().unpolish(self.drop)
+        self.drop.style().polish(self.drop)
+
+    def dragEnterEvent(self, event):
+        if not self.busy and event.mimeData().hasUrls():
+            event.acceptProposedAction()
+            self.set_hover(True)
+
+    def dragLeaveEvent(self, event):
+        self.set_hover(False)
+
+    def dropEvent(self, event):
+        self.set_hover(False)
+        files = [u.toLocalFile() for u in event.mimeData().urls() if u.isLocalFile()]
+        if files:
+            event.acceptProposedAction()
+            self.open_file(files[0])
+
+    def pick(self):
+        folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation) or os.path.expanduser("~")
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Choose an app's install file", folder,
+            "App install files (*.rpm *.deb *.pkg.tar.zst *.pkg.tar.xz *.AppImage *.appimage *.flatpak *.flatpakref);;All files (*)")
+        if path:
+            self.open_file(path)
+
+    def set_busy(self, on):
+        self.busy = on
+        self.bar.setVisible(on)
+        self.choose.setEnabled(not on)
+        self.close_button.setEnabled(not on)
+
+    def reject(self):
+        if not self.busy:
+            super().reject()
+
+    def failed(self, message, output=""):
+        self.set_busy(False)
+        self.say("Drop an app's install file here")
+        self.store.show_error(message, output)
+
+    def open_file(self, path):
+        if self.busy:
+            return
+        problem = catalog.file_problem(path)
+        if problem:
+            QMessageBox.warning(self, "Can Opener", problem)
+            return
+        kind = catalog.file_kind(path)
+        name = os.path.basename(path)
+        self.set_busy(True)
+        self.say(f"Opening {name}…")
+        if kind == "appimage":
+            try:
+                program, desktop = catalog.install_appimage(path)
+            except OSError as err:
+                self.failed(f"{name} couldn't be set up: {err}")
+                return
+            self.done_with(os.path.basename(program), lambda: launch_app(desktop),
+                           "It's in ~/Applications and in your app menu.")
+        elif kind in ("flatpak", "flatpakref"):
+            before = catalog.flatpak_apps()
+            args = ["install", "--user", "-y", "--noninteractive"] + (["--bundle"] if kind == "flatpak" else []) + [path]
+            self.run("flatpak", args, lambda ok, out: self.flatpak_done(name, before, ok, out))
+        else:
+            self.say(f"Installing {name}…")
+            self.run("pkexec", [HELPER, "install", path], lambda ok, out: self.package_done(path, ok, out))
+
+    def run(self, program, args, done):
+        proc = QProcess(self)
+        proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        output = []
+
+        def read():
+            for line in bytes(proc.readAllStandardOutput()).decode(errors="replace").splitlines():
+                if line.startswith("## "):
+                    self.say(line[3:])
+                else:
+                    output.append(line)
+
+        def finished(code, status):
+            read()
+            if code in (126, 127) and not output and program == "pkexec":
+                output.append("The password wasn't entered.")
+            done(status == QProcess.ExitStatus.NormalExit and code == 0, "\n".join(output[-30:]))
+
+        proc.readyReadStandardOutput.connect(read)
+        proc.finished.connect(finished)
+        proc.errorOccurred.connect(lambda err: finished(127, QProcess.ExitStatus.CrashExit)
+                                   if err == QProcess.ProcessError.FailedToStart else None)
+        proc.start(program, args)
+
+    def package_done(self, path, ok, output):
+        name = os.path.basename(path)
+        if not ok:
+            self.failed(f"{name} wasn't installed.", output)
+            return
+        package = catalog.package_file_name(path)
+        menu = catalog.launchers(package)[:1] if package else []
+        if menu:
+            self.done_with(package, lambda: launch_app(menu[0]), "It's in your app menu too.")
+        else:
+            self.done_with(package or name, None, "It has no app menu entry, so there's nothing to open: "
+                           "it may be a command, a plugin or a part other apps use.")
+
+    def flatpak_done(self, name, before, ok, output):
+        if not ok:
+            self.failed(f"{name} wasn't installed.", output)
+            return
+        new = sorted(catalog.flatpak_apps() - before)
+        if new:
+            app_id = new[0]
+            self.done_with(app_id, lambda: subprocess.Popen(["flatpak", "run", app_id], start_new_session=True,
+                                                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL),
+                           "It's in your app menu too.")
+        else:
+            self.done_with(name, None, "It was installed already.")
+
+    def done_with(self, what, opener, note):
+        self.set_busy(False)
+        if opener:
+            try:
+                opener()
+                self.say(f"✓ {what} is installed and opening")
+            except OSError as err:
+                self.say(f"✓ {what} is installed, but it didn't open: {err}")
+        else:
+            self.say(f"✓ {what} is installed")
+        self.hint.setText(note + " Drop another file to open that too.")
+        self.store.load()  # (an app from the store's list now shows as installed)
+
+
 def main():
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setDesktopFileName("mcos-store")
     window = Store()
+    window.setAcceptDrops(True)  # (an install file dropped on the store opens the Can Opener)
     if "--updates" in sys.argv:
         window.tabs.setCurrentIndex(2)
     window.show()
+    # "mcos-store FILE" (Open with MCOS Store in the file manager): the Can Opener with that file
+    files = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if files:
+        path = QUrl(files[0]).toLocalFile() if files[0].startswith("file:") else files[0]
+        QTimer.singleShot(300, lambda: window.open_can_opener(os.path.abspath(path)))
     return app.exec()
 
 

@@ -507,3 +507,38 @@ class Categories(unittest.TestCase):
         self.assertEqual(c.categories("WorldPainter", []), ["Minecraft"])
         self.assertEqual(c.categories("local-ai"), ["General"])
         self.assertEqual(c.categories("brand-new-app", ["other"]), ["General"])
+
+
+class CanOpener(unittest.TestCase):
+    def test_kinds_and_problems(self):
+        with tempfile.TemporaryDirectory() as d:
+            def make(name, data=b"x"):
+                p = os.path.join(d, name)
+                with open(p, "wb") as f:
+                    f.write(data)
+                return p
+            self.assertEqual(c.file_kind(make("a-1.x86_64.rpm")), "rpm")
+            self.assertEqual(c.file_kind(make("a_1_amd64.deb")), "deb")
+            self.assertEqual(c.file_kind(make("a-1-1-x86_64.pkg.tar.zst")), "pacman")
+            self.assertEqual(c.file_kind(make("Thing.AppImage")), "appimage")
+            self.assertEqual(c.file_kind(make("thing", b"\x7fELF\x02\x01\x01\x00AI\x02")), "appimage")
+            self.assertEqual(c.file_kind(make("org.x.flatpakref")), "flatpakref")
+            self.assertIsNone(c.file_kind(make("notes.txt")))
+            with mock.patch.object(c, "SYSTEM", "pacman"):
+                self.assertIn("Arch", c.file_problem(make("b_1_amd64.deb")))
+                self.assertIsNone(c.file_problem(make("b-1-1-any.pkg.tar.zst")))
+                self.assertIn("doesn't know", c.file_problem(make("notes.txt")))
+
+    def test_appimage_gets_menu_entry(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "Cool_Tool-1.2.3-x86_64.AppImage")
+            with open(src, "wb") as f:
+                f.write(b"\x7fELF")
+            with mock.patch.object(c, "APPIMAGES", os.path.join(d, "Applications")), \
+                    mock.patch.dict(os.environ, {"XDG_DATA_HOME": os.path.join(d, "share")}):
+                program, desktop = c.install_appimage(src)
+            self.assertTrue(os.access(program, os.X_OK))
+            with open(desktop) as f:
+                text = f.read()
+            self.assertIn("Name=Cool Tool", text)
+            self.assertIn(program, text)

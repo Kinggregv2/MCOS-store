@@ -102,6 +102,14 @@ new versions of installed apps by itself, without a password, through `mcos-stor
 (polkit action `org.mcos.store.autoupdate`). It takes no arguments and only ever updates apps that
 are already installed to their newest release, so it can't install anything new.
 
+## Can Opener
+
+The **Can Opener** button (or dropping a file on the store, or "Open with MCOS Store" in the file
+manager) installs any app from its install file and opens it, with no commands:
+this computer's own package kind (.rpm / .deb / .pkg.tar.zst, through the helper, which asks for the
+password), an AppImage (copied to ~/Applications with an app menu entry) or a Flatpak (.flatpak /
+.flatpakref, installed for the user). A package for another system gets a plain explanation.
+
 ## Sections
 
 The dropdown in the top right shows All apps, Minecraft, General or Artist. A repository picks its
