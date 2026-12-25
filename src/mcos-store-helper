@@ -55,6 +55,14 @@ retry() {
     return "$rc"
 }
 
+# Unlike dnf, apt doesn't refresh its package lists by itself. With old lists it asks for
+# versions the mirrors have already replaced ("404 Not Found"). When refreshing fails (one
+# broken extra repository is enough), the install is still tried with the lists there are.
+apt_install() {
+    retry apt-get update || echo "(the package lists couldn't be refreshed, going on with the ones there are)"
+    retry apt-get install -y "$@"
+}
+
 installed() {
     case $system in
         rpm) rpm -q -- "$1" >/dev/null 2>&1 ;;
@@ -96,7 +104,7 @@ case ${1:-} in
                 else
                     retry dnf -y install -- "$file"
                 fi ;;
-            deb) retry apt-get install --reinstall -y -- "$file" ;;
+            deb) apt_install --reinstall -- "$file" ;;
             # --ask 4: say yes when a dependency conflicts with an installed package (for example a
             # Java app needing the full runtime where only jre-openjdk-headless is installed); pacman
             # still refuses if the swap would break anything that depends on the removed package
@@ -122,7 +130,7 @@ case ${1:-} in
         stage "Installing what the build needs…"
         case $system in
             rpm) retry dnf -y install -- "$@" ;;
-            deb) retry apt-get update && retry apt-get install -y -- "$@" ;;
+            deb) apt_install -- "$@" ;;
             pacman)
                 # only what isn't there yet (also counts packages that provide it, e.g. a JDK
                 # that's already installed under another name)
