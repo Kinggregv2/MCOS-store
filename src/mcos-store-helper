@@ -55,12 +55,122 @@ retry() {
     return "$rc"
 }
 
-# Unlike dnf, apt doesn't refresh its package lists by itself. With old lists it asks for
-# versions the mirrors have already replaced ("404 Not Found"). When refreshing fails (one
-# broken extra repository is enough), the install is still tried with the lists there are.
+# --- apt (Debian, Ubuntu): nobody should need a terminal to get it going again ---
+apt() { retry apt-get "${apt_options[@]}" "$@"; }
+
+fetch_failed() { grep -qE '^E(rror)?: (Failed to fetch|Unable to fetch some archives)' "$1"; }
+
+# Debian's own servers are asked over https, whatever the computer's sources say: something on
+# the way (a provider, a VPN, a router) can answer plain http from an old copy. apt then says
+# "Hit" and "up to date" for months, and asks for files that are long gone (404). This is a
+# copy of the sources for this run; the computer's own files stay as they are.
+apt_setup() {
+    apt_options=(-o DPkg::Lock::Timeout=180 -o Acquire::Retries=2
+                 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+    apt_options+=(-o Acquire::http::No-Cache=true -o Acquire::https::No-Cache=true)
+    apt_plain=("${apt_options[@]}")
+    apt_dir=$(mktemp -d) || exit 1
+    trap 'rm -rf -- "$apt_dir" ${dir:+"$dir"}' EXIT
+    chmod 755 "$apt_dir"
+    mkdir "$apt_dir/parts"
+    touch "$apt_dir/sources.list"
+    [[ -r /etc/apt/sources.list ]] && cat /etc/apt/sources.list > "$apt_dir/sources.list"
+    local f
+    for f in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+        [[ -r $f ]] && cat -- "$f" > "$apt_dir/parts/${f##*/}"
+    done
+    grep -rqE 'http://(deb|security)\.debian\.org' "$apt_dir" || return 0
+    find "$apt_dir" -type f -exec sed -i -E 's#http://(deb|security)\.debian\.org#https://\1.debian.org#g' {} +
+    apt_options+=(-o Dir::Etc::sourcelist="$apt_dir/sources.list" -o Dir::Etc::sourceparts="$apt_dir/parts")
+}
+
+# Finish what an interrupted install (power cut, closed lid) left half done, and get missing
+# dependencies. Never removes anything to do so.
+apt_repair() {
+    if [[ -n $(dpkg --audit 2>/dev/null) ]]; then
+        stage "Finishing an interrupted install…"
+        dpkg --force-confdef --force-confold --configure -a
+    fi
+    local problem
+    problem=$(apt-get check 2>&1) && return 0
+    if grep -qE 'lists or status file could not be parsed|Unable to parse package file|Encountered a section with no Package' <<< "$problem"; then
+        rm -rf -- /var/lib/apt/lists/*  # damaged lists: apt_refresh gets new ones
+        apt_refresh
+        apt-get check >/dev/null 2>&1 && return 0
+    fi
+    stage "Repairing broken packages…"
+    apt --fix-broken --no-remove -y install
+    return 0
+}
+
+# Unlike dnf, apt doesn't refresh its package lists by itself. One broken extra repository
+# is enough to make that fail, so it's never a reason to stop.
+apt_refresh() {
+    local log rc
+    log=$(mktemp) || return 0
+    apt update | tee "$log"
+    rc=${PIPESTATUS[0]}
+    # (apt calls it a success when a server couldn't be reached)
+    if (( ${#apt_options[@]} > ${#apt_plain[@]} )) && grep -qE 'Failed to fetch https://(deb|security)\.debian\.org' "$log"; then
+        apt_options=("${apt_plain[@]}")  # https doesn't work here: the sources as they are
+        apt update
+        rc=$?
+    fi
+    rm -f -- "$log"
+    (( rc == 0 )) || echo "(not every package list could be refreshed, going on with the ones there are)"
+    return 0
+}
+
+# The lists can be stuck too: get them anew, keeping the old one of each that can't be had.
+apt_new_lists() {
+    local lists=/var/lib/apt/lists
+    rm -rf -- "$lists.mcos-old"
+    mv -- "$lists" "$lists.mcos-old" || return 0
+    mkdir -m 755 -- "$lists"
+    apt_refresh
+    cp -an -- "$lists.mcos-old/." "$lists/" 2>/dev/null
+    rm -rf -- "$lists.mcos-old"
+}
+
+# apt ARGS: runs it, and when files couldn't be downloaded, once more with new lists
+apt_do() {
+    local log rc
+    log=$(mktemp) || return 1
+    apt "$@" | tee "$log"
+    rc=${PIPESTATUS[0]}
+    if (( rc != 0 )) && fetch_failed "$log"; then
+        stage "Getting new package lists…"
+        apt_new_lists
+        apt "$@" | tee "$log"
+        rc=${PIPESTATUS[0]}
+    fi
+    apt_missing=0
+    (( rc != 0 )) && fetch_failed "$log" && apt_missing=1
+    rm -f -- "$log"
+    return "$rc"
+}
+
+# apt_install FILE|NAME...
 apt_install() {
-    retry apt-get update || echo "(the package lists couldn't be refreshed, going on with the ones there are)"
-    retry apt-get install -y "$@"
+    local again=()
+    [[ $1 == *.deb ]] && again=(--reinstall)
+    apt_repair
+    apt_refresh
+    apt_do install "${again[@]}" -y -- "$@" && return 0
+    local rc=$? group name
+    # Still can't be downloaded: go without the optional packages, then add those there are.
+    # (Not with apt's --fix-missing: that also skips needed ones and leaves a broken install.)
+    (( apt_missing )) || return "$rc"
+    echo "(some packages can't be downloaded, installing without the optional ones)"
+    apt_do install "${again[@]}" --no-install-recommends -y -- "$@" || return
+    [[ $1 == *.deb ]] || return 0
+    while IFS= read -r group; do
+        name=${group%%|*}; name=${name%%(*}; name=${name//[[:space:]]/}
+        [[ -n $name ]] && ! installed "$name" || continue
+        apt install --no-install-recommends --no-remove -y -- "$name" && apt-mark auto -- "$name" >/dev/null ||
+            echo "(optional, not installed: $name)"
+    done < <(dpkg-deb -f -- "$1" Recommends | tr ',' '\n')
+    return 0
 }
 
 installed() {
@@ -70,6 +180,9 @@ installed() {
         pacman) pacman -Q -- "$1" >/dev/null 2>&1 ;;
     esac
 }
+
+apt_options=() apt_plain=() apt_missing=0 dir=
+[[ $system == deb && ${1:-} == @(install|remove|deps|upgrade) ]] && apt_setup
 
 case ${1:-} in
     install)
@@ -83,7 +196,7 @@ case ${1:-} in
         # root's own copy, so the file can't change between the check and the install
         dir=$(mktemp -d) || exit 1
         chmod 755 "$dir"  # apt reads the file as its own unprivileged user
-        trap 'rm -rf -- "$dir"' EXIT
+        trap 'rm -rf -- "$dir" ${apt_dir:+"$apt_dir"}' EXIT
         cp -- "$2" "$dir/" || exit 1
         file="$dir/$(basename -- "$2")"
         chmod 644 "$file"
@@ -104,7 +217,7 @@ case ${1:-} in
                 else
                     retry dnf -y install -- "$file"
                 fi ;;
-            deb) apt_install --reinstall -- "$file" ;;
+            deb) apt_install "$file" ;;
             # --ask 4: say yes when a dependency conflicts with an installed package (for example a
             # Java app needing the full runtime where only jre-openjdk-headless is installed); pacman
             # still refuses if the swap would break anything that depends on the removed package
@@ -117,7 +230,7 @@ case ${1:-} in
         stage "Removing…"
         case $system in
             rpm) retry dnf -y remove -- "$2" ;;
-            deb) retry apt-get remove -y -- "$2" ;;
+            deb) apt_repair; apt remove -y -- "$2" ;;
             pacman) retry pacman -R --noconfirm -- "$2" ;;
         esac
         ;;
@@ -130,7 +243,7 @@ case ${1:-} in
         stage "Installing what the build needs…"
         case $system in
             rpm) retry dnf -y install -- "$@" ;;
-            deb) apt_install -- "$@" ;;
+            deb) apt_install "$@" ;;
             pacman)
                 # only what isn't there yet (also counts packages that provide it, e.g. a JDK
                 # that's already installed under another name)
@@ -152,10 +265,11 @@ case ${1:-} in
         case $system in
             rpm) retry dnf -y upgrade --refresh ;;
             deb)
-                export DEBIAN_FRONTEND=noninteractive
-                retry apt-get update && stage "Updating the system…" &&
-                    # keep changed settings files, take the new one only where none was changed
-                    retry apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold full-upgrade ;;
+                # (changed settings files are kept, new ones taken only where none was changed)
+                apt_repair
+                apt_refresh
+                stage "Updating the system…"
+                apt_do -y full-upgrade ;;
             pacman)
                 # the keyring first, so new packages' signatures are known (Arch's advice)
                 retry pacman -Sy --needed --noconfirm archlinux-keyring && stage "Updating the system…" &&
