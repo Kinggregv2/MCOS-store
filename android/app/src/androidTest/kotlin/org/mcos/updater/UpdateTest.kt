@@ -13,7 +13,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.FixMethodOrder
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 import java.io.File
@@ -31,6 +34,12 @@ class UpdateTest {
         "0.0.19" to "b4bb4f68c23e75cb07b5e53684cfc831b41518616116fc72b36076270ed1c7f0",
         "0.0.20" to "2b03e284bb71aea92297a192366924c58da0fa7652d71e5e1d11b7e5dd8f65d5",
     )
+
+    /** What the phone showed when a test failed. */
+    @get:Rule
+    val onFailure = object : TestWatcher() {
+        override fun failed(e: Throwable, test: Description) = shot("failed-" + test.methodName)
+    }
 
     @Before
     fun awake() {
@@ -126,6 +135,9 @@ class UpdateTest {
         publish("0.0.20")
         phone.pressHome()
         if (Build.VERSION.SDK_INT >= 31) {
+            // Android allows one update without a question per app every 30 seconds, and
+            // b_updatesWithOneTap just had one: too soon, and it asks
+            Thread.sleep(35000)
             phone.executeShellCommand("cmd jobscheduler run -f org.mcos.updater ${CheckJob.INSTALL}")
             waitFor("0.0.20")
         } else {
