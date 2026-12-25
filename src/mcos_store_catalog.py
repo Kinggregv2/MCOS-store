@@ -752,7 +752,7 @@ INDEX_VERSION = 1
 # MCOS Updater (android/) shows the ones in the app list file, so a new app is only a line here.
 ANDROID_APPS = {
     "server-link": ("org.mcos.serverlink", "Server Link", "Messages, files and a NAS with your own devices"),
-    "mcos-local-ai": ("org.mcos.localai", "MCOS", "The MCOS assistant, run by your own PC at home"),
+    "mcos-local-ai": ("org.mcos.localai", "MCOS AI", "Your assistant, run by your own PC at home"),
     "mcos-updater": ("org.mcos.updater", "MCOS Updater", "Keeps the MCOS apps on this phone up to date"),
 }
 APK = re.compile(r"^(?P<name>.+)-(?P<version>\d+\.\d+\.\d+)\.apk$")
