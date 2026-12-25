@@ -56,9 +56,14 @@ class UpdateTest {
     }
 
     private fun openUpdater() {
-        phone.pressHome()
-        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        assertTrue("the updater didn't open", phone.wait(Until.hasObject(By.text("MCOS Updater")), 20000))
+        // (no Home press first: on a slow phone it's handled after the start, and covers the app again)
+        val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        val opened = (1..3).any {
+            phone.waitForIdle()
+            context.startActivity(open)
+            phone.wait(Until.hasObject(By.text("MCOS Updater")), 15000)
+        }
+        assertTrue("the updater didn't open", opened)
         phone.wait(Until.findObject(By.desc("Check for updates").enabled(true)), 10000).click()
     }
 
@@ -118,6 +123,7 @@ class UpdateTest {
         // (it installed 0.0.18 itself, so Android 12 and newer don't ask)
         if (Build.VERSION.SDK_INT < 31) sayYes()
         waitFor("0.0.19")
+        assertTrue(phone.wait(Until.hasObject(By.text("Open")), 60000))
     }
 
     @Test
@@ -146,6 +152,8 @@ class UpdateTest {
             phone.openNotification()
             assertTrue(phone.wait(Until.hasObject(By.text("Update ready")), 30000))
             shot("5-notification")
+            phone.executeShellCommand("cmd statusbar collapse")
+            assertTrue(phone.wait(Until.gone(By.text("Update ready")), 10000))
         }
     }
 
@@ -160,6 +168,8 @@ class UpdateTest {
         tap("Update")
         sayYes()
         waitFor("0.0.19")
+        // (the new version shows a moment before Android is done with the install)
+        assertTrue(phone.wait(Until.hasObject(By.text("Open")), 60000))
         assertEquals(Build.VERSION.SDK_INT >= 31, Installer.canBeQuiet(link))
     }
 
