@@ -493,7 +493,7 @@ def _slim(release):
         return None
     return {"tag_name": release.get("tag_name"),
             "assets": [{"name": a.get("name", ""), "browser_download_url": a.get("browser_download_url"),
-                        "size": a.get("size", 0)} for a in release.get("assets") or []]}
+                        "size": a.get("size", 0), "digest": a.get("digest")} for a in release.get("assets") or []]}
 
 
 def _source(data):
@@ -748,6 +748,33 @@ INDEX_URL = os.environ.get("MCOS_STORE_INDEX",
 INDEX_VERSION = 1
 
 
+# The MCOS apps for Android, by the name their release's APK starts with (NAME-VERSION.apk).
+# MCOS Updater (android/) shows the ones in the app list file, so a new app is only a line here.
+ANDROID_APPS = {
+    "server-link": ("org.mcos.serverlink", "Server Link", "Messages, files and a NAS with your own devices"),
+    "mcos-local-ai": ("org.mcos.localai", "MCOS", "The MCOS assistant, run by your own PC at home"),
+    "mcos-updater": ("org.mcos.updater", "MCOS Updater", "Keeps the MCOS apps on this phone up to date"),
+}
+APK = re.compile(r"^(?P<name>.+)-(?P<version>\d+\.\d+\.\d+)\.apk$")
+
+
+def android_apps(releases):
+    """What MCOS Updater needs from these releases, in ANDROID_APPS' order."""
+    found = {}
+    for release in releases:
+        for a in (release or {}).get("assets") or []:
+            m = APK.match(a.get("name") or "")
+            digest = a.get("digest") or ""
+            # (the phone checks the file against GitHub's checksum: without one it can't be offered)
+            if not m or m["name"] not in ANDROID_APPS or not digest.startswith("sha256:"):
+                continue
+            package, name, description = ANDROID_APPS[m["name"]]
+            found[m["name"]] = {"package": package, "name": name, "description": description, "version": m["version"],
+                                "url": a.get("browser_download_url"), "size": a.get("size", 0),
+                                "sha256": digest.removeprefix("sha256:")}
+    return [found[k] for k in ANDROID_APPS if k in found]
+
+
 def build_index(progress=None):
     """The app list file's contents (made by the scheduled job, signed in with its token)."""
     items = []
@@ -768,12 +795,14 @@ def build_index(progress=None):
         else:
             print(f"not listed: {repo.get('name')}", file=sys.stderr)
     items.sort(key=lambda it: it["name"].lower())
+    store = _slim(_api_release(None, STORE_REPO))
     # (mods in a list of their own: stores from before the Mods tab only read "apps";
     # "launcher_mods" are the mods left out of the store, which only the MCOS launcher reads)
     return {"version": INDEX_VERSION, "org": ORG, "apps": [it for it in items if not it.get("mod")],
             "mods": [it for it in items if it.get("mod") and not it.get("store_hidden")],
             "launcher_mods": [it for it in items if it.get("mod") and it.get("store_hidden")],
-            "store": _slim(_api_release(None, STORE_REPO))}
+            "store": store,
+            "android": android_apps([it.get("release") for it in items if not it.get("mod")] + [store])}
 
 
 def read_index():

@@ -217,6 +217,18 @@ class Catalog(unittest.TestCase):
                 launcher = [a for a in c.catalog() if a["name"] == "mcos-launcher"][0]
             self.assertEqual(launcher["asset"]["name"], "mcos-launcher_3.4_amd64.deb")
 
+    def test_android_apps(self):
+        def apk(name, digest="sha256:" + "a" * 64):
+            return dict(asset(name), digest=digest, size=5)
+        releases = [{"assets": [apk("mcos-updater-1.0.0.apk"), apk("mcos-updater.apk")]}, None,
+                    {"assets": [apk("server-link-0.0.20.apk"), apk("server-link-0.0.20-1.fc45.noarch.rpm")]},
+                    {"assets": [apk("stranger-1.0.0.apk")]},
+                    {"assets": [apk("mcos-local-ai-0.0.21.apk", digest=None)]}]
+        apps = c.android_apps(releases)
+        self.assertEqual([(a["package"], a["version"], a["sha256"], a["size"]) for a in apps],
+                         [("org.mcos.serverlink", "0.0.20", "a" * 64, 5), ("org.mcos.updater", "1.0.0", "a" * 64, 5)])
+        self.assertEqual(c.build_index()["android"], [])  # (no APK in any of these releases)
+
     def test_index_new_release_asked_once(self):
         index = json.loads(json.dumps(c.build_index()))
         newer = {"tag_name": "v1.3", "assets": [asset("cool-app-1.3-1.fc45.noarch.rpm")]}

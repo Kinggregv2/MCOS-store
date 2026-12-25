@@ -156,6 +156,23 @@ MC OS comes with it.
 The store's own icon isn't drawn yet; until it is, KDE's "system-software-install"
 icon is used (`data/mcos-store.desktop`).
 
+## MCOS Updater (Android)
+
+`android/` is a small app for phones that installs and updates the MCOS apps for Android, so
+nobody has to download an APK again. Get it once:
+<https://github.com/Kinggregv2/MCOS-store/releases/latest/download/mcos-updater.apk>
+
+- It reads the `android` list of the same app list file as the store. An app gets in with a line
+  in `ANDROID_APPS` (`src/mcos_store_catalog.py`) and an APK named `NAME-X.Y.Z.apk` in its
+  repository's newest release, with versionCode X*1000000 + Y*1000 + Z.
+- Each file is checked against GitHub's SHA-256 before it's installed. Android itself refuses an
+  update signed with another key, so an app's signing key must never simply be swapped.
+- Android asks before the first install or update of an app. On Android 12 and newer the next
+  updates need no question and happen by themselves on Wi-Fi while the phone isn't used.
+- The updater's own version is `android/version.txt`: raise it when `android/` changes, or phones
+  won't get the change.
+- `tools/test-android-updater.sh` does all of it on an emulated phone, with real Server Link releases.
+
 ## Build from source (Advanced mode)
 
 Advanced mode's **Build from source** builds an app's newest code on the player's computer
