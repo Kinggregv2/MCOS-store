@@ -287,6 +287,129 @@ class Card(QFrame):
         return text in self.app["name"].lower() or text in self.app["description"].lower()
 
 
+class SystemUpdateDialog(QDialog):
+    """One click for the whole computer: the system's own updates (apt / dnf / pacman, like
+    "sudo apt update && sudo apt full-upgrade"), then the store's apps and the player's own
+    Flatpaks. Asks for the password once; no terminal."""
+
+    def __init__(self, store):
+        super().__init__(store)
+        self.store = store
+        self.running = False
+        self.restart = False
+        self.setWindowTitle("Update everything")
+        self.resize(640, 220)
+        layout = QVBoxLayout(self)
+        self.text = QLabel("Updates the whole computer: the system, your apps and the MCOS Store's apps. "
+                           "It asks for your password once.")
+        self.text.setWordWrap(True)
+        f = self.text.font()
+        f.setPointSizeF(f.pointSizeF() * 1.15)
+        self.text.setFont(f)
+        layout.addWidget(self.text)
+        self.bar = QProgressBar()
+        self.bar.setRange(0, 0)
+        self.bar.setTextVisible(False)
+        self.bar.setFixedHeight(6)
+        self.bar.hide()
+        layout.addWidget(self.bar)
+        self.details = QPushButton("Show details")
+        self.details.setFlat(True)
+        self.details.setCheckable(True)
+        self.details.hide()
+        layout.addWidget(self.details, 0, Qt.AlignmentFlag.AlignLeft)
+        self.log = QPlainTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setMaximumBlockCount(5000)
+        self.log.setFont(QFont("monospace"))
+        self.log.hide()
+        layout.addWidget(self.log, 1)
+        self.details.toggled.connect(self.log.setVisible)
+        self.details.toggled.connect(lambda on: self.details.setText("Hide details" if on else "Show details"))
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.go = QPushButton(QIcon.fromTheme("system-software-update"), "Update everything")
+        self.go.setMinimumHeight(34)
+        self.go.setDefault(True)
+        self.go.clicked.connect(self.start)
+        row.addWidget(self.go)
+        self.close_button = QPushButton("Close")
+        self.close_button.setMinimumHeight(34)
+        self.close_button.clicked.connect(self.reject)
+        row.addWidget(self.close_button)
+        layout.addLayout(row)
+
+    def reject(self):
+        if not self.running:
+            super().reject()
+
+    def set_running(self, on):
+        self.running = on
+        self.bar.setVisible(on)
+        self.go.setEnabled(not on)
+        self.close_button.setEnabled(not on)
+        self.store.set_working(on)
+
+    def start(self):
+        if self.store.working:
+            QMessageBox.information(self, "Update everything", "Wait until the app that's installing is done.")
+            return
+        self.set_running(True)
+        self.details.show()
+        self.text.setText("Waiting for your password…")
+        self.proc = QProcess(self)
+        self.proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        self.output = []
+        self.proc.readyReadStandardOutput.connect(self.read)
+        self.proc.finished.connect(self.system_done)
+        self.proc.start("pkexec", [HELPER, "upgrade"])
+
+    def read(self):
+        for line in bytes(self.proc.readAllStandardOutput()).decode(errors="replace").splitlines():
+            if line.startswith("## "):
+                self.text.setText(line[3:])
+            elif line.strip() == "@@restart":
+                self.restart = True
+            else:
+                self.output.append(line)
+                self.log.appendPlainText(line)
+
+    def system_done(self, code, status):
+        self.read()
+        if status != QProcess.ExitStatus.NormalExit or code != 0:
+            if code in (126, 127) and not self.output:
+                self.text.setText("Nothing was updated: the password wasn't entered.")
+            else:
+                reason = catalog.explain_failure("\n".join(self.output))
+                self.text.setText("The system couldn't be updated. " + (reason or "Show details says why."))
+            self.set_running(False)
+            return
+        # the player's own Flatpaks (no password needed for those)
+        if shutil.which("flatpak"):
+            self.text.setText("Updating your Flatpak apps…")
+            fp = QProcess(self)
+            fp.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+            fp.readyReadStandardOutput.connect(
+                lambda: self.log.appendPlainText(bytes(fp.readAllStandardOutput()).decode(errors="replace").rstrip()))
+            fp.finished.connect(lambda *_: self.apps())
+            fp.start("flatpak", ["update", "--user", "-y", "--noninteractive"])
+        else:
+            self.apps()
+
+    def apps(self):
+        self.set_running(False)
+        pending = self.store.pending_updates()
+        if pending:  # the MCOS Store's apps (no password: they're installed apps' own releases)
+            self.store.update_all()
+        done = "✓ The system is up to date."
+        if pending:
+            done += f" {len(pending)} app update{'s are' if len(pending) > 1 else ' is'} installing in the store now."
+        if self.restart:
+            done += "\n\nRestart the computer to finish (the system's core was updated)."
+        self.text.setText(done)
+        self.go.setText("Update again")
+
+
 class BuildDialog(QDialog):
     """Advanced mode: build an app's newest code here and install it (no waiting for its release)."""
     looked = pyqtSignal(object, object)   # mcos-build.json (or None), when the newest code was pushed
@@ -681,6 +804,8 @@ class Store(QMainWindow):
         self.store_bug_action = more_menu.addAction(QIcon.fromTheme("tools-report-bug"), "Report a bug in the MCOS Store",
                                                     lambda: self.report_bug(github.STORE_REPO, APP_NAME, None))
         self.store_bug_action.setVisible(self.advanced)
+        more_menu.addAction(QIcon.fromTheme("system-software-update"), "Update everything (the whole computer)…",
+                            self.update_everything)
         # the version this window runs (None when run from the source code)
         self.running_version = catalog.installed_version(catalog.STORE_PACKAGE)
         more_menu.addSeparator()
@@ -707,6 +832,20 @@ class Store(QMainWindow):
         self.tabs.currentChanged.connect(self.relayout)
         outer.addWidget(self.tabs)
 
+        # on the Updates tab: the whole computer in one click (the system's own updates too)
+        self.everything = QFrame()
+        row = QHBoxLayout(self.everything)
+        row.setContentsMargins(0, 4, 0, 4)
+        label = QLabel("Keep the whole computer up to date: the system, your apps and the store's apps, "
+                       "with one click and your password.")
+        label.setWordWrap(True)
+        row.addWidget(label, 1)
+        everything = QPushButton(QIcon.fromTheme("system-software-update"), "Update everything")
+        everything.setMinimumHeight(34)
+        everything.clicked.connect(self.update_everything)
+        row.addWidget(everything)
+        self.everything.hide()
+        outer.addWidget(self.everything)
         self.status = QLabel()
         self.status.setWordWrap(True)
         outer.addWidget(self.status)
@@ -825,6 +964,9 @@ class Store(QMainWindow):
         github.forget_token()
         catalog.token = None
         self.got_login("")
+
+    def update_everything(self):
+        SystemUpdateDialog(self).exec()
 
     def open_can_opener(self, path=None):
         CanOpener(self, path).exec()
@@ -1010,6 +1152,7 @@ class Store(QMainWindow):
             self.grid.takeAt(0)
         text = self.search.text().strip()
         tab = self.tabs.currentIndex()
+        self.everything.setVisible(tab == 2)
         every = self.cards + ([self.store_card] if self.store_card else [])
         if tab == 0:
             pool = [c for c in self.cards if not c.app.get("gone")]
@@ -1032,7 +1175,7 @@ class Store(QMainWindow):
             self.status.setText("No app matches that." if text else
                                 ("No art apps yet. They'll show up here when there are some." if section == "Artist" else f"No {section} apps here yet.") if section and tab != 2 else
                                 ("Nothing from the store is installed yet." if tab == 1 else
-                                 "Everything is up to date." if tab == 2 else "No apps yet."))
+                                 "All the store's apps are up to date." if tab == 2 else "No apps yet."))
             self.status.show()
         elif self.cards:
             self.status.hide()
