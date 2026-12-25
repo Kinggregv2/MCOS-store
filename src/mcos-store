@@ -1442,66 +1442,75 @@ class CanOpener(QDialog):
         self.store.load()  # (an app from the store's list now shows as installed)
 
 
+def ask_desktop(*command):
+    try:
+        r = subprocess.run(command, capture_output=True, text=True, timeout=4)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 def system_color_scheme():
-    """"dark", "light" or None (no preference), asked the way each desktop answers it."""
+    """"dark", "light" or None (the computer has no preference). On GNOME and others Qt often says
+    "light" (or nothing) even when the computer is set to dark, so the desktop itself is asked
+    first, and Qt only where its answer comes from the desktop. (The other MC OS apps have the
+    same code in dark_mode.py.)"""
     hint = QApplication.styleHints().colorScheme()
     if hint == Qt.ColorScheme.Dark:
         return "dark"
-    if hint == Qt.ColorScheme.Light:
+    qt_knows = not sys.platform.startswith("linux")
+    if not qt_knows:
+        # the desktop portal (GNOME, KDE, Xfce, Cinnamon...): 1 = dark, 2 = light, 0 = no preference
+        answer = ask_desktop("gdbus", "call", "--session", "--timeout", "2",
+                             "--dest", "org.freedesktop.portal.Desktop",
+                             "--object-path", "/org/freedesktop/portal/desktop",
+                             "--method", "org.freedesktop.portal.Settings.Read",
+                             "org.freedesktop.appearance", "color-scheme").rstrip(",)>")
+        if answer.endswith("uint32 1"):
+            return "dark"
+        if answer.endswith("uint32 2"):
+            return "light"
+        desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
+        qt_knows = "kde" in desktop or "lxqt" in desktop
+    if qt_knows:
+        return "light" if hint == Qt.ColorScheme.Light else None
+    # no portal: the setting itself
+    answer = ask_desktop("gsettings", "get", "org.gnome.desktop.interface", "color-scheme")
+    if "dark" in answer:
+        return "dark"
+    if "light" in answer:
         return "light"
-    # the desktop portal (GNOME, KDE, Xfce, Cinnamon...): 1 = dark, 2 = light, 0 = no preference
-    try:
-        r = subprocess.run(["gdbus", "call", "--session", "--timeout", "2", "--dest", "org.freedesktop.portal.Desktop",
-                            "--object-path", "/org/freedesktop/portal/desktop", "--method",
-                            "org.freedesktop.portal.Settings.ReadOne", "org.freedesktop.appearance", "color-scheme"],
-                           capture_output=True, text=True, timeout=4)
-        value = r.stdout.strip().rstrip(",)").split()[-1] if r.returncode == 0 and r.stdout.strip() else ""
-        if value.endswith("1"):
-            return "dark"
-        if value.endswith("2"):
-            return "light"
-    except (OSError, subprocess.SubprocessError, IndexError):
-        pass
-    try:  # GNOME without the portal
-        r = subprocess.run(["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
-                           capture_output=True, text=True, timeout=4)
-        if "dark" in r.stdout:
-            return "dark"
-        if "light" in r.stdout:
-            return "light"
-        r = subprocess.run(["gsettings", "get", "org.gnome.desktop.interface", "gtk-theme"],
-                           capture_output=True, text=True, timeout=4)
-        if "dark" in r.stdout.lower():
-            return "dark"
-    except (OSError, subprocess.SubprocessError):
-        pass
+    if "dark" in ask_desktop("gsettings", "get", "org.gnome.desktop.interface", "gtk-theme").lower():
+        return "dark"
     return None
 
 
+def is_dark(app):
+    return app.palette().color(QPalette.ColorRole.Window).lightness() < 128
+
+
 def apply_color_scheme(app):
-    """Dark like the rest of MC OS: unless the desktop asks for light, the store is dark, also
-    on desktops whose Qt theme doesn't follow the system's dark mode (GNOME and others give
-    Qt apps a light look there). MCOS_THEME=light or dark decides it by hand."""
+    """Dark like the rest of MC OS unless the computer asks for light. A theme that is dark
+    already is left alone. MCOS_THEME=light or dark decides it by hand."""
     wanted = os.environ.get("MCOS_THEME") or system_color_scheme() or "dark"
-    if wanted != "dark" or app.palette().color(QPalette.ColorRole.Window).lightness() < 128:
-        return  # light was asked for, or the desktop's theme is dark already (KDE Breeze Dark...)
+    if wanted != "dark" or is_dark(app):
+        return
+    if hasattr(app.styleHints(), "setColorScheme"):  # Qt 6.8+: web pages in the app follow this
+        app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
     app.setStyle("Fusion")
-    p = QPalette()
-    window, base, text = QColor(45, 45, 48), QColor(30, 30, 32), QColor(235, 235, 235)
-    for role, color in ((QPalette.ColorRole.Window, window), (QPalette.ColorRole.WindowText, text),
-                        (QPalette.ColorRole.Base, base), (QPalette.ColorRole.AlternateBase, window),
-                        (QPalette.ColorRole.ToolTipBase, base), (QPalette.ColorRole.ToolTipText, text),
-                        (QPalette.ColorRole.Text, text), (QPalette.ColorRole.Button, QColor(58, 58, 62)),
-                        (QPalette.ColorRole.ButtonText, text), (QPalette.ColorRole.BrightText, QColor(255, 80, 80)),
-                        (QPalette.ColorRole.Link, QColor(90, 160, 255)), (QPalette.ColorRole.Highlight, QColor(38, 120, 210)),
-                        (QPalette.ColorRole.HighlightedText, QColor(255, 255, 255)),
-                        (QPalette.ColorRole.PlaceholderText, QColor(150, 150, 155)),
-                        (QPalette.ColorRole.Light, QColor(80, 80, 85)), (QPalette.ColorRole.Midlight, QColor(65, 65, 70)),
-                        (QPalette.ColorRole.Mid, QColor(110, 110, 115)), (QPalette.ColorRole.Dark, QColor(25, 25, 27)),
-                        (QPalette.ColorRole.Shadow, QColor(0, 0, 0))):
-        p.setColor(role, color)
-    for role in (QPalette.ColorRole.WindowText, QPalette.ColorRole.Text, QPalette.ColorRole.ButtonText):
-        p.setColor(QPalette.ColorGroup.Disabled, role, QColor(120, 120, 125))
+    p, role = QPalette(), QPalette.ColorRole
+    for r, color in ((role.Window, "#2d2d30"), (role.WindowText, "#ebebeb"),
+                     (role.Base, "#1e1e20"), (role.AlternateBase, "#2d2d30"),
+                     (role.ToolTipBase, "#1e1e20"), (role.ToolTipText, "#ebebeb"),
+                     (role.Text, "#ebebeb"), (role.Button, "#3a3a3e"), (role.ButtonText, "#ebebeb"),
+                     (role.BrightText, "#ff5050"), (role.Link, "#5aa0ff"),
+                     (role.Highlight, "#2678d2"), (role.HighlightedText, "#ffffff"),
+                     (role.PlaceholderText, "#96969b"), (role.Light, "#505055"),
+                     (role.Midlight, "#414146"), (role.Mid, "#6e6e73"), (role.Dark, "#19191b"),
+                     (role.Shadow, "#000000")):
+        p.setColor(r, QColor(color))
+    for r in (role.WindowText, role.Text, role.ButtonText):
+        p.setColor(QPalette.ColorGroup.Disabled, r, QColor("#78787d"))
     app.setPalette(p)
 
 
