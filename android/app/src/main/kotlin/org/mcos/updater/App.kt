@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package org.mcos.updater
+
+import android.app.Application
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+/** What's happening to one app right now. */
+sealed interface Status {
+    data object Waiting : Status
+    data class Downloading(val part: Float) : Status
+    data object Installing : Status
+    /** Android asked "install this?" and the person left without answering. */
+    data class NeedsOk(val question: Intent) : Status
+    /** otherKey: the copy on the phone was signed by someone else, so it has to go first. */
+    data class Failed(val why: String, val otherKey: Boolean = false) : Status
+}
+
+/** What the screen shows. Changed on the main thread only. */
+class App : Application() {
+    companion object {
+        lateinit var app: App
+        private const val CHANNEL = "updates"
+        private const val NOTE = 1
+    }
+
+    val main = Handler(Looper.getMainLooper())
+    var items by mutableStateOf<List<Item>>(emptyList())
+    val status = mutableStateMapOf<String, Status>()
+    var checking by mutableStateOf(false)
+    var problem by mutableStateOf<String?>(null)
+    var checkedAt by mutableLongStateOf(0)
+    var auto by mutableStateOf(true)
+        private set
+    /** The screen is open (Android's questions can be shown straight away). */
+    @Volatile var visible = false
+
+    private val prefs by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
+
+    override fun onCreate() {
+        super.onCreate()
+        app = this
+        auto = prefs.getBoolean("auto", true)
+        checkedAt = prefs.getLong("checked", 0)
+        items = Catalog.onPhone(this, Catalog.savedList(this))
+        getSystemService(NotificationManager::class.java)
+            .createNotificationChannel(NotificationChannel(CHANNEL, "Updates", NotificationManager.IMPORTANCE_DEFAULT))
+        CheckJob.schedule(this)
+    }
+
+    fun changeAuto(on: Boolean) {
+        auto = on
+        prefs.edit().putBoolean("auto", on).apply()
+    }
+
+    /** Looks at what's on the phone again (after an install, or coming back to the app). */
+    fun look() {
+        items = Catalog.onPhone(this, items.map { it.app })
+    }
+
+    fun check() {
+        if (checking) return
+        checking = true
+        Thread {
+            val error = refresh()
+            main.post {
+                checking = false
+                problem = error
+            }
+        }.start()
+    }
+
+    /** Gets the newest list (not on the main thread). Returns what went wrong, or null. */
+    fun refresh(): String? = try {
+        val list = Catalog.onPhone(this, Catalog.fetch(this))
+        val now = System.currentTimeMillis()
+        prefs.edit().putLong("checked", now).apply()
+        main.post { items = list; checkedAt = now }
+        null
+    } catch (e: Exception) {
+        "Couldn't look for updates. Check the internet connection and try again."
+    }
+
+    /** One notification for everything that needs the person; it opens the app. */
+    fun notify(title: String, text: String, open: Intent = Intent(this, MainActivity::class.java)) {
+        val tap = PendingIntent.getActivity(this, 0, open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n = Notification.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle(title).setContentText(text)
+            .setContentIntent(tap).setAutoCancel(true).setOnlyAlertOnce(true).build()
+        getSystemService(NotificationManager::class.java).notify(NOTE, n)
+    }
+
+    fun clearNotification() = getSystemService(NotificationManager::class.java).cancel(NOTE)
+}

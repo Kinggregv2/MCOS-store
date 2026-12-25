@@ -1,4 +1,4 @@
-# Tests the store and builds it as .rpm (MC OS, Fedora), .deb (Debian, Ubuntu) and Arch
+# Tests the store, builds MCOS Updater for Android and builds the store as .rpm (MC OS, Fedora), .deb (Debian, Ubuntu) and Arch
 # package. Every merge to main publishes all three as a new release by itself: the newest
 # release's version with its last number raised (v0.1.0 -> v0.1.1). To start a bigger
 # version, make that release on GitHub's Releases page (e.g. v0.2.0); the packages are
@@ -125,14 +125,87 @@ jobs:
           name: mcos-store-deb
           path: out/*.deb
 
+  # MCOS Updater for Android (android/). It has its own version (android/version.txt), so phones
+  # aren't offered an "update" each time only the store for computers changed.
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Build the APK
+        run: |
+          version=$(cat android/version.txt)
+          gradle -p android :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest
+          mkdir -p out test
+          cp android/app/build/outputs/apk/release/app-release.apk "out/mcos-updater-$version.apk"
+          # (the same file under a name that never changes, for a link that always gets the newest)
+          cp "out/mcos-updater-$version.apk" out/mcos-updater.apk
+          "$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs out/mcos-updater.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk test/updater.apk
+          cp android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk test/tests.apk
+          UPDATER_VERSION=99.0.0 gradle -p android :app:assembleDebug
+          cp android/app/build/outputs/apk/debug/app-debug.apk test/updater-99.apk
+          ls -l out test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcos-updater-android
+          path: out/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-test-files
+          path: test/*.apk
+
+  android-test:
+    name: Updates on Android ${{ matrix.api }}
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-test-files
+          path: test
+      - name: Let the emulator use the processor's virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and update Server Link on an emulated phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash tools/test-android-updater.sh ${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-screens-${{ matrix.api }}
+          path: screens
+          if-no-files-found: ignore
+
   release:
     if: github.event_name == 'push'
-    needs: [version, rpm, arch, deb]
+    needs: [version, rpm, arch, deb, android, android-test]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: out
+          pattern: mcos-*
           merge-multiple: true
       - name: Release
         env:
