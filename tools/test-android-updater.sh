@@ -9,6 +9,7 @@ mkdir -p screens
 collect() {
   adb pull /data/local/tmp/screens/. screens/ >/dev/null 2>&1 || true
   adb logcat -d > screens/logcat.txt || true
+  grep -E 'PackageInstaller|SilentUpdate|org.mcos.updater' screens/logcat.txt | tail -60 || true
 }
 trap collect EXIT
 
