@@ -11,7 +11,13 @@ repo=${1:?usage: $0 OWNER/REPO [PACKAGE]}
 . /etc/os-release
 case " ${ID:-} ${ID_LIKE:-} " in
     *" arch "*) system=pacman; pacman -Syu --noconfirm --needed python sudo >/dev/null ;;
-    *" fedora "*) system=rpm; dnf -y -q install python3 sudo ;;
+    *" fedora "*) system=rpm
+        # Fedora's mirror list doesn't always answer: try again, as build.yml does
+        for i in 1 2 3; do
+            dnf -y -q install python3 sudo && break
+            (( i < 3 )) || exit 1
+            dnf clean all || true; sleep 15
+        done ;;
     *" debian "* | *" ubuntu "*) system=deb; apt-get -qq update; DEBIAN_FRONTEND=noninteractive apt-get -qq install -y python3 sudo ;;
     *) echo "unknown system"; exit 2 ;;
 esac
@@ -22,15 +28,30 @@ cp -r "$here" /home/builder/store && chown -R builder /home/builder/store
 py() { sudo -u builder env MCOS_STORE_SYSTEM=$system MCOS_STORE_BUILD_REF="${MCOS_STORE_BUILD_REF:-}" HOME=/home/builder python3 - "$@"; }
 
 echo "== $repo on $system: what the build needs"
-mapfile -t deps < <(py "$repo" <<'PY'
-import sys; sys.path.insert(0, "/home/builder/store/src")
+needs=$(py "$repo" <<'PY'
+import sys, time; sys.path.insert(0, "/home/builder/store/src")
 import mcos_store_catalog as c
-recipe = c.build_recipe({"repo": sys.argv[1]})
+app = {"repo": sys.argv[1]}
+url = f"https://raw.githubusercontent.com/{c.source_repo(app)}/{c.BUILD_REF}/{c.BUILD_FILE}"
+# build_recipe gives None for a network error too. Dozens of these jobs ask GitHub at the
+# same moment and now and then one is refused, so tell that apart and ask again.
+for wait in (5, 15, 30, 60, None):
+    try:
+        if c.fetch(url, accept="*/*", fresh=True) is None:
+            sys.exit(f"{app['repo']} has no {c.BUILD_FILE}")
+        break
+    except c.StoreError as err:
+        print(f"{c.BUILD_FILE}: {err}", file=sys.stderr)
+        if wait is None:
+            sys.exit(1)
+        time.sleep(wait)
+recipe = c.build_recipe(app)
 if not recipe:
-    sys.exit(f"{sys.argv[1]} has no {c.BUILD_FILE}")
+    sys.exit(f"{app['repo']}'s {c.BUILD_FILE} can't be read")
 print("\n".join(c.build_deps(recipe)))
 PY
 )
+mapfile -t deps <<< "$needs"
 echo "${deps[*]}"
 bash "$here/src/mcos-store-helper" deps "${deps[@]}"
 
