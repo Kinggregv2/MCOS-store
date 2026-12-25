@@ -35,22 +35,25 @@ app = {"repo": sys.argv[1]}
 url = f"https://raw.githubusercontent.com/{c.source_repo(app)}/{c.BUILD_REF}/{c.BUILD_FILE}"
 # build_recipe gives None for a network error too. Dozens of these jobs ask GitHub at the
 # same moment and now and then one is refused, so tell that apart and ask again.
+# A "not found" can be a passing hiccup of raw.githubusercontent.com too (Dec 25: ScreenshotFinder's
+# file was there, but one read said it wasn't), so that's asked again as well before giving up.
 for wait in (5, 15, 30, 60, None):
     try:
-        if c.fetch(url, accept="*/*", fresh=True) is None:
-            sys.exit(f"{app['repo']} has no {c.BUILD_FILE}")
-        break
+        if c.fetch(url, accept="*/*", fresh=True) is not None:
+            break
+        problem = f"{app['repo']} has no {c.BUILD_FILE}"
     except c.StoreError as err:
-        print(f"{c.BUILD_FILE}: {err}", file=sys.stderr)
-        if wait is None:
-            sys.exit(1)
-        time.sleep(wait)
+        problem = f"{c.BUILD_FILE}: {err}"
+    print(problem + ("" if wait is None else f" (asking again in {wait}s)"), file=sys.stderr)
+    if wait is None:
+        sys.exit(problem)
+    time.sleep(wait)
 recipe = c.build_recipe(app)
 if not recipe:
     sys.exit(f"{app['repo']}'s {c.BUILD_FILE} can't be read")
 print("\n".join(c.build_deps(recipe)))
 PY
-)
+) || exit 1
 mapfile -t deps <<< "$needs"
 echo "${deps[*]}"
 bash "$here/src/mcos-store-helper" deps "${deps[@]}"
