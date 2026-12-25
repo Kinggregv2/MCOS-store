@@ -513,6 +513,7 @@ class AutoUpdate(unittest.TestCase):
 class Categories(unittest.TestCase):
     def test_opendex_is_for_artists(self):
         self.assertEqual(c.categories("opendex", []), ["Artist"])
+        self.assertEqual(c.categories("simulated", []), ["Artist"])
 
     def test_topics_win_then_list_then_general(self):
         self.assertEqual(c.categories("Anything", ["mcos-artist", "mcos-minecraft"]), ["Minecraft", "Artist"])
