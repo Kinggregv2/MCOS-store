@@ -24,7 +24,7 @@ import mcos_store_github as github  # noqa: E402
 
 from PyQt6.QtCore import QObject, QProcess, QProcessEnvironment, Qt, QTimer, pyqtSignal  # noqa: E402
 from PyQt6.QtCore import QSettings, QStandardPaths, QUrl  # noqa: E402
-from PyQt6.QtGui import QDesktopServices, QFont, QIcon, QPixmap  # noqa: E402
+from PyQt6.QtGui import QColor, QDesktopServices, QFont, QIcon, QPalette, QPixmap  # noqa: E402
 from PyQt6.QtWidgets import (  # noqa: E402
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QProgressBar,
@@ -203,6 +203,7 @@ class Card(QFrame):
         layout.addLayout(inner, 1)
 
         self.busy = False
+        self.queued = False
         self.done_text = None
         self.refresh()
 
@@ -255,18 +256,25 @@ class Card(QFrame):
             self.note.setText(f"Installed · version {have} · no longer in the store")
         if self.done_text and self.state == "installed":  # what the last click did, so it's clear it worked
             self.note.setText(self.done_text)
+        if getattr(self, "queued", False):
+            self.main.setText("Queued · click to cancel")
+            self.note.setText("Waits for the app before it, then installs by itself")
         self.update_enabled()
 
     def update_enabled(self):
         idle = not self.store.working
+        queued = getattr(self, "queued", False)
+        # Install and Update also work while another app installs: they wait in line
         self.main.setEnabled(not self.busy and (
-            (self.state in ("install", "update") and idle) or self.state == "link" or
+            self.state in ("install", "update") or queued or self.state == "link" or
             (self.state == "installed" and self.main.text() == "Open")))
-        self.remove.setEnabled(idle and not self.busy)
-        self.update_button.setEnabled(idle and not self.busy)
+        self.remove.setEnabled(idle and not self.busy and not queued)
+        self.update_button.setEnabled(not self.busy and not queued)
 
     def main_clicked(self):
-        if self.state in ("install", "update"):
+        if getattr(self, "queued", False):
+            self.store.unqueue(self)
+        elif self.state in ("install", "update"):
             self.store.install(self)
         elif self.state == "link":
             QDesktopServices.openUrl(QUrl(self.app["link"]))
@@ -1039,11 +1047,16 @@ class Store(QMainWindow):
 
     def set_working(self, working):
         self.working = working
-        for card in self.cards:
+        for card in self.all_cards():
             card.update_enabled()
-        self.update_all_button.setEnabled(not working)
 
     def install(self, card):
+        if self.working or card.queued:  # one at a time (the package system takes one): wait in line
+            if card not in self.queue and not card.busy:
+                card.queued = True
+                self.queue.append(card)
+                card.refresh()
+            return
         card.busy = True
         self.set_working(True)
         card.bar.setRange(0, 0)
@@ -1178,21 +1191,36 @@ class Store(QMainWindow):
             return
         names = ", ".join(c.app["name"] for c in pending)
         self.updates_text.setText(f"{len(pending)} update{'s' if len(pending) > 1 else ''} ready: {names}")
-        self.update_all_button.setEnabled(not self.working)
+        self.update_all_button.setEnabled(True)  # (while busy: the updates join the line)
         self.updates.show()
 
     def update_all(self):
-        self.queue = self.pending_updates()
-        self.next_update()
+        for card in self.pending_updates():
+            if card not in self.queue:
+                card.queued = True
+                self.queue.append(card)
+                card.refresh()
+        if not self.working:
+            self.next_update()
+
+    def unqueue(self, card):
+        if card in self.queue:
+            self.queue.remove(card)
+        card.queued = False
+        card.refresh()
 
     def next_update(self):
+        """Starts the next app waiting in line (Install, Update or Update all clicked while busy)."""
         while self.queue:
             card = self.queue.pop(0)
+            card.queued = False
+            if card.app.get("gone") or card.busy or card not in self.all_cards():
+                continue
             if card.state == "update":
                 self.updates_text.setText(f"Updating {card.app['name']}…")
                 self.update_all_button.setEnabled(False)
-                self.install(card)
-                return
+            self.install(card)
+            return
         self.show_updates()
 
     def run_helper(self, card, args, done, helper=HELPER):
@@ -1414,10 +1442,74 @@ class CanOpener(QDialog):
         self.store.load()  # (an app from the store's list now shows as installed)
 
 
+def system_color_scheme():
+    """"dark", "light" or None (no preference), asked the way each desktop answers it."""
+    hint = QApplication.styleHints().colorScheme()
+    if hint == Qt.ColorScheme.Dark:
+        return "dark"
+    if hint == Qt.ColorScheme.Light:
+        return "light"
+    # the desktop portal (GNOME, KDE, Xfce, Cinnamon...): 1 = dark, 2 = light, 0 = no preference
+    try:
+        r = subprocess.run(["gdbus", "call", "--session", "--timeout", "2", "--dest", "org.freedesktop.portal.Desktop",
+                            "--object-path", "/org/freedesktop/portal/desktop", "--method",
+                            "org.freedesktop.portal.Settings.ReadOne", "org.freedesktop.appearance", "color-scheme"],
+                           capture_output=True, text=True, timeout=4)
+        value = r.stdout.strip().rstrip(",)").split()[-1] if r.returncode == 0 and r.stdout.strip() else ""
+        if value.endswith("1"):
+            return "dark"
+        if value.endswith("2"):
+            return "light"
+    except (OSError, subprocess.SubprocessError, IndexError):
+        pass
+    try:  # GNOME without the portal
+        r = subprocess.run(["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+                           capture_output=True, text=True, timeout=4)
+        if "dark" in r.stdout:
+            return "dark"
+        if "light" in r.stdout:
+            return "light"
+        r = subprocess.run(["gsettings", "get", "org.gnome.desktop.interface", "gtk-theme"],
+                           capture_output=True, text=True, timeout=4)
+        if "dark" in r.stdout.lower():
+            return "dark"
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def apply_color_scheme(app):
+    """Dark like the rest of MC OS: unless the desktop asks for light, the store is dark, also
+    on desktops whose Qt theme doesn't follow the system's dark mode (GNOME and others give
+    Qt apps a light look there). MCOS_THEME=light or dark decides it by hand."""
+    wanted = os.environ.get("MCOS_THEME") or system_color_scheme() or "dark"
+    if wanted != "dark" or app.palette().color(QPalette.ColorRole.Window).lightness() < 128:
+        return  # light was asked for, or the desktop's theme is dark already (KDE Breeze Dark...)
+    app.setStyle("Fusion")
+    p = QPalette()
+    window, base, text = QColor(45, 45, 48), QColor(30, 30, 32), QColor(235, 235, 235)
+    for role, color in ((QPalette.ColorRole.Window, window), (QPalette.ColorRole.WindowText, text),
+                        (QPalette.ColorRole.Base, base), (QPalette.ColorRole.AlternateBase, window),
+                        (QPalette.ColorRole.ToolTipBase, base), (QPalette.ColorRole.ToolTipText, text),
+                        (QPalette.ColorRole.Text, text), (QPalette.ColorRole.Button, QColor(58, 58, 62)),
+                        (QPalette.ColorRole.ButtonText, text), (QPalette.ColorRole.BrightText, QColor(255, 80, 80)),
+                        (QPalette.ColorRole.Link, QColor(90, 160, 255)), (QPalette.ColorRole.Highlight, QColor(38, 120, 210)),
+                        (QPalette.ColorRole.HighlightedText, QColor(255, 255, 255)),
+                        (QPalette.ColorRole.PlaceholderText, QColor(150, 150, 155)),
+                        (QPalette.ColorRole.Light, QColor(80, 80, 85)), (QPalette.ColorRole.Midlight, QColor(65, 65, 70)),
+                        (QPalette.ColorRole.Mid, QColor(110, 110, 115)), (QPalette.ColorRole.Dark, QColor(25, 25, 27)),
+                        (QPalette.ColorRole.Shadow, QColor(0, 0, 0))):
+        p.setColor(role, color)
+    for role in (QPalette.ColorRole.WindowText, QPalette.ColorRole.Text, QPalette.ColorRole.ButtonText):
+        p.setColor(QPalette.ColorGroup.Disabled, role, QColor(120, 120, 125))
+    app.setPalette(p)
+
+
 def main():
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setDesktopFileName("mcos-store")
+    apply_color_scheme(app)
     window = Store()
     window.setAcceptDrops(True)  # (an install file dropped on the store opens the Can Opener)
     if "--updates" in sys.argv:
