@@ -136,8 +136,45 @@ case ${1:-} in
         (( rc == 0 )) || echo "The packages the build needs couldn't be installed (see above)."
         exit "$rc"
         ;;
+    upgrade)
+        # the whole computer: everything from the system's own repositories (and system-wide
+        # Flatpaks), the same as "sudo apt update && sudo apt full-upgrade" / "sudo dnf upgrade" /
+        # "sudo pacman -Syu", with no terminal
+        stage "Looking for updates…"
+        case $system in
+            rpm) retry dnf -y upgrade --refresh ;;
+            deb)
+                export DEBIAN_FRONTEND=noninteractive
+                retry apt-get update && stage "Updating the system…" &&
+                    # keep changed settings files, take the new one only where none was changed
+                    retry apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold full-upgrade ;;
+            pacman)
+                # the keyring first, so new packages' signatures are known (Arch's advice)
+                retry pacman -Sy --needed --noconfirm archlinux-keyring && stage "Updating the system…" &&
+                    retry pacman -Su --noconfirm ;;
+        esac
+        rc=$?
+        if (( rc == 0 )) && command -v flatpak >/dev/null && [[ -n $(flatpak list --system --columns=application 2>/dev/null) ]]; then
+            stage "Updating Flatpak apps…"
+            flatpak update -y --noninteractive --system || echo "Some Flatpak apps couldn't be updated."
+        fi
+        if (( rc == 0 )); then
+            # does it need a restart to finish? (a new kernel or core libraries)
+            reboot=0
+            case $system in
+                deb) [[ -e /var/run/reboot-required ]] && reboot=1 ;;
+                rpm) # exit 1 = a restart is needed (other codes: it can't tell)
+                     dnf needs-restarting -r >/dev/null 2>&1; [[ $? -eq 1 ]] && reboot=1 ;;
+                pacman) [[ -d /usr/lib/modules/$(uname -r) ]] || reboot=1 ;;
+            esac
+            (( reboot )) && echo "@@restart"
+        else
+            echo "The system couldn't be updated (see above)."
+        fi
+        exit "$rc"
+        ;;
     *)
-        echo "usage: $0 install FILE | remove NAME | deps NAME..." >&2
+        echo "usage: $0 install FILE | remove NAME | deps NAME... | upgrade" >&2
         exit 2
         ;;
 esac

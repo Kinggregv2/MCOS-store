@@ -66,6 +66,8 @@ jobs:
           bash -n src/mcos-store-update-helper
           python3 -m py_compile src/mcos-store src/mcos_store_catalog.py src/mcos_store_github.py
           python3 -m unittest discover -s tests -v
+      - name: Update everything works (dnf)
+        run: bash src/mcos-store-helper upgrade
       - name: Build the .rpm
         run: |
           version=${{ needs.version.outputs.version }}
@@ -89,6 +91,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      - name: Update everything works (pacman)
+        run: bash src/mcos-store-helper upgrade
       - name: Build the Arch package
         run: |
           pacman -Syu --noconfirm --needed base-devel
