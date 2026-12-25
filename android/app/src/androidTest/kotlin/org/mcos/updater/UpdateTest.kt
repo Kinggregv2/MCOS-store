@@ -152,6 +152,8 @@ class UpdateTest {
             phone.openNotification()
             assertTrue(phone.wait(Until.hasObject(By.text("Update ready")), 30000))
             shot("5-notification")
+            phone.executeShellCommand("cmd statusbar collapse")
+            assertTrue(phone.wait(Until.gone(By.text("Update ready")), 10000))
         }
     }
 
