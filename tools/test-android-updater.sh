@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests MCOS Updater on the running Android emulator: installing, updating with a tap and by
 # itself, a damaged download, and updating itself. Used by .github/workflows/build.yml.
-#   tools/test-android-updater.sh API   (needs test/updater.apk, test/updater-99.apk, test/tests.apk)
+#   tools/test-android-updater.sh API   (needs test/updater-release.apk, test/updater.apk, test/updater-99.apk, test/tests.apk)
 set -e
 api=$1
 me=org.mcos.updater
@@ -17,6 +17,25 @@ curl -sSfL --retry 5 -o test/link.apk \
   https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.18/server-link-0.0.18.apk
 adb push test/link.apk /data/local/tmp/server-link-0.0.18.apk
 adb shell cmd uimode night "$([ "$api" -ge 35 ] && echo yes || echo no)"
+
+echo "The released build opens and shows the real app list"
+adb install test/updater-release.apk
+adb shell mkdir -p /data/local/tmp/screens
+opened=
+for _ in $(seq 8); do
+  adb shell am start -W -n $me/.MainActivity
+  sleep 5
+  adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null || true
+  adb shell cat /data/local/tmp/ui.xml > test/ui.xml || true
+  if grep -q 'text="Server Link"' test/ui.xml; then opened=yes; break; fi
+done
+adb shell screencap -p /data/local/tmp/screens/0-released-build.png
+adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:$me
+sleep 4
+adb shell screencap -p /data/local/tmp/screens/0-icon.png
+[ -n "$opened" ] || { echo "The released build didn't show its list"; exit 1; }
+adb uninstall $me
+
 adb install -r test/updater.apk
 adb install -r test/tests.apk
 # (the person's one-time "Allow from this source")

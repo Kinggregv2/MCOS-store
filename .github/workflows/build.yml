@@ -143,6 +143,7 @@ jobs:
           version=$(cat android/version.txt)
           gradle -p android :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest
           mkdir -p out test
+          cp android/app/build/outputs/apk/release/app-release.apk test/updater-release.apk
           cp android/app/build/outputs/apk/release/app-release.apk "out/mcos-updater-$version.apk"
           # (the same file under a name that never changes, for a link that always gets the newest)
           cp "out/mcos-updater-$version.apk" out/mcos-updater.apk
