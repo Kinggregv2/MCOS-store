@@ -19,11 +19,10 @@
         </intent>
     </queries>
 
-    <!-- (the icon is Android's own stand-in until there is real art for it) -->
     <application
         android:name=".App"
         android:label="MCOS Updater"
-        android:icon="@android:drawable/sym_def_app_icon"
+        android:icon="@mipmap/icon"
         android:theme="@style/Start"
         android:allowBackup="false"
         android:usesCleartextTraffic="false">
