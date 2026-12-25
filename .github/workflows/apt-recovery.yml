@@ -1,0 +1,25 @@
+# Installs an app on a real Debian whose apt is broken in the ways that used to need a terminal.
+name: apt recovery
+
+on:
+  pull_request:
+    paths:
+      - src/mcos-store-helper
+      - tools/test-apt-recovery.sh
+      - tools/old-copy-proxy.py
+      - .github/workflows/apt-recovery.yml
+
+jobs:
+  recover:
+    name: ${{ matrix.problem }}
+    runs-on: ubuntu-latest
+    container: debian:stable
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        problem: [old-copy, no-qemu, interrupted]
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/test-apt-recovery.sh ${{ matrix.problem }}
+        shell: bash
