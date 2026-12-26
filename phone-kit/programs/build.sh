@@ -64,7 +64,7 @@ java() {
   for abi in arm64-v8a x86_64; do
     arch=aarch64; [ $abi = x86_64 ] && arch=x86_64
     mkdir -p "$out/$abi" "$work/java-$abi"
-    curl -sSfL --retry 5 -o "$work/java.tar.xz" "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre17/jre17-android-$arch.tar.xz"
+    curl -sSfL --retry 5 -o "$work/java.tar.xz" "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre17/jre17-android-${arch/aarch/arm}.tar.xz"
     tar xJf "$work/java.tar.xz" -C "$work/java-$abi"
     home=$(dirname "$(dirname "$(find "$work/java-$abi" -name release -o -name modules | grep /lib/modules)")")
     (cd "$home"; cat release; du -sh .; ls lib lib/server; for l in lib/server/libjvm.so lib/libjava.so lib/libawt.so; do "$bin/llvm-readelf" -d $l | grep NEEDED; done
