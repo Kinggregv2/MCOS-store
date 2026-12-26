@@ -7,6 +7,7 @@ inputs:
   pip: {description: "Python packages that go into the app", default: "PyQt6"}
   open: {description: "A file to open the app with when trying it", default: ""}
   spec: {description: "PyInstaller spec", default: packaging/windows/app.spec}
+  made: {description: "'yes' when dist/NAME.app is made already, not with PyInstaller. Such an app shows the \"not tested\" note itself", default: ""}
 runs:
   using: composite
   steps:
@@ -19,9 +20,11 @@ runs:
         APP_PIP: ${{ inputs.pip }}
         APP_OPEN: ${{ inputs.open }}
         APP_SPEC: ${{ inputs.spec }}
+        APP_MADE: ${{ inputs.made }}
         KIT: ${{ github.action_path }}
       run: |
         python3 -m pip install --disable-pip-version-check -q pyinstaller pillow pyobjc-framework-Quartz $APP_PIP
-        python3 "$KIT/build.py"
+        [[ -n $APP_MADE ]] || python3 "$KIT/build.py"
+        python3 "$KIT/sign.py"
         python3 "$KIT/try.py"
         python3 "$KIT/dmg.py"
