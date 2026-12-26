@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths-ignore: ["phone-kit/**"]      # (the kit is for the other apps' builds: no new store for it)
+    paths-ignore: ["phone-kit/**", "mac-kit/**"]      # (the kits are for the other apps' builds: no new store for it)
   pull_request:
 
 permissions:
