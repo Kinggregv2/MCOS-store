@@ -35,7 +35,7 @@ static int run(void) {
         } else options[n++].optionString = words[i];
     }
     if (i >= count) return wrong("main class", "missing");
-    JavaVMInitArgs args = {JNI_VERSION_1_8, n, options, JNI_FALSE};
+    JavaVMInitArgs args = {JNI_VERSION_1_6, n, options, JNI_FALSE};
     JavaVM *vm;
     JNIEnv *env;
     jint r = create(&vm, (void **) &env, &args);
