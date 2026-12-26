@@ -92,8 +92,8 @@ export const phone = {
   view: saved => ask('view', saved.path ? { path: saved.path, mime: saved.mime } : { uri: saved.uri, mime: saved.mime }).catch(() => toast('No app on this phone opens that kind of file.')),
   share: what => ask('share', typeof what === 'string' ? { text: what } : what),
   open: url => ask('open', { url }).catch(() => toast('No browser on this phone.')),
-  /** The address for a <video> or <audio> of what serve(path) answers. (Old WebViews can't play those from inside the app.) */
-  stream: async path => +(navigator.userAgent.match(/Chrome\/(\d+)/) || [0, 999])[1] < 100 && native ? ask('stream', { path }) : '/~/' + path,
+  /** The address for a <video> or <audio> of what serve(path) answers. (WebViews get stuck on those from inside the app: old and new ones.) */
+  stream: async path => native ? ask('stream', { path }) : '/~/' + path,
   copy: async (text, said) => { await ask('copy', { text }); toast(said || 'Copied') },
   paste: () => ask('paste'),
   /** Keeps the screen on. */

@@ -109,7 +109,7 @@ def _stream(path):
             first, last, ranged = 0, whole - 1, self.headers.get("Range", "").removeprefix("bytes=")
             if ranged:
                 a, _, b = ranged.partition("-")
-                first, last = int(a), min(int(b), last) if b else last
+                first, last = (int(a), min(int(b), last) if b else last) if a else (max(0, whole - int(b)), last)
             self.send_response(206 if ranged else 200)
             for k, v in {"Content-Type": got[0], "Content-Length": last - first + 1, "Accept-Ranges": "bytes"}.items():
                 self.send_header(k, str(v))
