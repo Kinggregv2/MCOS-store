@@ -18,6 +18,7 @@ import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
 import java.util.concurrent.Executors
+import java.util.zip.ZipInputStream
 
 /** Python and what it needs, alive for as long as the process (the window can come and go). */
 class App : Application() {
@@ -53,15 +54,13 @@ class App : Application() {
         val stamp = "${BuildConfig.VERSION_NAME} ${packageManager.getPackageInfo(packageName, 0).lastUpdateTime}"
         if (done.exists() && done.readText() == stamp) return to
         to.deleteRecursively()
-        fun copy(path: String, file: File) {
-            val inside = assets.list(path).orEmpty()
-            if (inside.isEmpty()) runCatching { assets.open(path) }.getOrNull()?.use { from ->
-                file.parentFile?.mkdirs()
-                file.outputStream().use { from.copyTo(it) }
-            } else inside.forEach { copy("$path/$it", File(file, it)) }
-        }
         to.mkdirs()
-        copy("data", to)
+        ZipInputStream(assets.open("data.zip").buffered()).use { zip ->
+            generateSequence { zip.nextEntry }.forEach {
+                val file = File(to, it.name)
+                if (it.isDirectory) file.mkdirs() else { file.parentFile?.mkdirs(); file.outputStream().use { out -> zip.copyTo(out) } }
+            }
+        }
         done.writeText(stamp)
         return to
     }

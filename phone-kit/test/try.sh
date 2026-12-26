@@ -6,6 +6,7 @@ id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$1
 mkdir -p screens
 trap 'adb logcat -d > screens/logcat.txt; grep -E "AndroidRuntime|python.std|$id|chromium|DEBUG  " screens/logcat.txt | tail -80 || true' EXIT
 adb root; adb wait-for-device; sleep 2
+adb shell settings put global hide_error_dialogs 1      # (a slow launcher's "isn't responding")
 adb shell cmd uimode night "$([ "$2" -ge 35 ] && echo yes || echo no)"
 adb install -g out/*.apk
 SHOTS=screens node "$here/run.mjs" "$1" --device "$id"

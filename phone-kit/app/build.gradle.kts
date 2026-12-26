@@ -20,8 +20,12 @@ gen.deleteRecursively()
 copy { from(rootProject.file("web")); into(File(gen, "assets/web/kit")) }
 copy { from(phone) { include("*.js", "*.css", "web/**") }; exclude("test.mjs"); into(File(gen, "assets/web")) }
 (info["data"] as? Map<*, *>).orEmpty().forEach { (from, name) ->
-    copy { from(File(phone, from.toString())); into(File(gen, "assets/data/$name")) }
+    copy { from(File(phone, from.toString())); into(File(gen, "data/$name")) }
 }
+// (as one .zip: Android's tools unpack .gz files in assets and skip names starting with _)
+File(gen, "assets").mkdirs()
+File(gen, "data").mkdirs()
+ant.withGroovyBuilder { "zip"("destfile" to File(gen, "assets/data.zip").path, "basedir" to File(gen, "data").path, "whenempty" to "create") }
 copy { from(rootProject.file("python")); from(phone) { include("*.py") }; into(File(gen, "python")) }
 list("python").forEach { p ->
     val f = File(phone, p)

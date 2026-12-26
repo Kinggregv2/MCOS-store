@@ -192,7 +192,7 @@ export function show(e) {
 window.addEventListener('unhandledrejection', e => show(e.reason))
 window.addEventListener('error', e => e.error && show(e.error))
 
-export function ready() { document.documentElement.dataset.ready = '1'; ask('ready').catch(() => {}) }
+export function ready() { document.documentElement.dataset.ready = '1' }        // (the tests wait for it)
 export function broke(e) { ready(); show(e) }
 
 // ---------------------------------------------------------------- pieces
@@ -296,3 +296,4 @@ export const empty = (i, title, text, ...more) => h('div.empty', icon(i), h('div
 export const size = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB' : Math.ceil(n / 1e3) + ' KB'
 
 phone.on('copying', c => { toast(c ? `Opening ${c.name}: ${Math.round(c.part * 100)}%` : 'Opened', c ? 5000 : 800) })
+ask('ready').catch(() => {})       // from here on the phone can send answers and events
