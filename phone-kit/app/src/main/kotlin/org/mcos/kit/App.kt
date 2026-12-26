@@ -9,7 +9,9 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.ContentValues
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -131,7 +133,7 @@ class App : Application() {
         getSystemService(NotificationManager::class.java)
             .createNotificationChannel(NotificationChannel("busy", "Working", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this, "busy").setSmallIcon(android.R.drawable.stat_sys_download)
+        return Notification.Builder(this, "busy").setSmallIcon(if (BuildConfig.SERVICE.isEmpty()) android.R.drawable.stat_sys_download else android.R.drawable.ic_media_play)
             .setContentTitle(BuildConfig.APP_NAME).setContentText(busyText ?: "Finishing").setContentIntent(open)
             .setOngoing(true).setOnlyAlertOnce(true).setProgress(100, busyPart.coerceAtLeast(0), busyPart < 0).build()
     }
@@ -142,14 +144,27 @@ class BusyService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(1, App.app.notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        startForeground(1, App.app.notification(), kinds())
         if (App.app.busyText == null) stopSelf()
         else if (lock == null) lock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mcos:busy").apply { acquire(6 * 3600_000L) }
         return START_NOT_STICKY
     }
 
-    // Android 15 allows six hours a day of this
+    /** What app.json's "service" names, as far as the person allowed it: "microphone" lets the app go on listening behind other apps. */
+    private fun kinds(): Int {
+        fun allowed(name: String) = checkSelfPermission("android.permission.$name") == PackageManager.PERMISSION_GRANTED
+        var all = 0
+        for (kind in BuildConfig.SERVICE.split(" ")) when {
+            kind == "mediaPlayback" -> all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            Build.VERSION.SDK_INT < 30 -> {}
+            kind == "microphone" && allowed("RECORD_AUDIO") -> all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            kind == "camera" && allowed("CAMERA") -> all = all or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
+        }
+        return if (all == 0) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else all
+    }
+
+    // Android 15 allows six hours a day of dataSync
     override fun onTimeout(startId: Int, fgsType: Int) = stopSelf()
 
     override fun onDestroy() {

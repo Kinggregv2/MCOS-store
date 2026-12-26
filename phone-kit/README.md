@@ -10,6 +10,8 @@ version. An app's repository only has a `phone/` folder:
                          dependencies (Maven), programs (ffmpeg, quickjs: see programs/build.sh)
                          scene (true: phone_app.scene_start() and scene_frame(width, height) draw with OpenGL ES behind
                          the screens made with through: true; scene_frame answers true to go on, phone.redraw() starts it)
+                         service (["mediaPlayback", "microphone", "camera"]: what goes on behind other apps while phone.busy(...)
+                         shows its notification; without it: dataSync, six hours a day)
     phone/main.js        the screens, made from kit.js
     phone/style.css      optional
     phone/phone_app.py   functions the screens call: phone.call("name", {arg: 1})

@@ -40,12 +40,13 @@ fun filters(key: String, action: String) = list(key).joinToString("") { type ->
 }
 File(gen, "AndroidManifest.xml").writeText(
     rootProject.file("app/src/main/manifest.xml").readText()
-        .replace("<!--PERMISSIONS-->", list("permissions").joinToString("") { """<uses-permission android:name="android.permission.$it" />""" })
+        .replace("<!--PERMISSIONS-->", (list("permissions") + list("service").map { "FOREGROUND_SERVICE_" + it.replace(Regex("[A-Z]"), "_$0").uppercase() }).joinToString("") { """<uses-permission android:name="android.permission.$it" />""" })
         .replace("<!--FILTERS-->", filters("share", "SEND") + filters("open", "VIEW") + list("links").joinToString("") { scheme ->
             """<intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="$scheme" /></intent-filter>"""
         })
         .replace("<!--EXTRA-->", File(phone, "manifest-extra.xml").let { if (it.exists()) it.readText() else "" })
         .replace("APP_NAME", info["name"].toString())
+        .replace("\"dataSync\"", "\"" + (list("service") + "dataSync").joinToString("|") + "\"")
 )
 
 android {
@@ -62,6 +63,7 @@ android {
         versionCode = version3.split(".").map { it.toInt() }.let { it[0] * 1000000 + it[1] * 1000 + it[2] }
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         buildConfigField("String", "APP_NAME", JsonOutput.toJson(info["name"]))
+        buildConfigField("String", "SERVICE", JsonOutput.toJson(list("service").joinToString(" ")))
         buildConfigField("boolean", "SCENE", (info["scene"] == true).toString())
     }
     sourceSets.getByName("main") {
