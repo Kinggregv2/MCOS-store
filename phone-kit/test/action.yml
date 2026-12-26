@@ -18,6 +18,8 @@ runs:
     - uses: reactivecircus/android-emulator-runner@v2
       with:
         api-level: ${{ inputs.api }}
+        cores: 4
+        ram-size: 4096M
         arch: x86_64
         target: google_apis
         profile: pixel_6
