@@ -12,6 +12,21 @@ runs:
       with: {python-version: "3.13"}
     - uses: gradle/actions/setup-gradle@v4
       with: {gradle-version: "8.14.3"}
+    - id: programs
+      shell: bash
+      run: |
+        want=$(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1])).get("programs", [])))' "${{ inputs.phone }}/app.json")
+        echo "want=$want" >> "$GITHUB_OUTPUT"
+        echo "key=phone-programs-${want// /-}-$(sha256sum "${{ github.action_path }}/programs/build.sh" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+    - id: cache
+      if: steps.programs.outputs.want != ''
+      uses: actions/cache@v4
+      with:
+        path: phone-programs
+        key: ${{ steps.programs.outputs.key }}
+    - if: steps.programs.outputs.want != '' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: bash "${{ github.action_path }}/programs/build.sh" phone-programs ${{ steps.programs.outputs.want }}
     - shell: bash
       env:
         KIT: ${{ github.action_path }}
@@ -21,7 +36,7 @@ runs:
         phone=$PWD/$PHONE
         # (snapshot builds are numbered by date, which Android's version codes have no room for)
         [[ $VERSION =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]] || VERSION=0.0.1
-        gradle -p "$KIT" "-Pphone=$phone" "-PappVersion=$VERSION" :app:assembleRelease --console=plain
+        gradle -p "$KIT" "-Pphone=$phone" "-PappVersion=$VERSION" "-Pprograms=$PWD/phone-programs" :app:assembleRelease --console=plain
         mkdir -p out
         apk=out/$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["apk"])' "$PHONE/app.json")-$VERSION.apk
         cp "$KIT/app/build/outputs/apk/release/app-release.apk" "$apk"

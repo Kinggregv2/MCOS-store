@@ -4,20 +4,17 @@ package org.mcos.kit
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.View
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
-import android.webkit.MimeTypeMap
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -186,7 +183,7 @@ class MainActivity : ComponentActivity() {
                 if (a.optBoolean("many")) pickFiles.launch(types) else pickOne.launch(types)
                 return
             }
-            "save" -> { app.work.execute { try { reply(id, true, save(a).toString()) } catch (e: Throwable) { fail(id, e) } }; return }
+            "save" -> { app.work.execute { try { reply(id, true, app.save(a).toString()) } catch (e: Throwable) { fail(id, e) } }; return }
             else -> error("The phone can't do \"$what\"")
         }
         reply(id, true, answer)
@@ -232,42 +229,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
             if (told > 0) event("copying", "null")
-            out.put(JSONObject().put("path", file.path).put("name", name).put("size", file.length()).put("mime", contentResolver.getType(uri) ?: mimeOf(name)))
+            out.put(JSONObject().put("path", file.path).put("name", name).put("size", file.length()).put("mime", contentResolver.getType(uri) ?: app.mimeOf(name)))
         }
         return out
     }
-
-    /** Puts a finished file where the person finds it: Movies, Pictures, Music or Download, in a folder with the app's name. */
-    private fun save(a: JSONObject): JSONObject {
-        val file = File(a.getString("path"))
-        val name = a.optString("name").ifEmpty { file.name }
-        val mime = a.optString("mime").ifEmpty { mimeOf(name) }
-        val (table, folder) = when (mime.substringBefore('/')) {
-            "video" -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI to "Movies"
-            "image" -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI to "Pictures"
-            "audio" -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI to "Music"
-            else -> MediaStore.Downloads.EXTERNAL_CONTENT_URI to "Download"
-        }
-        val where = "$folder/${BuildConfig.APP_NAME}"
-        val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-            put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, where)
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
-        }
-        val uri = contentResolver.insert(table, values) ?: error("Android didn't let the app save $name.")
-        try {
-            contentResolver.openOutputStream(uri)!!.use { to -> file.inputStream().use { it.copyTo(to, 1 shl 18) } }
-            contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
-        } catch (e: Throwable) {
-            contentResolver.delete(uri, null, null)
-            throw e
-        }
-        if (a.optBoolean("move")) file.delete()
-        return JSONObject().put("where", where).put("uri", uri.toString()).put("mime", mime).put("name", name)
-    }
-
-    private fun mimeOf(name: String) = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
 
     /** Something another app sent here: text (a link) or files. */
     private fun take(intent: Intent?) {
@@ -315,7 +280,7 @@ class MainActivity : ComponentActivity() {
         "js", "mjs" -> "text/javascript"
         "wasm" -> "application/wasm"
         "json" -> "application/json"
-        else -> mimeOf(path)
+        else -> app.mimeOf(path)
     }
 
     private fun answer(code: Int, mime: String, body: InputStream, more: Map<String, String> = emptyMap()) = WebResourceResponse(

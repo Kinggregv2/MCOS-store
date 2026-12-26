@@ -7,15 +7,19 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.MediaStore
+import android.webkit.MimeTypeMap
 import com.chaquo.python.PyObject
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
+import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.zip.ZipInputStream
@@ -65,10 +69,43 @@ class App : Application() {
         return to
     }
 
+    /** Puts a finished file where the person finds it: Movies, Pictures, Music or Download, in a folder with the app's name. */
+    fun save(a: JSONObject): JSONObject {
+        val file = File(a.getString("path"))
+        val name = a.optString("name").ifEmpty { file.name }
+        val mime = a.optString("mime").ifEmpty { mimeOf(name) }
+        val (table, folder) = when (mime.substringBefore('/')) {
+            "video" -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI to "Movies"
+            "image" -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI to "Pictures"
+            "audio" -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI to "Music"
+            else -> MediaStore.Downloads.EXTERNAL_CONTENT_URI to "Download"
+        }
+        val where = "$folder/${BuildConfig.APP_NAME}"
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, where)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = contentResolver.insert(table, values) ?: error("Android didn't let the app save $name.")
+        try {
+            contentResolver.openOutputStream(uri)!!.use { to -> file.inputStream().use { it.copyTo(to, 1 shl 18) } }
+            contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+        } catch (e: Throwable) {
+            contentResolver.delete(uri, null, null)
+            throw e
+        }
+        if (a.optBoolean("move")) file.delete()
+        return JSONObject().put("where", where).put("uri", uri.toString()).put("mime", mime).put("name", name)
+    }
+
+    fun mimeOf(name: String) = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+
     /** What Python calls: phone.emit() and phone.busy(). */
     object Bridge {
         @JvmStatic fun emit(name: String, json: String) = app.ui.post { app.window?.event(name, json) }.let { }
         @JvmStatic fun busy(text: String?, part: Int) = app.ui.post { app.busy(text, part) }.let { }
+        @JvmStatic fun save(json: String): String = app.save(JSONObject(json)).toString()
         @JvmStatic fun context(): Application = app
     }
 

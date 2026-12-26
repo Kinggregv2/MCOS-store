@@ -26,12 +26,26 @@ class Bridge:
         for q in list(listeners):
             q.put(json.dumps([name, json.loads(value)]))
 
+    def save(self, a):
+        a = json.loads(a)
+        name = a.get("name") or os.path.basename(a["path"])
+        shutil.copy(a["path"], os.path.join(home, "saved", name))
+        if a.get("move"):
+            os.remove(a["path"])
+        return json.dumps({"where": "Download/" + info["name"], "uri": "content://" + name, "name": name,
+                           "mime": a.get("mime") or mimetypes.guess_type(name)[0] or "application/octet-stream"})
+
     def busy(self, text, part):
         print("busy:", text, part, flush=True)
 
 
 import phone  # noqa: E402
-phone._setup(*[os.path.join(home, d) for d in ("files", "cache", "data")], os.environ.get("PHONE_LIBS", os.path.join(APP, "libs-computer")), "0.0.1", Bridge())
+libs = os.path.join(home, "libs")        # this computer's own programs, under their names on a phone
+os.makedirs(libs, exist_ok=True)
+for p in ("ffmpeg", "ffprobe", "qjs"):
+    if shutil.which(p):
+        os.symlink(shutil.which(p), os.path.join(libs, f"lib{p}.so"))
+phone._setup(*[os.path.join(home, d) for d in ("files", "cache", "data")], libs, "0.0.1", Bridge())
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -106,9 +120,7 @@ class Handler(BaseHTTPRequestHandler):
         if what.startswith("py:"):
             return self.answer(200, phone._call(what[3:], json.dumps(a)))
         if what == "save":
-            name = a.get("name") or os.path.basename(a["path"])
-            shutil.copy(a["path"], os.path.join(home, "saved", name))
-            return self.answer(200, json.dumps({"where": "Download/" + info["name"], "uri": "content://" + name, "mime": a.get("mime"), "name": name}))
+            return self.answer(200, Bridge().save(json.dumps(a)))
         if what == "allow":
             return self.answer(200, "true")
         if what == "paste":

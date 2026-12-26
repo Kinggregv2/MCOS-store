@@ -8,6 +8,7 @@ screens call them with phone.call("name", {...}).
   phone.emit(name, value)    tells the screens something: phone.on("name", value => ...)
   phone.busy(text, part)     shows a notification and keeps the app going in the background
                              (part: 0 to 1 or None); phone.busy(None) when done
+  phone.save(path)           moves a finished file to where the person finds it
   phone.Problem("...")       raised: the screens show just this sentence
 """
 
@@ -66,6 +67,11 @@ def emit(name, value=None):
 def busy(text, part=None):
     if _bridge:
         _bridge.busy(text, -1 if part is None else int(part * 100))
+
+
+def save(path, name="", mime="", move=True):
+    """Puts a finished file into Movies, Pictures, Music or Download. {where, uri, mime, name}"""
+    return json.loads(_bridge.save(json.dumps({"path": path, "name": name, "mime": mime, "move": move})))
 
 
 def program(name):

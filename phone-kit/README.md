@@ -7,7 +7,7 @@ version. An app's repository only has a `phone/` folder:
     phone/app.json       id, name, apk (file name), python (files or folders to take along), pip,
                          data (folder -> name, unpacked to phone.data), share/open (what other apps
                          can send it), permissions, kotlin (folder), cmake (CMakeLists.txt), libs (folder with ABI/*.so),
-                         dependencies (Maven)
+                         dependencies (Maven), programs (ffmpeg, quickjs: see programs/build.sh)
     phone/main.js        the screens, made from kit.js
     phone/style.css      optional
     phone/phone_app.py   functions the screens call: phone.call("name", {arg: 1})

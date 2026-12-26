@@ -66,6 +66,7 @@ android {
         assets.srcDir(File(gen, "assets"))
         res.srcDir(File(gen, "res"))
         info["kotlin"]?.let { java.srcDir(File(phone, it.toString())) }
+        if (list("programs").isNotEmpty()) jniLibs.srcDir(file(providers.gradleProperty("programs").get()))
         info["libs"]?.let { jniLibs.srcDir(File(phone, it.toString())) }
     }
     info["cmake"]?.let { c -> externalNativeBuild { cmake { path = File(phone, c.toString()) } } }
