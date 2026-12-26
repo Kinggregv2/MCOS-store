@@ -4,7 +4,7 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd)
 id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$1/app.json")
 mkdir -p screens
-trap 'timeout 60 adb logcat -d > screens/logcat.txt; grep -E "AndroidRuntime|python.std|$id|chromium|DEBUG  " screens/logcat.txt | tail -80 || true' EXIT
+trap 'timeout 60 adb logcat -d > screens/logcat.txt; grep -E "AndroidRuntime|python.std|$id|chromium|DEBUG  " screens/logcat.txt | tail -80 || true; timeout 20 adb shell cat /data/data/$id/files/java.log 2>/dev/null | tail -150 || true' EXIT
 adb root; adb wait-for-device; sleep 2
 adb shell settings put global hide_error_dialogs 1      # (a slow launcher's "isn't responding")
 # (it may already say so by now, on top of the app: the test needs no launcher)

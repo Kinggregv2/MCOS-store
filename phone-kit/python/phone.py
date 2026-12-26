@@ -161,6 +161,8 @@ def java(jars, main, *args, memory=512, options=(), **popen):
         return subprocess.Popen(["java", *keep], **popen)
     home = _java_home()
     env = {**os.environ, "JAVA_HOME": home, "LD_LIBRARY_PATH": f"{home}/lib:{home}/lib/server:{libs}"}
+    if "stderr" not in popen:       # (Android throws away what programs say: it's in java.log)
+        popen["stderr"] = open(os.path.join(files, "java.log"), "wb")
     return subprocess.Popen([program("javarun"), home, *keep], env=env, **popen)
 
 
