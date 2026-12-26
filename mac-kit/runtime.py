@@ -9,6 +9,7 @@ library = os.path.join(os.path.expanduser("~"), "Library")
 support = os.path.join(library, "Application Support", "MC OS")
 # the app's own files: ~/Library/Application Support/MC OS and ~/Library/Caches/MC OS
 for var, folder in (("XDG_CONFIG_HOME", os.path.join(support, "config")),
+                    ("XDG_STATE_HOME", os.path.join(support, "state")),
                     ("XDG_DATA_HOME", os.path.join(support, "data")),
                     ("XDG_CACHE_HOME", os.path.join(library, "Caches", "MC OS"))):
     os.environ.setdefault(var, folder)
