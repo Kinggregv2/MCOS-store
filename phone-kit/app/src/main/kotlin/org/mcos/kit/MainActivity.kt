@@ -10,6 +10,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.View
@@ -51,6 +52,11 @@ class MainActivity : ComponentActivity() {
     private val askNotify = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val askPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { got ->
         asking?.let { reply(it, true, got.values.all { ok -> ok }.toString()) }
+        asking = null
+    }
+
+    private val askAllFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        asking?.let { id -> reply(id, true, (Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()).toString()) }
         asking = null
     }
 
@@ -164,13 +170,26 @@ class MainActivity : ComponentActivity() {
             "share" -> {
                 val send = Intent(Intent.ACTION_SEND).setType(a.optString("mime", "text/plain"))
                 if (a.has("path")) send.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(this, "$packageName.files", File(a.getString("path")))).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                else if (a.has("uri")) send.putExtra(Intent.EXTRA_STREAM, Uri.parse(a.getString("uri"))).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 else send.putExtra(Intent.EXTRA_TEXT, a.getString("text"))
                 startActivity(Intent.createChooser(send, null))
             }
             "allow" -> {
-                val names = a.getJSONArray("names").let { l -> Array(l.length()) { "android.permission." + l.getString(it) } }
-                if (names.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) answer = "true"
-                else { asking = id; askPermission.launch(names); return }
+                val names = a.getJSONArray("names").let { l -> List(l.length()) { l.getString(it) } }
+                if (ALL_FILES in names && Build.VERSION.SDK_INT >= 30) {      // (a page of the phone's settings instead of a question)
+                    if (Environment.isExternalStorageManager()) answer = "true"
+                    else if (a.optBoolean("ask", true)) {
+                        asking = id
+                        val to = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
+                        try { askAllFiles.launch(to) } catch (e: Exception) { askAllFiles.launch(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+                        return
+                    } else answer = "false"
+                } else {
+                    val want = names.filter { it != ALL_FILES }.map { "android.permission.$it" }.toTypedArray()
+                    if (want.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) answer = "true"
+                    else if (a.optBoolean("ask", true)) { asking = id; askPermission.launch(want); return }
+                    else answer = "false"
+                }
             }
             "pick" -> {
                 picking = id
@@ -305,5 +324,8 @@ class MainActivity : ComponentActivity() {
         return answer(206, mime, part, mapOf("Accept-Ranges" to "bytes", "Content-Range" to "bytes $from-$to/${f.length()}", "Content-Length" to (to - from + 1).toString()))
     }
 
-    private companion object { const val HOME = "https://app.mcos" }
+    private companion object {
+        const val HOME = "https://app.mcos"
+        const val ALL_FILES = "MANAGE_EXTERNAL_STORAGE"
+    }
 }

@@ -98,6 +98,8 @@ export const phone = {
   awake: on => ask('awake', { on }),
   /** Android permissions, e.g. ['RECORD_AUDIO']: true when all were allowed. */
   allow: names => ask('allow', { names }),
+  /** The same without asking the person. */
+  allowed: names => ask('allow', { names, ask: false }),
 }
 
 /** Remembers a value on this phone. */
