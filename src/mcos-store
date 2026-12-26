@@ -925,6 +925,11 @@ class Store(QMainWindow):
         self.restart_check = QTimer(self)
         self.restart_check.timeout.connect(self.check_restart)
         self.restart_check.start(5 * 60 * 1000)
+        # the same size and place as last time (on Wayland the place is KWin's job: see remember_place)
+        saved = self.settings.value("geometry")
+        if saved:
+            self.restoreGeometry(saved)
+        remember_place()
 
     # ------------------------------------------------------------------ GitHub account
 
@@ -1314,10 +1319,19 @@ class Store(QMainWindow):
                 self.store_card.refresh()  # (no longer "update ready")
                 self.show_updates()
 
+    def save_place(self):
+        self.settings.setValue("geometry", self.saveGeometry())
+        self.settings.sync()
+
+    def closeEvent(self, event):
+        self.save_place()
+        super().closeEvent(event)
+
     def restart(self):
         if self.working:
             QMessageBox.information(self, APP_NAME, "Wait until the install is done, then restart.")
             return
+        self.save_place()  # (the new store opens where this one was)
         args = []  # (not --updates, nor a file the Can Opener already opened)
         if QProcess.startDetached(sys.executable, [os.path.abspath(sys.argv[0])] + args)[0]:
             QApplication.quit()
@@ -1591,6 +1605,51 @@ def ask_desktop(*command):
         return r.stdout.strip() if r.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):
         return ""
+
+
+KWIN_RULE = "mcos-store-remember-place"
+
+
+def remember_place():
+    """On KDE Plasma with Wayland an app can't put its own window anywhere: KWin decides. So
+    the store gives KWin one window rule, for its own window only: "remember where it was"
+    (the same as Window Rules > Position > Remember in System Settings). Once; the person can
+    change or delete it there. On X11, restoreGeometry puts the window back by itself."""
+    if os.environ.get("XDG_SESSION_TYPE") != "wayland" or "KDE" not in os.environ.get("XDG_CURRENT_DESKTOP", ""):
+        return
+    read, write = shutil.which("kreadconfig6"), shutil.which("kwriteconfig6")
+    if not read or not write:
+        return
+    try:
+        def get(group, key):
+            return subprocess.run([read, "--file", "kwinrulesrc", "--group", group, "--key", key],
+                                  capture_output=True, text=True, timeout=5).stdout.strip()
+
+        def put(group, key, value, kind=None):
+            subprocess.run([write, "--file", "kwinrulesrc", "--group", group, "--key", key]
+                           + (["--type", kind] if kind else []) + [value], timeout=5, check=True)
+
+        rules = [r for r in get("General", "rules").split(",") if r]
+        if KWIN_RULE in rules:
+            return
+        for key, value in (("Description", "MCOS Store: open where it was last time"),
+                           ("wmclass", "mcos-store"), ("wmclassmatch", "1"), ("wmclasscomplete", "false"),
+                           ("types", "1"),  # (normal windows only, not its dialogs)
+                           ("position", "0,0"), ("positionrule", "4")):  # 4 = Remember
+            put(KWIN_RULE, key, value)
+        rules.append(KWIN_RULE)
+        put("General", "rules", ",".join(rules))
+        put("General", "count", str(len(rules)))
+        # KWin reads the rules again (the first time takes effect from the next opening on)
+        for qdbus in ("qdbus6", "qdbus"):
+            if shutil.which(qdbus):
+                subprocess.run([qdbus, "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True, timeout=5)
+                break
+        else:
+            subprocess.run(["dbus-send", "--session", "--type=method_call", "--dest=org.kde.KWin", "/KWin",
+                            "org.kde.KWin.reconfigure"], capture_output=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        pass  # (just no remembered place)
 
 
 def system_color_scheme():
