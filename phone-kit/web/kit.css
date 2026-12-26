@@ -106,7 +106,7 @@ button.row:active, .press:active { background: var(--high); }
 .progress.any > div { width: 35%; animation: any 1.1s infinite ease-in-out; transition: none; }
 @keyframes any { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
 .empty { text-align: center; padding: 48px 24px; color: var(--dim); }
-.empty svg { width: 52px; height: 52px; margin: 0 auto 14px; opacity: .7; }
+.empty > svg { width: 52px; height: 52px; margin: 0 auto 14px; opacity: .7; }
 .empty .title { color: var(--text); margin-bottom: 6px; }
 .mono { font-family: 'Roboto Mono', monospace; font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .gap > * + * { margin-top: 12px; }
