@@ -1,0 +1,34 @@
+name: Try an MCOS phone app
+description: Installs out/*.apk on an emulated phone, runs phone/test.mjs in it and prints the pictures
+inputs:
+  api: {description: "Android API level", default: "35"}
+  phone: {description: "The app's phone folder", default: phone}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with: {node-version: "22"}
+    - shell: bash
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+        cd "${{ github.action_path }}" && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --silent playwright@1.63.0
+        command -v ffmpeg >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null; }
+    - uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: ${{ inputs.api }}
+        arch: x86_64
+        target: google_apis
+        profile: pixel_6
+        disable-animations: true
+        script: bash "${{ github.action_path }}/try.sh" "${{ inputs.phone }}" ${{ inputs.api }}
+    - if: always()
+      shell: bash
+      run: |
+        # (as text in the log, for reading them where artifacts can't be downloaded)
+        for f in screens/*.png; do
+          [ -e "$f" ] || continue
+          ffmpeg -loglevel error -y -i "$f" -vf scale=400:-1 -q:v 4 small.jpg </dev/null || continue
+          echo "PICTURE ${{ inputs.api }}-$(basename "$f" .png) $(base64 -w0 small.jpg)"
+        done

@@ -749,11 +749,26 @@ INDEX_VERSION = 1
 
 
 # The MCOS apps for Android, by the name their release's APK starts with (NAME-VERSION.apk).
-# MCOS Updater (android/) shows the ones in the app list file, so a new app is only a line here.
+# MCOS Updater (android/) shows the ones in the app list file, so a new app is only a line here
+# (one without a release for phones yet isn't in the file).
 ANDROID_APPS = {
     "server-link": ("org.mcos.serverlink", "Server Link", "Messages, files and a NAS with your own devices"),
     "mcos-local-ai": ("org.mcos.localai", "MCOS AI", "Your assistant, run by your own PC at home"),
     "mcos-updater": ("org.mcos.updater", "MCOS Updater", "Keeps the MCOS apps on this phone up to date"),
+    "offline-wiki": ("org.mcos.offlinewiki", "Offline Wikipedia", "All of Wikipedia, with no internet"),
+    "yt-downloader": ("org.mcos.ytdownloader", "YT Downloader", "Save any video, in full quality"),
+    "command-generator": ("org.mcos.commands", "Command Generator", "Minecraft commands without typing them"),
+    "seed-map": ("org.mcos.seedmap", "Seed Map", "Map of a Minecraft seed, and a finder for the seed you want"),
+    "texture-pack-merger": ("org.mcos.texturepackmerger", "Texture Pack Merger", "One Minecraft texture pack out of several"),
+    "jolt-cracker": ("org.mcos.joltcracker", "Jolt Cracker", "Finds hidden cuts in Minecraft videos"),
+    "opendex": ("org.mcos.opendex", "OpenDex", "Your textures, models and pictures in one library"),
+    "screenshotfinder": ("org.mcos.screenshotfinder", "ScreenshotFinder", "Finds where a Minecraft screenshot was taken"),
+    "simulated": ("org.mcos.simulated", "Simulated", "Air, water and heat around your 3D models"),
+    "mcshare": ("org.mcos.mcshare", "MC Share", "Torrents, made simple"),
+    "mcos-server": ("org.mcos.server", "MC OS Server", "Your Minecraft servers"),
+    "audio-nodes": ("org.mcos.audionodes", "Audio Nodes", "Connect sound the way you want"),
+    "worldpainter": ("org.mcos.worldpainter", "WorldPainter", "Paint Minecraft worlds"),
+    "mcos-launcher": ("org.mcos.launcher", "MCOS Launcher", "Minecraft"),
 }
 APK = re.compile(r"^(?P<name>.+)-(?P<version>\d+\.\d+\.\d+)\.apk$")
 
