@@ -2,6 +2,7 @@ name: Try an MCOS phone app
 description: Installs out/*.apk on an emulated phone, runs phone/test.mjs in it and prints the pictures
 inputs:
   api: {description: "Android API level", default: "35"}
+  gpu: {description: "How the emulator draws. swiftshader_indirect knows OpenGL ES 3.0, host ES 3.1 and later", default: "swiftshader_indirect"}
   phone: {description: "The app's phone folder", default: phone}
 runs:
   using: composite
@@ -15,6 +16,15 @@ runs:
         sudo udevadm trigger --name-match=kvm
         cd "${{ github.action_path }}" && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --silent playwright@1.63.0
         command -v ffmpeg >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null; }
+    - if: inputs.gpu == 'host'
+      shell: bash
+      run: |
+        # (no graphics card here: Mesa does its work on the processor)
+        sudo apt-get -qq update && sudo apt-get -qq install -y xvfb mesa-utils libgl1-mesa-dri >/dev/null
+        Xvfb :7 -screen 0 1280x1024x24 +extension GLX >/dev/null 2>&1 &
+        echo DISPLAY=:7 >> "$GITHUB_ENV"
+        echo LIBGL_ALWAYS_SOFTWARE=1 >> "$GITHUB_ENV"
+        sleep 2; DISPLAY=:7 glxinfo -B | grep OpenGL
     - uses: reactivecircus/android-emulator-runner@v2
       with:
         api-level: ${{ inputs.api }}
@@ -24,6 +34,7 @@ runs:
         target: google_apis
         profile: pixel_6
         disable-animations: true
+        emulator-options: ${{ inputs.gpu != 'host' && '-no-window' || '' }} -gpu ${{ inputs.gpu }} ${{ inputs.gpu != 'swiftshader_indirect' && '-feature GLESDynamicVersion' || '' }} -no-snapshot -noaudio -no-boot-anim
         script: bash "${{ github.action_path }}/try.sh" "${{ inputs.phone }}" ${{ inputs.api }}
     - if: always()
       shell: bash
