@@ -25,6 +25,7 @@ No Qt in here, so it can be tested on its own.
 import hashlib
 import errno
 import json
+import platform
 import sys
 import os
 import re
@@ -40,7 +41,12 @@ ORG = "MCOperatingSystem"
 API = "https://api.github.com"
 USER_AGENT = "MCOS-Store"
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "mcos-store")
-ARCH = os.uname().machine
+# Windows ("windows") and Mac ("mac") have no packages: see mcos_store_desktop
+DESKTOP = {"win32": "windows", "darwin": "mac"}.get(sys.platform)
+ARCH = platform.machine()
+if DESKTOP:
+    import mcos_store_desktop as desktop
+    ARCH = {"amd64": "x86_64", "arm64": "aarch64"}.get(ARCH.lower(), ARCH.lower())
 
 COVER_RE = re.compile(r"^cover[ _-]?image(?:\.(png|jpe?g|webp|gif|bmp))?$", re.IGNORECASE)
 COVER_ORDER = ["png", "jpg", "jpeg", "webp", "gif", "bmp", None]
@@ -51,9 +57,18 @@ PATTERNS = {
     "pacman": re.compile(r"^(?P<name>.+)-(?P<version>[^-]+)-(?P<release>[^-]+)-(?P<arch>[^-.]+)"
                          r"\.pkg\.tar\.(?:zst|xz|gz)$"),
 }
+DESKTOP_PATTERNS = {
+    # texture-pack-merger-0.0.8-windows-setup.exe (Intel/AMD) and -windows-arm64-setup.exe
+    "windows": re.compile(r"^(?P<name>.+?)-(?P<version>\d[^-]*)(?P<release>(?!))?-windows(?:-(?P<arch>arm64|x64))?-setup\.exe$"),
+    # texture-pack-merger-0.0.8-mac-apple-silicon-untested.dmg and -mac-intel-untested.dmg
+    "mac": re.compile(r"^(?P<name>.+?)-(?P<version>\d[^-]*)(?P<release>(?!))?-mac-(?P<arch>apple-silicon|intel)(?:-untested)?\.dmg$"),
+}
+if DESKTOP:  # (one kind only: the names of the others' packages mustn't count as other apps)
+    PATTERNS = {DESKTOP: DESKTOP_PATTERNS[DESKTOP]}
 PACKAGE_ENDINGS = (".rpm", ".deb", ".pkg.tar.zst", ".pkg.tar.xz", ".pkg.tar.gz")
 FOR_ALL = ("noarch", "all", "any")
-ARCH_ALIASES = {"x86_64": {"x86_64", "amd64"}, "aarch64": {"aarch64", "arm64"}}
+ARCH_ALIASES = {"x86_64": {"x86_64", "amd64", "x64", "intel"},
+                "aarch64": {"aarch64", "arm64", "apple-silicon"}}
 
 
 def _system():
@@ -87,7 +102,7 @@ def _built_for():
 
 # The store's own package decides: the Arch build installs Arch packages, the .rpm build
 # .rpm and the .deb build .deb. Run from the source, it goes by the system it runs on.
-SYSTEM = os.environ.get("MCOS_STORE_SYSTEM") or _built_for() or _system()
+SYSTEM = os.environ.get("MCOS_STORE_SYSTEM") or DESKTOP or _built_for() or _system()
 
 MOD_TOPIC = "minecraft-mod"
 STORE_HIDDEN_TOPIC = "mcos-store-hidden"  # left out of the store only (the launcher still has it)
@@ -96,7 +111,7 @@ KNOWN_MODS = {"multi-keybinds", "flashclips", "screenshot-size", "kinggregcrown"
 HIDDEN_TOPIC = "mcos-hidden"
 # An app can block itself from this computer by writing /var/lib/mcos-blocked/<repo name>
 # (Local AI does when asked for AI art). Blocked apps never show up or install again.
-BLOCK_DIR = os.environ.get("MCOS_BLOCK_DIR", "/var/lib/mcos-blocked")
+BLOCK_DIR = os.environ.get("MCOS_BLOCK_DIR") or (desktop.blocked_folder() if DESKTOP else "/var/lib/mcos-blocked")
 
 
 def blocked(name):
@@ -320,7 +335,8 @@ def repo_files(repo_name):
 # With a direct link for this system, Install installs it, and Update shows when
 # "version" is raised. Without one, the button opens "link" in the web browser.
 MANIFEST = "mcos-store.json"
-EXTENSIONS = {"rpm": ".rpm", "deb": ".deb", "pacman": ".pkg.tar.zst"}
+EXTENSIONS = {"rpm": ".rpm", "deb": ".deb", "pacman": ".pkg.tar.zst", "windows": "-windows-setup.exe",
+              "mac": "-mac-untested.dmg"}
 
 
 def manifest(listing):
@@ -398,7 +414,16 @@ def cover_file(url):
 
 
 def _arch_ok(arch):
-    return arch in FOR_ALL or arch in ARCH_ALIASES.get(ARCH, {ARCH})
+    return arch in FOR_ALL or arch in ARCH_ALIASES.get(ARCH, {ARCH}) or _emulated(arch)
+
+
+def _emulated(arch):
+    """Windows on ARM runs programs for Intel and AMD too, for an app without its own ARM version."""
+    return SYSTEM == "windows" and ARCH == "aarch64" and arch in ARCH_ALIASES["x86_64"]
+
+
+def _arch_of(m):
+    return m.group("arch") or "x86_64"  # (Windows installers only name ARM)
 
 
 def pick_package(assets, system=None, package=None):
@@ -411,11 +436,11 @@ def pick_package(assets, system=None, package=None):
         if name.endswith(".src.rpm") or not asset.get("browser_download_url"):
             continue
         m = pattern.match(name)
-        if not m or not _arch_ok(m.group("arch")) or (package and m.group("name") != package):
+        if not m or not _arch_ok(_arch_of(m)) or (package and m.group("name") != package):
             continue
         version = m.group("version") + (f"-{m.group('release')}" if m.group("release") else "")
         found = (asset, m.group("name"), version)
-        if best is None or m.group("arch") not in FOR_ALL:  # this computer's own build first
+        if best is None or not (_arch_of(m) in FOR_ALL or _emulated(_arch_of(m))):  # this computer's own build first
             best = found
     return best
 
@@ -427,10 +452,10 @@ def other_kind(assets, package=None):
     for asset in assets or []:
         m = PATTERNS[SYSTEM].match(asset.get("name", ""))
         if m and (not package or m.group("name") == package):
-            if _arch_ok(m.group("arch")):
+            if _arch_ok(_arch_of(m)):
                 return None
             for arch, kind in (("x86_64", "Intel/AMD"), ("aarch64", "ARM")):
-                if m.group("arch") in ARCH_ALIASES[arch]:
+                if _arch_of(m) in ARCH_ALIASES[arch]:
                     kinds.add(kind)
     return " and ".join(sorted(kinds)) or None
 
@@ -991,6 +1016,8 @@ def installed_version(package):
     """The installed package's version ("version-release"), or None."""
     if not package:
         return None
+    if DESKTOP:
+        return desktop.installed_version(package)
     cmd = {"rpm": ["rpm", "-q", "--qf", "%{VERSION}-%{RELEASE}", "--", package],
            "deb": ["dpkg-query", "-W", "-f", "${db:Status-Abbrev} ${Version}", "--", package],
            "pacman": ["pacman", "-Q", "--", package]}[SYSTEM]
@@ -1103,7 +1130,8 @@ def state(app):
     have = installed_version(app["package"])
     if have is None:
         return "install"
-    return "update" if compare_evr(app["version"], have) > 0 else "installed"
+    newer = compare_evr(app["version"], have) > 0 and (not DESKTOP or desktop.is_update(app["version"], have))
+    return "update" if newer else "installed"
 
 
 # ---------------------------------------------------------------------------- the Can Opener
@@ -1203,6 +1231,8 @@ def flatpak_apps():
 
 def launchers(package):
     """The app menu entries the package brings (.desktop files)."""
+    if DESKTOP:
+        return desktop.launchers(package)
     cmd = {"rpm": ["rpm", "-ql", "--", package], "deb": ["dpkg", "-L", "--", package],
            "pacman": ["pacman", "-Qlq", "--", package]}[SYSTEM]
     try:
@@ -1215,7 +1245,7 @@ def launchers(package):
 
 def _download_problem(err):
     """A download error in plain words: a full disk isn't an internet problem."""
-    if isinstance(err, OSError) and err.errno in (errno.ENOSPC, errno.EDQUOT):
+    if isinstance(err, OSError) and err.errno in (errno.ENOSPC, getattr(errno, "EDQUOT", errno.ENOSPC)):
         return ("The disk is full. Free up some space (empty the Trash, remove apps or old "
                 "Minecraft worlds you don't need) and try again.")
     if isinstance(err, PermissionError):
@@ -1255,7 +1285,7 @@ def download(app, progress=None):
     # the app updated from the same GitHub project (mcos-github-apps remember).
     try:
         os.setxattr(target, "user.xdg.origin.url", asset["url"].encode())
-    except OSError:
+    except (OSError, AttributeError):
         pass
     return target
 

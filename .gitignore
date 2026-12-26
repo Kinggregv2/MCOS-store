@@ -5,3 +5,7 @@ phone-kit/build/
 phone-kit/app/build/
 phone-kit/.kotlin/
 android/.kotlin/
+/build-*/
+/dist/
+/out/
+/VERSION

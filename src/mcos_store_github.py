@@ -14,6 +14,7 @@ player can report bugs and nothing else; it also lifts GitHub's 60-an-hour limit
 import json
 import os
 import platform
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -202,7 +203,10 @@ def system_info(app_name=None, app_version=None):
         lines.append("- System: " + info.get("PRETTY_NAME", "").strip('"'))
     except OSError:
         pass
-    lines.append(f"- Linux: {platform.release()} ({platform.machine()})")
+    if sys.platform.startswith("linux"):
+        lines.append(f"- Linux: {platform.release()} ({platform.machine()})")
+    else:
+        lines.append(f"- System: {platform.platform()} ({platform.machine()})")
     return "\n".join(lines)
 
 

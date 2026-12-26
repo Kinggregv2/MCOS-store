@@ -45,7 +45,8 @@ UPDATE_URL = re.compile(r"^https://github\.com/(MCOperatingSystem/[A-Za-z0-9._-]
                         r"/releases/download/[A-Za-z0-9._+-]+/[A-Za-z0-9._+-]+\.(rpm|deb|pkg\.tar\.(zst|xz|gz))$", re.IGNORECASE)
 GITHUB_APPS = "/usr/libexec/mcos-github-apps"
 # Shown when a repository has no "cover image" (drawn by the MC OS maintainer)
-NO_COVER = os.path.join(os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"), "no-cover.png")
+NO_COVER = os.path.join(getattr(sys, "_MEIPASS", None) or os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"),
+                        "no-cover.png")
 CARD_WIDTH = 300
 COVER_HEIGHT = CARD_WIDTH * 9 // 16
 
@@ -75,6 +76,9 @@ def launch_app(desktop):
     """Opens an app in its own systemd scope, like the app menu does. Started straight from
     the store it would stay in the store's group, and the task manager would count the
     app's CPU and memory as the MCOS Store's."""
+    if catalog.DESKTOP:
+        catalog.desktop.open_app(desktop)
+        return
     name = os.path.basename(desktop)
     if name.endswith(".desktop"):
         name = name[:-8]
@@ -183,7 +187,7 @@ class Card(QFrame):
         self.build.setFlat(True)
         self.build.setToolTip("Build the newest code on this computer and install it, without waiting for the release")
         self.build.clicked.connect(lambda: BuildDialog(self.store, self).exec())
-        self.build.setVisible(bool(app.get("package")) and app.get("asset") is not None
+        self.build.setVisible(not catalog.DESKTOP and bool(app.get("package")) and app.get("asset") is not None
                               and "github.com/" in (app.get("asset") or {}).get("url", ""))
         rows = QVBoxLayout()
         rows.setContentsMargins(0, 0, 0, 0)
@@ -251,6 +255,8 @@ class Card(QFrame):
         else:
             self.main.setText("Open" if catalog.launchers(self.app["package"]) else "Installed")
             self.note.setText(f"Installed · version {have}" + where)
+        if catalog.SYSTEM == "mac" and self.state in ("install", "update"):
+            self.note.setText(self.note.text() + " · not tested on Mac")
         if self.app.get("gone"):
             self.update_button.hide()
             self.note.setText(f"Installed · version {have} · no longer in the store")
@@ -779,6 +785,7 @@ class Store(QMainWindow):
         self.opener_button.setToolTip("Install any app from its install file: drag the file in, it installs and opens")
         self.opener_button.clicked.connect(lambda: self.open_can_opener())
         top.addWidget(self.opener_button)
+        self.opener_button.setVisible(not catalog.DESKTOP)  # (there a double click does it)
         self.auto_box = QCheckBox("Update apps automatically")
         self.auto_box.setToolTip("Every hour, installs new versions of your apps by itself (no password)")
         self.auto_box.setChecked(catalog.auto_update())
@@ -804,8 +811,9 @@ class Store(QMainWindow):
         self.store_bug_action = more_menu.addAction(QIcon.fromTheme("tools-report-bug"), "Report a bug in the MCOS Store",
                                                     lambda: self.report_bug(github.STORE_REPO, APP_NAME, None))
         self.store_bug_action.setVisible(self.advanced)
-        more_menu.addAction(QIcon.fromTheme("system-software-update"), "Update everything (the whole computer)…",
-                            self.update_everything)
+        if not catalog.DESKTOP:
+            more_menu.addAction(QIcon.fromTheme("system-software-update"), "Update everything (the whole computer)…",
+                                self.update_everything)
         # the version this window runs (None when run from the source code)
         self.running_version = catalog.installed_version(catalog.STORE_PACKAGE)
         more_menu.addSeparator()
@@ -846,6 +854,10 @@ class Store(QMainWindow):
         row.addWidget(everything)
         self.everything.hide()
         outer.addWidget(self.everything)
+        if catalog.SYSTEM == "mac":
+            untested = QLabel(catalog.desktop.UNTESTED)
+            untested.setWordWrap(True)
+            outer.addWidget(untested)
         self.status = QLabel()
         self.status.setWordWrap(True)
         outer.addWidget(self.status)
@@ -1157,7 +1169,7 @@ class Store(QMainWindow):
             self.grid.takeAt(0)
         text = self.search.text().strip()
         tab = self.tabs.currentIndex()
-        self.everything.setVisible(tab == 2)
+        self.everything.setVisible(tab == 2 and not catalog.DESKTOP)
         every = self.cards + ([self.store_card] if self.store_card else [])
         if tab == 0:
             pool = [c for c in self.cards if not c.app.get("gone")]
@@ -1333,7 +1345,8 @@ class Store(QMainWindow):
             return
         self.save_place()  # (the new store opens where this one was)
         args = []  # (not --updates, nor a file the Can Opener already opened)
-        if QProcess.startDetached(sys.executable, [os.path.abspath(sys.argv[0])] + args)[0]:
+        command = catalog.desktop.helper_command() if catalog.DESKTOP else [sys.executable, os.path.abspath(sys.argv[0])]
+        if QProcess.startDetached(command[0], command[1:] + args)[0]:
             QApplication.quit()
 
     def pending_updates(self):
@@ -1402,7 +1415,11 @@ class Store(QMainWindow):
 
         proc.readyReadStandardOutput.connect(read)
         proc.finished.connect(finished)
-        proc.start("pkexec", [helper] + args)
+        if catalog.DESKTOP:
+            command = catalog.desktop.helper_command() + ["--helper"] + args
+            proc.start(command[0], command[1:])
+        else:
+            proc.start("pkexec", [helper] + args)
 
     def show_error(self, message, output):
         reason = catalog.explain_failure(output)
@@ -1717,18 +1734,26 @@ def apply_color_scheme(app):
 
 
 def main():
+    if catalog.DESKTOP and "--helper" in sys.argv:
+        return catalog.desktop.helper(sys.argv[sys.argv.index("--helper") + 1:])
+    if catalog.DESKTOP and "--check" in sys.argv:
+        return catalog.desktop.check()
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setDesktopFileName("mcos-store")
     apply_color_scheme(app)
     window = Store()
-    window.setAcceptDrops(True)  # (an install file dropped on the store opens the Can Opener)
+    if catalog.DESKTOP:
+        background(catalog.desktop.every_hour)
+    window.setAcceptDrops(not catalog.DESKTOP)  # (an install file dropped on the store opens the Can Opener)
     if "--updates" in sys.argv:
         window.tabs.setCurrentIndex(2)
     window.show()
     # "mcos-store FILE" (Open with MCOS Store in the file manager): the Can Opener with that file
     files = [a for a in sys.argv[1:] if not a.startswith("--")]
     if files:
+        if catalog.DESKTOP:
+            return app.exec()
         path = QUrl(files[0]).toLocalFile() if files[0].startswith("file:") else files[0]
         QTimer.singleShot(300, lambda: window.open_can_opener(os.path.abspath(path)))
     return app.exec()

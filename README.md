@@ -19,6 +19,9 @@ Every repository of the MCOperatingSystem organization is one app:
   Intel/AMD, `aarch64`/`arm64` for ARM computers; the store picks its own) in each release, named the usual way for its kind:
   - Fedora / MC OS: `NAME-VERSION-RELEASE.ARCH.rpm`, e.g. `my-app-1.2.0-1.fc45.x86_64.rpm` (or `noarch`)
   - Debian / Ubuntu: `NAME_VERSION-REVISION_ARCH.deb`, e.g. `my-app_1.2.0-1_amd64.deb` (or `all`)
+  - Windows: `NAME-VERSION-windows-setup.exe` (Intel and AMD) and `NAME-VERSION-windows-arm64-setup.exe`, made with Inno
+    Setup. The name in Windows' list of programs has the same letters as NAME (or is in `mcos_store_desktop.NAMES`).
+  - Mac: `NAME-VERSION-mac-apple-silicon-untested.dmg` and `-mac-intel-untested.dmg`, from `mac-kit/`
   - Arch: `NAME-VERSION-REL-ARCH.pkg.tar.zst`, e.g. `my-app-1.2.0-1-x86_64.pkg.tar.zst` (or `any`)
 
   Use the same NAME in all three. The version decides when the store offers Update.
@@ -151,6 +154,13 @@ the packages to it, and later merges continue from there.
 
 Install on Arch with `sudo pacman -U mcos-store-*.pkg.tar.zst`, on Debian/Ubuntu with
 `sudo apt install ./mcos-store_*.deb`, on Fedora with `sudo dnf install ./mcos-store-*.rpm`.
+
+On Windows 10 and 11, open `mcos-store-*-windows-setup.exe` (`windows-arm64-setup.exe` on a PC with an ARM processor, like
+a Snapdragon laptop). The store there installs, updates and removes the apps that have a Windows version.
+
+**The Mac version is not tested:** `mcos-store-*-mac-apple-silicon-untested.dmg`, or `mac-intel` for an Intel Mac. Nobody
+has tried it or the apps in it on a real Mac, so parts may not work. The first time, allow it in System Settings >
+Privacy & Security.
 MC OS comes with it.
 
 The store's own icon isn't drawn yet; until it is, KDE's "system-software-install"
