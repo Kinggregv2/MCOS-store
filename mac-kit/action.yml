@@ -1,0 +1,30 @@
+name: Build an MCOS app for Mac
+description: Builds packaging/windows/app.spec as a Mac app, opens it once and makes out/SLUG-VERSION-mac-CHIP-untested.dmg
+inputs:
+  name: {description: "The app's name, like Texture Pack Merger", required: true}
+  slug: {description: "The start of the file's name, like texture-pack-merger", required: true}
+  version: {description: "1.2.3", required: true}
+  pip: {description: "Python packages that go into the app", default: "PyQt6"}
+  open: {description: "A file to open the app with when trying it", default: ""}
+  spec: {description: "PyInstaller spec", default: packaging/windows/app.spec}
+  made: {description: "'yes' when dist/NAME.app is made already, not with PyInstaller. Such an app shows the \"not tested\" note itself", default: ""}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PYTHONUTF8: "1"
+        APP_NAME: ${{ inputs.name }}
+        APP_SLUG: ${{ inputs.slug }}
+        APP_VERSION: ${{ inputs.version }}
+        APP_PIP: ${{ inputs.pip }}
+        APP_OPEN: ${{ inputs.open }}
+        APP_SPEC: ${{ inputs.spec }}
+        APP_MADE: ${{ inputs.made }}
+        KIT: ${{ github.action_path }}
+      run: |
+        python3 -m pip install --disable-pip-version-check -q pyinstaller pillow pyobjc-framework-Quartz $APP_PIP
+        [[ -n $APP_MADE ]] || python3 "$KIT/build.py"
+        python3 "$KIT/sign.py"
+        python3 "$KIT/try.py"
+        python3 "$KIT/dmg.py"
