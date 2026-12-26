@@ -9,6 +9,7 @@ screens call them with phone.call("name", {...}).
   phone.busy(text, part)     shows a notification and keeps the app going in the background
                              (part: 0 to 1 or None); phone.busy(None) when done
   phone.save(path)           moves a finished file to where the person finds it
+  phone.redraw()             draws the scene again ("scene": true, see the README)
   phone.Problem("...")       raised: the screens show just this sentence
 """
 
@@ -57,6 +58,28 @@ def _serve(path, query):
         return None
     mime, body = got
     return [mime, body, None] if isinstance(body, str) else [mime, None, bytes(body)]
+
+
+def _scene():
+    """The phone's graphics are ready (again: Android can take them away). Runs on the drawing thread."""
+    try:
+        _app().scene_start()
+    except Exception:  # noqa: BLE001 (an error here would end the app)
+        traceback.print_exc()
+
+
+def _frame(wide, high):
+    """Draws one picture; true: the next one right away."""
+    try:
+        return bool(_app().scene_frame(wide, high))
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        return False
+
+
+def redraw():
+    if _bridge:
+        _bridge.redraw()
 
 
 _streams = None

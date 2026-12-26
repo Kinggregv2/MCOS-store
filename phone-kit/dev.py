@@ -35,6 +35,9 @@ class Bridge:
         return json.dumps({"where": "Download/" + info["name"], "uri": "content://" + name, "name": name,
                            "mime": a.get("mime") or mimetypes.guess_type(name)[0] or "application/octet-stream"})
 
+    def redraw(self):
+        wanted.set()
+
     def busy(self, text, part):
         print("busy:", text, part, flush=True)
 
@@ -46,6 +49,42 @@ for p in ("ffmpeg", "ffprobe", "qjs"):
     if shutil.which(p):
         os.symlink(shutil.which(p), os.path.join(libs, f"lib{p}.so"))
 phone._setup(*[os.path.join(home, d) for d in ("files", "cache", "data")], libs, "0.0.1", Bridge())
+
+
+# ---- "scene": true: what the phone would draw with OpenGL ES behind the screens, as pictures
+wanted, fresh, picture = threading.Event(), threading.Condition(), [b""]
+
+
+def scene(size=(393 * 2, 852 * 2)):
+    import ctypes as c, io
+    from PIL import Image
+    egl, gl, p, i = c.CDLL("libEGL.so.1"), c.CDLL("libGLESv2.so.2"), c.c_void_p, c.c_int
+    for name in ("eglGetPlatformDisplay", "eglCreateContext", "eglCreatePbufferSurface"):
+        getattr(egl, name).restype = p
+    def ints(*v): return (i * len(v))(*v)
+    screen = p(egl.eglGetPlatformDisplay(0x31DD, None, None))
+    egl.eglInitialize(screen, None, None)
+    egl.eglBindAPI(0x30A0)
+    config, many = p(), i()
+    egl.eglChooseConfig(screen, ints(0x3040, 0x40, 0x3033, 1, 0x3024, 8, 0x3023, 8, 0x3022, 8, 0x3038), c.byref(config), 1, c.byref(many))
+    context = p(egl.eglCreateContext(screen, config, None, ints(0x3098, 3, 0x30FB, 1, 0x3038)))
+    surface = p(egl.eglCreatePbufferSurface(screen, config, ints(0x3057, size[0], 0x3056, size[1], 0x3038)))
+    if not egl.eglMakeCurrent(screen, surface, surface, context):
+        return print("No OpenGL ES here: the scene stays empty", flush=True)
+    phone._scene()
+    pixels = c.create_string_buffer(size[0] * size[1] * 4)
+    while True:
+        wanted.clear()
+        again = phone._frame(*size)
+        gl.glBindFramebuffer(0x8D40, 0)
+        gl.glReadPixels(0, 0, *size, 0x1908, 0x1401, pixels)
+        out = io.BytesIO()
+        Image.frombuffer("RGBA", size, pixels, "raw", "RGBA", 0, -1).convert("RGB").save(out, "JPEG", quality=88)
+        with fresh:
+            picture[0] = out.getvalue()
+            fresh.notify_all()
+        if not again:
+            wanted.wait()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -78,6 +117,11 @@ class Handler(BaseHTTPRequestHandler):
         path = urllib.parse.unquote(u.path).lstrip("/")
         if path == "":
             self.send_response(302); self.send_header("Location", "/kit/index.html"); self.send_header("Content-Length", "0"); self.end_headers(); return
+        if path == "__scene":
+            with fresh:
+                if picture[0] and u.query != "0":
+                    fresh.wait(5)
+                return self.answer(200, picture[0], "image/jpeg") if picture[0] else self.answer(404)
         if path == "__events":
             q = queue.Queue(); listeners.append(q)
             self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Connection", "close"); self.end_headers()
@@ -129,5 +173,15 @@ class Handler(BaseHTTPRequestHandler):
         self.answer(200, "null")
 
 
+if info.get("scene"):
+    threading.Thread(target=scene, daemon=True).start()
 print(f"http://localhost:{PORT}  (files in {home})", flush=True)
-ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+
+
+class Server(ThreadingHTTPServer):
+    def handle_error(self, request, address):
+        if not isinstance(sys.exception(), ConnectionError):     # (the browser went away)
+            super().handle_error(request, address)
+
+
+Server(("127.0.0.1", PORT), Handler).serve_forever()
