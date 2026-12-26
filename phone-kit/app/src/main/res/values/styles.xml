@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page">#F3F5F8</color>
+    <color name="icon_background">#11161D</color>
+    <style name="Start" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorAccent">#0E9F6E</item>
+    </style>
+</resources>
