@@ -125,7 +125,7 @@ button.row:active, .press:active { background: var(--high); }
 .sheet .in > * + * { margin-top: 12px; }
 .sheet .in.list > * + * { margin-top: 0; }
 .sheet .row { padding-left: 20px; padding-right: 20px; min-height: 54px; }
-.sheet .row.on { color: var(--main); font-weight: 600; }
+.sheet .row.on:not([role=switch]) { color: var(--main); font-weight: 600; }
 .dialog { background: var(--card); border-radius: 28px; padding: 24px; width: 100%; max-width: 420px; max-height: 80%; overflow-y: auto; animation: up .18s ease-out; }
 .dialog .title { font-size: 20px; margin-bottom: 10px; }
 .dialog .buttons { margin-top: 22px; justify-content: flex-end; }
