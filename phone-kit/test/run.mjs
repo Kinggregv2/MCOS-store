@@ -19,7 +19,12 @@ const errors = []
 if (device) {
   const phone = (await _android.devices())[0]
   adb('shell', 'am', 'start', '-W', '-n', `${device}/org.mcos.kit.MainActivity`)
-  const view = await phone.webView({ pkg: device }, { timeout: 120000 })
+  // (an app's screens can have a process of their own, NAME:something)
+  let view
+  for (const end = Date.now() + 120000; !view; await sleep(500)) {
+    view = phone.webViews().find(v => v.pkg() === device || v.pkg().startsWith(device + ':'))
+    if (!view && Date.now() > end) throw new Error(`${device} shows nothing. What does: ${phone.webViews().map(v => v.pkg()).join(', ') || 'no app'}`)
+  }
   page = await view.page()
   done = () => phone.close()
 } else {
