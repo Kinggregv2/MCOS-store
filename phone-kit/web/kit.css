@@ -131,3 +131,14 @@ button.row:active, .press:active { background: var(--high); }
 .dialog .buttons { margin-top: 22px; justify-content: flex-end; }
 .toast { position: absolute; left: 16px; right: 16px; bottom: calc(96px + var(--bottom)); z-index: 30; display: flex; justify-content: center; pointer-events: none; animation: up .18s; }
 .toast > div { background: var(--text); color: var(--page); border-radius: 16px; padding: 13px 18px; font-size: 15px; font-weight: 500; max-width: 440px; }
+
+/* ---- for a WebView without gap in rows (Android 11 before its first update) ---- */
+.nogap .row > * + * { margin-left: 14px; }
+.nogap .button > * + *, .nogap .button svg + *, .nogap .pick > * + * { margin-left: 8px; }
+.nogap .button svg { margin-right: 8px; }
+.nogap .button svg:last-child { margin-right: 0; }
+.nogap .buttons > * + * { margin-left: 10px; }
+.nogap .chips { margin-top: 2px; margin-bottom: -8px; }
+.nogap .chips > * { margin: 0 8px 8px 0; }
+.nogap .chip svg { margin-right: 6px; }
+.nogap .tabs button span { margin-bottom: 3px; }

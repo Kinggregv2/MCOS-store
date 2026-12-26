@@ -295,5 +295,11 @@ export function progress(part) {
 export const empty = (i, title, text, ...more) => h('div.empty', icon(i), h('div.title', title), h('div', text), more.length ? h('div', { style: { marginTop: '20px', display: 'flex', justifyContent: 'center' } }, more) : null)
 export const size = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB' : Math.ceil(n / 1e3) + ' KB'
 
+// (Android 11's own WebView knows gap in grids only, not in rows)
+{ const t = h('div', { style: { display: 'flex', flexDirection: 'column', rowGap: '1px', position: 'absolute' } }, h('div'), h('div'))
+  document.documentElement.append(t)
+  if (t.scrollHeight !== 1) document.documentElement.classList.add('nogap')
+  t.remove() }
+
 phone.on('copying', c => { toast(c ? `Opening ${c.name}: ${Math.round(c.part * 100)}%` : 'Opened', c ? 5000 : 800) })
 ask('ready').catch(() => {})       // from here on the phone can send answers and events
