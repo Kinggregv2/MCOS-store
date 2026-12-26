@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
     private var picking: String? = null                // the call waiting for the file picker
     private var asking: String? = null                 // the call waiting for a permission
     private var insets = ""
+    var showing = false; private set
 
     private val pickFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { picked(it) }
     private val pickOne = registerForActivityResult(ActivityResultContracts.OpenDocument()) { picked(listOfNotNull(it)) }
@@ -108,6 +109,8 @@ class MainActivity : ComponentActivity() {
         take(intent)
     }
 
+    override fun onStart() { super.onStart(); showing = true }
+    override fun onStop() { showing = false; super.onStop() }
     override fun onResume() { super.onResume(); app.window = this; scene?.onResume(); event("resume", "null") }
     override fun onPause() { event("pause", "null"); scene?.onPause(); super.onPause() }
 

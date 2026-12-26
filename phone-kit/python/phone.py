@@ -5,6 +5,7 @@ screens call them with phone.call("name", {...}).
   phone.files, phone.cache   folders to keep things in (cache: Android may empty it)
   phone.data                 the app's data files
   phone.libs                 programs the app brought along: phone.program("ffmpeg")
+  phone.java(jars, main)     starts a Java program ("programs": ["java"]) and gives its subprocess.Popen
   phone.emit(name, value)    tells the screens something: phone.on("name", value => ...)
   phone.busy(text, part)     shows a notification and keeps the app going in the background
                              (part: 0 to 1 or None); phone.busy(None) when done
@@ -108,7 +109,7 @@ def _stream(path):
             first, last, ranged = 0, whole - 1, self.headers.get("Range", "").removeprefix("bytes=")
             if ranged:
                 a, _, b = ranged.partition("-")
-                first, last = int(a), min(int(b), last) if b else last
+                first, last = (int(a), min(int(b), last) if b else last) if a else (max(0, whole - int(b)), last)
             self.send_response(206 if ranged else 200)
             for k, v in {"Content-Type": got[0], "Content-Length": last - first + 1, "Accept-Ranges": "bytes"}.items():
                 self.send_header(k, str(v))
@@ -149,6 +150,36 @@ def save(path, name="", mime="", move=True):
 def program(name):
     """A program from the app's libs folder. Android only runs files named lib*.so from there."""
     return os.path.join(libs, f"lib{name}.so")
+
+
+def java(jars, main, *args, memory=512, options=(), **popen):
+    """Starts a Java 17 program with these .jar files; memory: the most it may use, in MB. The first time takes a few seconds."""
+    import subprocess
+    keep = ["-Djava.awt.headless=true", f"-Duser.home={files}", f"-Djava.io.tmpdir={cache}", f"-Xmx{memory}m", "-XX:+UseSerialGC",
+            *options, "-cp", os.pathsep.join(jars), main, *args]
+    if not android():
+        return subprocess.Popen(["java", *keep], **popen)
+    home = _java_home()
+    env = {**os.environ, "JAVA_HOME": home, "LD_LIBRARY_PATH": f"{home}/lib:{home}/lib/server:{libs}"}
+    if "stderr" not in popen:       # (Android throws away what programs say: it's in java.log)
+        popen["stderr"] = open(os.path.join(files, "java.log"), "wb")
+    return subprocess.Popen([program("javarun"), home, *keep], env=env, **popen)
+
+
+def _java_home():
+    import shutil
+    import tarfile
+    packed, home = program("jre"), os.path.join(files, "java")
+    stamp, done = str(os.path.getsize(packed)), os.path.join(files, "java", ".whole")
+    if os.path.exists(done) and open(done).read() == stamp:
+        return home
+    shutil.rmtree(home, ignore_errors=True)
+    os.makedirs(home)
+    with tarfile.open(packed, "r:xz") as t:
+        t.extractall(home, filter="data")
+    with open(done, "w") as f:
+        f.write(stamp)
+    return home
 
 
 def android():

@@ -50,7 +50,7 @@ class App : Application() {
         super.onCreate()
         app = this
         // (Python takes a second or two to start: begin before the first screen needs it)
-        work.execute { runCatching { python } }
+        if (getProcessName() == applicationInfo.processName) work.execute { runCatching { python } }
     }
 
     /** The app's data files, copied out of the APK once per version. */

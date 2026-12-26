@@ -17,7 +17,7 @@ runs:
       run: |
         want=$(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1])).get("programs", [])))' "${{ inputs.phone }}/app.json")
         echo "want=$want" >> "$GITHUB_OUTPUT"
-        echo "key=phone-programs-${want// /-}-$(sha256sum "${{ github.action_path }}/programs/build.sh" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        echo "key=phone-programs-${want// /-}-$(cat "${{ github.action_path }}"/programs/* | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
     - id: cache
       if: steps.programs.outputs.want != ''
       uses: actions/cache@v4

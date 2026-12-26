@@ -7,7 +7,7 @@ version. An app's repository only has a `phone/` folder:
     phone/app.json       id, name, apk (file name), python (files or folders to take along), pip,
                          data (folder -> name, unpacked to phone.data), share/open (what other apps
                          can send it), permissions, kotlin (folder), cmake (CMakeLists.txt), libs (folder with ABI/*.so),
-                         dependencies (Maven), programs (ffmpeg, quickjs: see programs/build.sh)
+                         dependencies (Maven), programs (ffmpeg, quickjs, java: see programs/build.sh)
                          scene (true: phone_app.scene_start() and scene_frame(width, height) draw with OpenGL ES behind
                          the screens made with through: true; scene_frame answers true to go on, phone.redraw() starts it)
                          service (["mediaPlayback", "microphone", "camera"]: what goes on behind other apps while phone.busy(...)

@@ -12,14 +12,19 @@ const { chromium, _android } = require('playwright')
 const app = resolve(process.argv[2]), device = process.argv.includes('--device') && process.argv[process.argv.indexOf('--device') + 1]
 const shots = resolve(process.env.SHOTS || 'screens')
 mkdirSync(shots, { recursive: true })
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1e8 })
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1e8, timeout: 120000 })
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let page, done, n = 0
 const errors = []
 if (device) {
   const phone = (await _android.devices())[0]
   adb('shell', 'am', 'start', '-W', '-n', `${device}/org.mcos.kit.MainActivity`)
-  const view = await phone.webView({ pkg: device }, { timeout: 120000 })
+  // (an app's screens can have a process of their own, NAME:something)
+  let view
+  for (const end = Date.now() + 120000; !view; await sleep(500)) {
+    view = phone.webViews().find(v => v.pkg() === device || v.pkg().startsWith(device + ':'))
+    if (!view && Date.now() > end) throw new Error(`${device} shows nothing. What does: ${phone.webViews().map(v => v.pkg()).join(', ') || 'no app'}`)
+  }
   page = await view.page()
   done = () => phone.close()
 } else {
@@ -41,7 +46,7 @@ const t = {
   async shot(name) {
     await sleep(350)
     const file = `${shots}/${String(++n).padStart(2, '0')}-${name}.png`
-    if (device) writeFileSync(file, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e8 }))
+    if (device) writeFileSync(file, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e8, timeout: 60000 }))
     else await page.screenshot({ path: file })
   },
   /** Taps what shows this text (the topmost). */
