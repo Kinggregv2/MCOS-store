@@ -3,6 +3,9 @@ package org.mcos.updater
 
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -72,6 +75,14 @@ class MainActivity : ComponentActivity() {
     private var canNotify by mutableStateOf(true)
     private val askNotify = registerForActivityResult(ActivityResultContracts.RequestPermission()) { canNotify = it || !shouldAskNotify() }
 
+    /** Looks again by itself once the internet is back. */
+    private val network = object : ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(network: Network, now: NetworkCapabilities) {
+            if (now.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+                app.main.post { if (app.problem != null) app.check() }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -89,10 +100,12 @@ class MainActivity : ComponentActivity() {
         if (allowed && afterAllowed.isNotEmpty()) Installer.install(afterAllowed)
         afterAllowed = emptyList()
         if (System.currentTimeMillis() - app.checkedAt > 60_000) app.check()
+        getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
     }
 
     override fun onPause() {
         super.onPause()
+        getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
         app.visible = false
     }
 

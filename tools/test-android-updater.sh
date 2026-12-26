@@ -22,7 +22,7 @@ echo "The released build opens and shows the real app list"
 adb install test/updater-release.apk
 adb shell mkdir -p /data/local/tmp/screens
 opened=
-for _ in $(seq 8); do
+for _ in $(seq 30); do   # (a new emulator is sometimes without internet for its first minutes)
   adb shell am start -W -n $me/.MainActivity
   sleep 5
   adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null || true
