@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths><files-path name="files" path="." /><cache-path name="cache" path="." /></paths>
+<paths><files-path name="files" path="." /><cache-path name="cache" path="." /><external-path name="phone" path="." /><external-files-path name="own" path="." /></paths>

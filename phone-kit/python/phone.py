@@ -59,6 +59,55 @@ def _serve(path, query):
     return [mime, body, None] if isinstance(body, str) else [mime, None, bytes(body)]
 
 
+_streams = None
+
+
+def _stream(path):
+    """An address on this phone where the player gets serve(path); only this app knows it."""
+    global _streams
+    import http.server
+    import secrets
+    import threading
+
+    class Answer(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *_):
+            pass
+
+        def do_GET(self):
+            word, _, rest = self.path.lstrip("/").partition("/")
+            got = word == _streams[1] and _serve(urllib.parse.unquote(rest.partition("?")[0]), rest.partition("?")[2])
+            if not got or not got[1]:
+                self.send_error(404)
+                return
+            whole = os.path.getsize(got[1])
+            first, last, ranged = 0, whole - 1, self.headers.get("Range", "").removeprefix("bytes=")
+            if ranged:
+                a, _, b = ranged.partition("-")
+                first, last = int(a), min(int(b), last) if b else last
+            self.send_response(206 if ranged else 200)
+            for k, v in {"Content-Type": got[0], "Content-Length": last - first + 1, "Accept-Ranges": "bytes"}.items():
+                self.send_header(k, str(v))
+            if ranged:
+                self.send_header("Content-Range", f"bytes {first}-{last}/{whole}")
+            self.end_headers()
+            try:
+                with open(got[1], "rb") as f:
+                    f.seek(first)
+                    while first <= last and (part := f.read(min(1 << 18, last - first + 1))):
+                        self.wfile.write(part)
+                        first += len(part)
+            except OSError:      # (the player jumped somewhere else)
+                self.close_connection = True
+
+    if _streams is None:
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Answer)
+        _streams = (server.server_port, secrets.token_hex(16))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{_streams[0]}/{_streams[1]}/{path}"
+
+
 def emit(name, value=None):
     if _bridge:
         _bridge.emit(name, json.dumps(value, ensure_ascii=False))
