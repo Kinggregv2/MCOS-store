@@ -4,7 +4,7 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd)
 id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$1/app.json")
 mkdir -p screens
-trap 'adb logcat -d > screens/logcat.txt; grep -E "AndroidRuntime|python.std|$id|chromium|DEBUG  " screens/logcat.txt | tail -80 || true' EXIT
+trap 'timeout 60 adb logcat -d > screens/logcat.txt; grep -E "AndroidRuntime|python.std|$id|chromium|DEBUG  " screens/logcat.txt | tail -80 || true' EXIT
 adb root; adb wait-for-device; sleep 2
 adb shell settings put global hide_error_dialogs 1      # (a slow launcher's "isn't responding")
 # (it may already say so by now, on top of the app: the test needs no launcher)
@@ -13,4 +13,4 @@ case $launcher in *launcher*) adb shell pm disable-user --user 0 "$launcher" || 
 adb shell cmd uimode night "$([ "$2" -ge 35 ] && echo yes || echo no)"
 adb install -g out/*.apk
 SHOTS=screens node "$here/run.mjs" "$1" --device "$id"
-if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "The app crashed"; exit 1; fi
+if timeout 60 adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "The app crashed"; exit 1; fi
