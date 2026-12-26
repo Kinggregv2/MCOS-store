@@ -136,7 +136,6 @@ button.row:active, .press:active { background: var(--high); }
 .nogap .row > * + * { margin-left: 14px; }
 .nogap .button > * + *, .nogap .button svg + *, .nogap .pick > * + * { margin-left: 8px; }
 .nogap .button svg { margin-right: 8px; }
-.nogap .button svg:last-child { margin-right: 0; }
 .nogap .buttons > * + * { margin-left: 10px; }
 .nogap .chips { margin-top: 2px; margin-bottom: -8px; }
 .nogap .chips > * { margin: 0 8px 8px 0; }

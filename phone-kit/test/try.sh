@@ -7,6 +7,9 @@ mkdir -p screens
 trap 'adb logcat -d > screens/logcat.txt; grep -E "AndroidRuntime|python.std|$id|chromium|DEBUG  " screens/logcat.txt | tail -80 || true' EXIT
 adb root; adb wait-for-device; sleep 2
 adb shell settings put global hide_error_dialogs 1      # (a slow launcher's "isn't responding")
+# (it may already say so by now, on top of the app: the test needs no launcher)
+launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | cut -d/ -f1 | tr -d '\r')
+case $launcher in *launcher*) adb shell pm disable-user --user 0 "$launcher" || true; adb shell am force-stop "$launcher" || true;; esac
 adb shell cmd uimode night "$([ "$2" -ge 35 ] && echo yes || echo no)"
 adb install -g out/*.apk
 SHOTS=screens node "$here/run.mjs" "$1" --device "$id"
