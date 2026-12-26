@@ -41,7 +41,9 @@ fun filters(key: String, action: String) = list(key).joinToString("") { type ->
 File(gen, "AndroidManifest.xml").writeText(
     rootProject.file("app/src/main/manifest.xml").readText()
         .replace("<!--PERMISSIONS-->", list("permissions").joinToString("") { """<uses-permission android:name="android.permission.$it" />""" })
-        .replace("<!--FILTERS-->", filters("share", "SEND") + filters("open", "VIEW"))
+        .replace("<!--FILTERS-->", filters("share", "SEND") + filters("open", "VIEW") + list("links").joinToString("") { scheme ->
+            """<intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="$scheme" /></intent-filter>"""
+        })
         .replace("<!--EXTRA-->", File(phone, "manifest-extra.xml").let { if (it.exists()) it.readText() else "" })
         .replace("APP_NAME", info["name"].toString())
 )

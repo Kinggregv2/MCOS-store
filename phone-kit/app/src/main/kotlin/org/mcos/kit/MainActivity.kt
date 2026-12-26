@@ -165,7 +165,9 @@ class MainActivity : ComponentActivity() {
             "copy" -> getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", a.getString("text")))
             "paste" -> answer = JSONObject.quote(getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(this)?.toString() ?: "")
             "open" -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.getString("url"))))
-            "view" -> startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(a.getString("uri")), a.getString("mime")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            "stream" -> { app.work.execute { try { reply(id, true, JSONObject.quote(app.python.callAttr("_stream", a.getString("path")).toString())) } catch (e: Throwable) { fail(id, e) } }; return }
+            "view" -> startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(if (a.has("path")) FileProvider.getUriForFile(this, "$packageName.files", File(a.getString("path"))) else Uri.parse(a.getString("uri")),
+                a.optString("mime").ifEmpty { app.mimeOf(a.optString("path")) }).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
             "awake" -> if (a.getBoolean("on")) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             "share" -> {
                 val send = Intent(Intent.ACTION_SEND).setType(a.optString("mime", "text/plain"))
@@ -260,7 +262,8 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_VIEW -> intent.data
             else -> return
         }
-        if (uri != null) app.work.execute {
+        if (uri != null && uri.scheme != "content" && uri.scheme != "file") event("shared", JSONObject().put("text", uri.toString()).toString())
+        else if (uri != null) app.work.execute {
             runCatching { event("shared", JSONObject().put("files", bringIn(listOf(uri))).toString()) }
         } else intent.getStringExtra(Intent.EXTRA_TEXT)?.let { event("shared", JSONObject().put("text", it).toString()) }
     }

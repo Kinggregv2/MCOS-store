@@ -89,9 +89,11 @@ export const phone = {
   pick: (types, many) => ask('pick', { types: types || ['*/*'], many }),
   /** Into Movies, Pictures, Music or Download/<app>. {where, uri, mime, name}; view() opens it */
   save: (path, name, mime, move) => ask('save', { path, name: name || '', mime: mime || '', move }),
-  view: saved => ask('view', { uri: saved.uri, mime: saved.mime }).catch(() => toast('No app on this phone opens that kind of file.')),
+  view: saved => ask('view', saved.path ? { path: saved.path, mime: saved.mime } : { uri: saved.uri, mime: saved.mime }).catch(() => toast('No app on this phone opens that kind of file.')),
   share: what => ask('share', typeof what === 'string' ? { text: what } : what),
   open: url => ask('open', { url }).catch(() => toast('No browser on this phone.')),
+  /** The address for a <video> or <audio> of what serve(path) answers. (Old WebViews can't play those from inside the app.) */
+  stream: async path => +(navigator.userAgent.match(/Chrome\/(\d+)/) || [0, 999])[1] < 100 && native ? ask('stream', { path }) : '/~/' + path,
   copy: async (text, said) => { await ask('copy', { text }); toast(said || 'Copied') },
   paste: () => ask('paste'),
   /** Keeps the screen on. */
@@ -187,11 +189,11 @@ export function toast(text, ms) {
 }
 /** Tells the person about an error, in one sentence, with the technical part a tap away. */
 export function show(e) {
-  console.error(e)
   if (e instanceof Problem && !e.details) return confirm(e.message, '', 'OK', { no: null })
+  console.error(e)
   return confirm(e instanceof Problem ? e.message : 'Something went wrong.', h('details', h('summary.dim', 'Details'), h('div.mono.copyable', e.details || e.stack || String(e))), 'OK', { no: null })
 }
-window.addEventListener('unhandledrejection', e => show(e.reason))
+window.addEventListener('unhandledrejection', e => { e.preventDefault(); show(e.reason) })
 window.addEventListener('error', e => e.error && show(e.error))
 
 export function ready() { document.documentElement.dataset.ready = '1' }        // (the tests wait for it)
