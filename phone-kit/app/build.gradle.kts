@@ -62,6 +62,7 @@ android {
         versionCode = version3.split(".").map { it.toInt() }.let { it[0] * 1000000 + it[1] * 1000 + it[2] }
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         buildConfigField("String", "APP_NAME", JsonOutput.toJson(info["name"]))
+        buildConfigField("boolean", "SCENE", (info["scene"] == true).toString())
     }
     sourceSets.getByName("main") {
         manifest.srcFile(File(gen, "AndroidManifest.xml"))

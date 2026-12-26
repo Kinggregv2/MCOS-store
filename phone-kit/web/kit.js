@@ -143,15 +143,27 @@ export function back() {
 }
 
 /** A screen. title, big (a main screen), actions, foot (stays at the bottom), tabs, flush (no padding or scrolling);
- *  left(): when it closes, returned(): when it shows again, beforeBack(): true stops the back button */
-export function screen({ title, big, actions, foot, tabs, flush, left, returned, beforeBack }, ...children) {
+ *  through: what phone_app.py draws ("scene": true) shows behind it; left(): when it closes, returned(): when it shows again, beforeBack(): true stops the back button */
+export function screen({ title, big, actions, foot, tabs, flush, through, left, returned, beforeBack }, ...children) {
   const heading = h('h1', title)
   const body = h('div.body', flush ? { class: 'flush' } : null, children)
   if (!foot && !tabs && !flush) body.classList.add('last')
   const s = h('section.screen',
     h('header.bar', big ? { class: 'big' } : null, big ? null : ib('arrow_back', 'Back', back), heading, actions),
     body, foot && h('footer.foot', foot), tabs)
+  if (through) { s.classList.add('through'); scene() }
   return Object.assign(s, { body, heading, left, returned, beforeBack })
+}
+let seen
+function scene() {
+  document.documentElement.classList.add('scene')
+  if (native || seen) return
+  document.body.prepend(seen = h('img.the-scene'))      // (on a computer dev.py sends pictures)
+  let n = 0
+  const next = () => { seen.src = '/__scene?' + n++ }
+  seen.onload = next
+  seen.onerror = () => setTimeout(next, 500)
+  next()
 }
 /** The bar at the bottom of a main screen: tabs([['Search','search',open], ...], 'Search') */
 export const tabs = (list, now) => h('nav.tabs', list.map(([name, ic, f]) =>

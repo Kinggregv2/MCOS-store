@@ -41,6 +41,7 @@ import java.io.InputStream
 class MainActivity : ComponentActivity() {
     private val app get() = App.app
     private lateinit var web: WebView
+    private val scene by lazy { if (BuildConfig.SCENE) Scene(this) else null }
     private var loaded = false
     private val waiting = mutableListOf<String>()      // JavaScript to run once the page is there
     private var picking: String? = null                // the call waiting for the file picker
@@ -67,7 +68,7 @@ class MainActivity : ComponentActivity() {
         // (lets a computer that this phone allows over USB look at the screens, and CI test them)
         if (Settings.Global.getInt(contentResolver, Settings.Global.ADB_ENABLED, 0) == 1) WebView.setWebContentsDebuggingEnabled(true)
         web = WebView(this)
-        web.setBackgroundColor(getColor(R.color.page))
+        paper()
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -80,6 +81,7 @@ class MainActivity : ComponentActivity() {
         web.addJavascriptInterface(Calls(), "Android")
         web.webViewClient = Client()
         val frame = FrameLayout(this)
+        scene?.let { frame.addView(it) }
         frame.addView(web)
         setContentView(frame)
         ViewCompat.setOnApplyWindowInsetsListener(frame) { v, all ->
@@ -106,8 +108,8 @@ class MainActivity : ComponentActivity() {
         take(intent)
     }
 
-    override fun onResume() { super.onResume(); app.window = this; event("resume", "null") }
-    override fun onPause() { event("pause", "null"); super.onPause() }
+    override fun onResume() { super.onResume(); app.window = this; scene?.onResume(); event("resume", "null") }
+    override fun onPause() { event("pause", "null"); scene?.onPause(); super.onPause() }
 
     override fun onDestroy() {
         if (app.window == this) app.window = null
@@ -119,9 +121,13 @@ class MainActivity : ComponentActivity() {
         super.onConfigurationChanged(newConfig)
         enableEdgeToEdge()
         web.settings.textZoom = (newConfig.fontScale * 100).toInt()
-        web.setBackgroundColor(getColor(R.color.page))
+        paper()
         js("window.__dark && __dark(${dark()})")
     }
+
+    /** The page's colour, or nothing where the scene should show through. */
+    private fun paper() = web.setBackgroundColor(if (BuildConfig.SCENE) 0 else getColor(R.color.page))
+    fun redraw() { scene?.requestRender() }
 
     fun dark() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 

@@ -107,6 +107,7 @@ class App : Application() {
         @JvmStatic fun busy(text: String?, part: Int) = app.ui.post { app.busy(text, part) }.let { }
         @JvmStatic fun save(json: String): String = app.save(JSONObject(json)).toString()
         @JvmStatic fun context(): Application = app
+        @JvmStatic fun redraw() { app.window?.redraw() }
     }
 
     /** Shows a notification and keeps the app going in the background until busy(null). */
