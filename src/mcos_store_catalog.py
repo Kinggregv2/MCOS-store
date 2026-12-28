@@ -532,7 +532,8 @@ def gather(repo, check_tag=True, keep_store_hidden=False):
     """Everything GitHub knows about one repository that the store needs (an "item" of the
     app list file), or None when the repository doesn't belong in the store.
 
-    keep_store_hidden: also mods left out of the store only (marked "store_hidden"), for the launcher."""
+    keep_store_hidden: also mods left out of the store only (marked "store_hidden"), for the launcher,
+    and apps only for phones (marked "phone_only"), for MCOS Updater."""
     topics = repo.get("topics") or []
     if repo.get("archived") or repo.get("private") or HIDDEN_TOPIC in topics:
         return None
@@ -553,6 +554,11 @@ def gather(repo, check_tag=True, keep_store_hidden=False):
     if not release and not has_manifest_file(files):
         return None  # nothing to install yet: it appears with its first release
     packaged = any(a.get("name", "").endswith(PACKAGE_ENDINGS) for a in (release or {}).get("assets") or [])
+    if not packaged and android_apps([release]):
+        # an app that only phones have (its Gradle files look like a mod's): nothing for the store or
+        # the launcher, only for MCOS Updater
+        item["phone_only"] = True
+        return item if keep_store_hidden else None
     has_manifest = any((f.get("name") or "").lower() == MANIFEST for f in files)
     if (MOD_TOPIC in topics or repo["name"].lower() in KNOWN_MODS or is_mod(repo, release)
             or (not packaged and not has_manifest and looks_like_mod(files))):
@@ -793,6 +799,7 @@ ANDROID_APPS = {
     "mcos-server": ("org.mcos.server", "MC OS Server", "Your Minecraft servers"),
     "audio-nodes": ("org.mcos.audionodes", "Audio Nodes", "Connect sound the way you want"),
     "worldpainter": ("org.mcos.worldpainter", "WorldPainter", "Paint Minecraft worlds"),
+    "openfy": ("org.mcos.openfy", "Openfy", "Music from YouTube, with a small AI as your DJ"),
     "blender-android": ("org.mcos.blender", "Blender", "The full Blender, for phones and tablets"),
     "mcos-launcher": ("org.mcos.launcher", "MCOS Launcher", "Minecraft"),
 }
@@ -839,7 +846,7 @@ def build_index(progress=None):
     store = _slim(_api_release(None, STORE_REPO))
     # (mods in a list of their own: stores from before the Mods tab only read "apps";
     # "launcher_mods" are the mods left out of the store, which only the MCOS launcher reads)
-    return {"version": INDEX_VERSION, "org": ORG, "apps": [it for it in items if not it.get("mod")],
+    return {"version": INDEX_VERSION, "org": ORG, "apps": [it for it in items if not it.get("mod") and not it.get("phone_only")],
             "mods": [it for it in items if it.get("mod") and not it.get("store_hidden")],
             "launcher_mods": [it for it in items if it.get("mod") and it.get("store_hidden")],
             "store": store,

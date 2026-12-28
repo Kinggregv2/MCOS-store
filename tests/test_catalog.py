@@ -229,6 +229,19 @@ class Catalog(unittest.TestCase):
                          [("org.mcos.serverlink", "0.0.20", "a" * 64, 5), ("org.mcos.updater", "1.0.0", "a" * 64, 5)])
         self.assertEqual(c.build_index()["android"], [])  # (no APK in any of these releases)
 
+    def test_app_only_for_phones(self):
+        release = {"tag_name": "v0.0.1", "assets": [dict(asset("openfy-0.0.1.apk"), digest="sha256:" + "a" * 64)]}
+        files = [{"name": "build.gradle.kts", "type": "file"}, {"name": "gradle.properties", "type": "file"}]
+        repo = {"name": "Openfy", "full_name": "MCOperatingSystem/Openfy"}
+        with mock.patch.object(c, "org_repos", return_value=[repo]), \
+                mock.patch.object(c, "_api_release", side_effect=lambda name, full_name=None: release if name else None), \
+                mock.patch.object(c, "latest_release", return_value=release), \
+                mock.patch.object(c, "repo_files", return_value=files):
+            index = c.build_index()
+            self.assertIsNone(c.gather(repo))
+        self.assertEqual([a["package"] for a in index["android"]], ["org.mcos.openfy"])
+        self.assertEqual((index["apps"], index["mods"], index["launcher_mods"]), ([], [], []))
+
     def test_index_new_release_asked_once(self):
         index = json.loads(json.dumps(c.build_index()))
         newer = {"tag_name": "v1.3", "assets": [asset("cool-app-1.3-1.fc45.noarch.rpm")]}
