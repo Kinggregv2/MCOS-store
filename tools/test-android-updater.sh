@@ -16,6 +16,8 @@ trap collect EXIT
 curl -sSfL --retry 5 -o test/link.apk \
   https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.18/server-link-0.0.18.apk
 adb push test/link.apk /data/local/tmp/server-link-0.0.18.apk
+# (on a slow emulator Android's own home screen hangs, and its "isn't responding" question covers the app)
+adb shell settings put global hide_error_dialogs 1
 adb shell cmd uimode night "$([ "$api" -ge 35 ] && echo yes || echo no)"
 
 echo "The released build opens and shows the real app list"
