@@ -793,6 +793,7 @@ ANDROID_APPS = {
     "mcos-server": ("org.mcos.server", "MC OS Server", "Your Minecraft servers"),
     "audio-nodes": ("org.mcos.audionodes", "Audio Nodes", "Connect sound the way you want"),
     "worldpainter": ("org.mcos.worldpainter", "WorldPainter", "Paint Minecraft worlds"),
+    "blender-android": ("org.mcos.blender", "Blender", "The full Blender, for phones and tablets"),
     "mcos-launcher": ("org.mcos.launcher", "MCOS Launcher", "Minecraft"),
 }
 APK = re.compile(r"^(?P<name>.+)-(?P<version>\d+\.\d+\.\d+)\.apk$")
