@@ -22,7 +22,7 @@ sys.path.insert(0, os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"))
 import mcos_store_catalog as catalog  # noqa: E402
 import mcos_store_github as github  # noqa: E402
 
-from PyQt6.QtCore import QObject, QProcess, QProcessEnvironment, Qt, QTimer, pyqtSignal  # noqa: E402
+from PyQt6.QtCore import QEvent, QObject, QProcess, QProcessEnvironment, Qt, QTimer, pyqtSignal  # noqa: E402
 from PyQt6.QtCore import QSettings, QStandardPaths, QUrl  # noqa: E402
 from PyQt6.QtGui import QColor, QDesktopServices, QFont, QIcon, QPalette, QPixmap  # noqa: E402
 from PyQt6.QtWidgets import (  # noqa: E402
@@ -906,6 +906,7 @@ class Store(QMainWindow):
         self.grid.setSpacing(16)
         self.grid.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter)
         self.scroll.setWidget(self.grid_host)
+        self.scroll.viewport().installEventFilter(self)
         outer.addWidget(self.scroll, 1)
         self.setCentralWidget(central)
         self.setStyleSheet("""
@@ -1197,11 +1198,14 @@ class Store(QMainWindow):
         elif self.cards:
             self.status.hide()
 
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        columns = max(1, (self.scroll.viewport().width() - 16) // (CARD_WIDTH + 16))
-        if columns != self.columns:
-            self.relayout()
+    def eventFilter(self, watched, event):
+        # the card area's own resize, not the window's: when the window opens, its resizeEvent comes
+        # before the area gets its real width, which left every card in one column
+        if watched is self.scroll.viewport() and event.type() == QEvent.Type.Resize and self.cards:
+            columns = max(1, (event.size().width() - 16) // (CARD_WIDTH + 16))
+            if columns != self.columns:
+                self.relayout()
+        return super().eventFilter(watched, event)
 
     # ------------------------------------------------------------------ install / update / remove
 
