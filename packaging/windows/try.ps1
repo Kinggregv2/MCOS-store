@@ -5,6 +5,7 @@ $p = Start-Process $setup.FullName "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LO
 if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log"; throw "the installer failed: $($p.ExitCode)" }
 $app = "$env:LOCALAPPDATA\Programs\MCOS Store"
 if (-not (Test-Path "$app\MCOS Store.exe")) { $app = "$env:ProgramFiles\MCOS Store" }
+if ($env:MCOS_SIGN) { & "$PSScriptRoot\try-signature.ps1" $setup.FullName $app }
 # the store puts a real app in, finds it, and takes it out
 $env:MCOS_STORE_PROGRAM = "$app\MCOS Store.exe"
 python tests/e2e_desktop.py
@@ -32,5 +33,8 @@ taskkill /F /T /PID $p.Id
 Start-Sleep 2
 $p = Start-Process "$app\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES" -PassThru -Wait
 if ($p.ExitCode -ne 0) { throw "removing it failed" }
+if ($env:MCOS_SIGN -and (Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -like "CN=MCOS Signing Root*")) {
+  throw "removing the store left the MCOS signature in Windows"
+}
 Write-Host "Installed, opened and removed."
 exit 0

@@ -158,6 +158,10 @@ Install on Arch with `sudo pacman -U mcos-store-*.pkg.tar.zst`, on Debian/Ubuntu
 On Windows 10 and 11, open `mcos-store-*-windows-setup.exe` (`windows-arm64-setup.exe` on a PC with an ARM processor, like
 a Snapdragon laptop). The store there installs, updates and removes the apps that have a Windows version.
 
+It can also add the MCOS signature to the ones Windows trusts, when you install it or later in ☰. Windows then shows
+"Verified publisher: MCOS" for MCOS apps. It asks first, needs an administrator, counts only for programs, and is taken out
+when the store is removed. How the apps are signed: [windows-kit/README.md](windows-kit/README.md).
+
 **The Mac version is not tested:** `mcos-store-*-mac-apple-silicon-untested.dmg`, or `mac-intel` for an Intel Mac. Nobody
 has tried it or the apps in it on a real Mac, so parts may not work. The first time, allow it in System Settings >
 Privacy & Security.

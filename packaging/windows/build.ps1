@@ -8,12 +8,16 @@ Set-Location (Resolve-Path "$PSScriptRoot\..\..")
 python -m pip install --disable-pip-version-check pyinstaller pillow PyQt6
 if ($LASTEXITCODE -ne 0) { throw "pip failed" }
 Set-Content -Path VERSION -Value $Version -NoNewline
+# (pull requests try the MCOS signature with a throwaway one, see windows-kit)
+if ($env:MCOS_TEST_ROOT) { Copy-Item $env:MCOS_TEST_ROOT data\mcos-signing-root.crt -Force }
 
 python -m PyInstaller --noconfirm --clean --distpath dist --workpath build-win packaging\windows\app.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
+if ($env:MCOS_SIGN) { & $env:MCOS_SIGN "dist\MCOS Store" }
 $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
 $for = if ($arm) { "/DArm64" } else { "/DX64" }
-& $iscc "/DAppVersion=$Version" $for packaging\windows\app.iss
+$sign = if ($env:MCOS_ISCC) { @("/DSign", $env:MCOS_ISCC) } else { @() }
+& $iscc @sign "/DAppVersion=$Version" $for packaging\windows\app.iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 Get-ChildItem out

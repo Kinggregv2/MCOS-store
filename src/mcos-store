@@ -814,6 +814,11 @@ class Store(QMainWindow):
         if not catalog.DESKTOP:
             more_menu.addAction(QIcon.fromTheme("system-software-update"), "Update everything (the whole computer)…",
                                 self.update_everything)
+        self.trust_action = None
+        if catalog.DESKTOP and catalog.desktop.trusted() is not None:  # Windows: does it know the MCOS signature?
+            self.trust_action = more_menu.addAction("Windows trusts the MCOS signature")
+            self.trust_action.setCheckable(True)
+            self.trust_action.triggered.connect(self.set_trust)
         # the version this window runs (None when run from the source code)
         self.running_version = catalog.installed_version(catalog.STORE_PACKAGE)
         more_menu.addSeparator()
@@ -895,6 +900,21 @@ class Store(QMainWindow):
         bar.addWidget(restart)
         self.restart_bar.hide()
         outer.addWidget(self.restart_bar)
+        # Windows: "it calls the MCOS apps unknown", until it's answered once
+        self.trust_bar = QFrame()
+        self.trust_bar.setObjectName("updates")
+        bar = QHBoxLayout(self.trust_bar)
+        label = QLabel("Windows calls the maker of the MCOS apps \"unknown\". The store can tell it who we are.")
+        label.setWordWrap(True)
+        bar.addWidget(label, 1)
+        for text, slot in (("Set it up…", lambda: self.set_trust(True)), ("No thanks", self.trust_answered)):
+            button = QPushButton(text)
+            button.setMinimumHeight(34)
+            button.clicked.connect(lambda _=False, slot=slot: slot())
+            bar.addWidget(button)
+        self.trust_bar.hide()
+        outer.addWidget(self.trust_bar)
+        self.show_trust()
         self.store_card = None
         self.queue = []
 
@@ -1334,6 +1354,32 @@ class Store(QMainWindow):
             if self.store_card and not self.working:
                 self.store_card.refresh()  # (no longer "update ready")
                 self.show_updates()
+
+    def show_trust(self):
+        if self.trust_action:
+            on = catalog.desktop.trusted()
+            self.trust_action.setChecked(bool(on))
+            self.trust_bar.setVisible(not on and not self.settings.value("trust_answered", False, type=bool))
+
+    def trust_answered(self):
+        self.settings.setValue("trust_answered", True)
+        self.show_trust()
+
+    def set_trust(self, on):
+        """Windows: adds the MCOS signature to the ones it trusts, or takes it out again."""
+        if on:
+            box = QMessageBox(QMessageBox.Icon.Question, APP_NAME, catalog.desktop.TRUST_TEXT, parent=self)
+            yes = box.addButton("Add it", QMessageBox.ButtonRole.AcceptRole)
+            box.addButton(QMessageBox.StandardButton.Cancel)
+            box.exec()
+            if box.clickedButton() is not yes:
+                self.show_trust()
+                return
+        if catalog.desktop.trust(on) == 0:
+            self.trust_answered()
+        else:
+            self.show_trust()
+            QMessageBox.warning(self, APP_NAME, "Nothing was changed: Windows needs an administrator to say yes to it.")
 
     def save_place(self):
         self.settings.setValue("geometry", self.saveGeometry())

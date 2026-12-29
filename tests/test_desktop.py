@@ -43,6 +43,11 @@ class Pick(unittest.TestCase):
         self.assertFalse(desktop._same("mcos-server", "MCOS Store"))
         self.assertEqual(desktop.short("2.27.1.mcos14"), "2.27.1")
 
+    def test_no_certificate_nothing_to_trust(self):
+        with mock.patch.object(desktop, "signing_root", return_value=None):
+            self.assertIsNone(desktop.trusted())
+            self.assertEqual(desktop.trust(True), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
