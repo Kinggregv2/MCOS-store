@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         app: [MC-launcher, MCOS-store, command-generator, ScreenshotFinder, seed-map, WorldPainter,
-              MCOS-server, MCshare, Audio-nodes]
+              MCOS-server, MCshare, Audio-nodes, Openfy]
         system: [arch, fedora, debian]
         include:
           - system: arch
