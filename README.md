@@ -118,6 +118,9 @@ system: it goes through `mcos-store-update-helper` (polkit action `org.mcos.stor
 installs MCOperatingSystem release packages of apps that are already installed. Installing a new app
 and removing one still ask.
 
+The system's own password window (polkit) asks. When a computer doesn't open one, the store asks in a
+window of its own and uses `sudo` (`src/mcos_store_admin.py`).
+
 "Update apps automatically" (on by default) lets the hourly check (`mcos-store-check.timer`) install
 new versions of installed apps by itself, without a password, through `mcos-store-autoupdate`
 (polkit action `org.mcos.store.autoupdate`). It takes no arguments and only ever updates apps that

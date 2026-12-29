@@ -19,6 +19,7 @@ import threading
 import time
 
 sys.path.insert(0, os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"))
+import mcos_store_admin as admin  # noqa: E402
 import mcos_store_catalog as catalog  # noqa: E402
 import mcos_store_extensions as extensions  # noqa: E402
 import mcos_store_github as github  # noqa: E402
@@ -380,27 +381,28 @@ class SystemUpdateDialog(QDialog):
         self.set_running(True)
         self.details.show()
         self.text.setText("Waiting for your password…")
-        self.proc = QProcess(self)
-        self.proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         self.output = []
-        self.proc.readyReadStandardOutput.connect(self.read)
+        self.proc = admin.AsRoot(self, [HELPER, "upgrade"])
+        self.proc.line.connect(self.read_line)
         self.proc.finished.connect(self.system_done)
-        self.proc.start("pkexec", [HELPER, "upgrade"])
+        self.proc.start()
 
     def read(self):
         for line in bytes(self.proc.readAllStandardOutput()).decode(errors="replace").splitlines():
-            if line.startswith("## "):
-                self.text.setText(line[3:])
-            elif line.strip() == "@@restart":
-                self.restart = True
-            else:
-                self.output.append(line)
-                self.log.appendPlainText(line)
+            self.read_line(line)
 
-    def system_done(self, code, status):
-        self.read()
-        if status != QProcess.ExitStatus.NormalExit or code != 0:
-            if code in (126, 127) and not self.output:
+    def read_line(self, line):
+        if line.startswith("## "):
+            self.text.setText(line[3:])
+        elif line.strip() == "@@restart":
+            self.restart = True
+        else:
+            self.output.append(line)
+            self.log.appendPlainText(line)
+
+    def system_done(self, code):
+        if code != 0:
+            if code == admin.CANCELLED and not self.output:
                 self.text.setText("Nothing was updated: the password wasn't entered.")
             else:
                 reason = catalog.explain_failure("\n".join(self.output))
@@ -503,11 +505,23 @@ class BuildDialog(QDialog):
         self.log.show()
         self.resize(self.width(), 520)
         self.step("Installing what the build needs…")
-        self.run(["pkexec", HELPER, "deps"] + catalog.build_deps(self.recipe), self.deps_done)
+        self.run_as_root([HELPER, "deps"] + catalog.build_deps(self.recipe), self.deps_done)
 
     def step(self, text):
         self.text.setText(text)
         self.log.appendPlainText(f"== {text}")
+
+    def show_line(self, line):
+        if line.startswith("## "):
+            self.text.setText(line[3:])
+        else:
+            self.log.appendPlainText(line)
+
+    def run_as_root(self, command, done):
+        self.proc = admin.AsRoot(self, command)
+        self.proc.line.connect(self.show_line)
+        self.proc.finished.connect(lambda code: done(code == 0, code))
+        self.proc.start()
 
     def run(self, command, done, cwd=None, env=None):
         self.proc = QProcess(self)
@@ -522,10 +536,7 @@ class BuildDialog(QDialog):
 
         def read():
             for line in bytes(self.proc.readAllStandardOutput()).decode(errors="replace").splitlines():
-                if line.startswith("## "):
-                    self.text.setText(line[3:])
-                else:
-                    self.log.appendPlainText(line)
+                self.show_line(line)
         self.proc.readyReadStandardOutput.connect(read)
         self.proc.finished.connect(lambda code, status: (read(), done(
             status == QProcess.ExitStatus.NormalExit and code == 0, code)))
@@ -533,7 +544,7 @@ class BuildDialog(QDialog):
 
     def deps_done(self, ok, code):
         if not ok:
-            return self.fail("What the build needs couldn't be installed." if code not in (126, 127)
+            return self.fail("What the build needs couldn't be installed." if code != admin.CANCELLED
                              else "The password wasn't entered.")
         self.step("Downloading the newest code…")
 
@@ -562,11 +573,12 @@ class BuildDialog(QDialog):
             return self.fail("The build finished but left no package for this system.")
         self.package = package
         self.step("Installing…")
-        self.run(["pkexec", HELPER, "install", package], self.installed)
+        self.run_as_root([HELPER, "install", package], self.installed)
 
     def installed(self, ok, code):
         if not ok:
-            return self.fail("The built package couldn't be installed.")
+            return self.fail("The built package couldn't be installed." if code != admin.CANCELLED
+                             else "The password wasn't entered.")
         self.finish()
         have = catalog.installed_version(self.app["package"])
         self.card.done_text = f"✓ Built from source just now · version {have}"
@@ -1490,33 +1502,41 @@ class Store(QMainWindow):
             return
         self.show_updates()
 
-    def run_helper(self, card, args, done, helper=HELPER):
-        proc = QProcess(self)
-        proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+    def run_helper(self, card, args, done, helper=HELPER, say=None):
         output = []
 
+        def read_line(line):
+            if line.startswith("## "):
+                (say or card.note.setText)(line[3:])
+            else:
+                output.append(line)
+
+        def ended(code):
+            if code == admin.CANCELLED and not output:
+                output.append("The password wasn't entered.")
+            done(code == 0, "\n".join(output[-30:]))
+
+        if not catalog.DESKTOP:
+            proc = admin.AsRoot(self, [helper] + args)
+            proc.line.connect(read_line)
+            proc.finished.connect(ended)
+            proc.start()
+            return
+        proc = QProcess(self)
+        proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+
         def read():
-            text = bytes(proc.readAllStandardOutput()).decode(errors="replace")
-            for line in text.splitlines():
-                if line.startswith("## "):
-                    card.note.setText(line[3:])
-                else:
-                    output.append(line)
+            for line in bytes(proc.readAllStandardOutput()).decode(errors="replace").splitlines():
+                read_line(line)
 
         def finished(code, status):
             read()
-            ok = status == QProcess.ExitStatus.NormalExit and code == 0
-            if code in (126, 127) and not output:
-                output.append("The password wasn't entered.")
-            done(ok, "\n".join(output[-30:]))
+            ended(code if status == QProcess.ExitStatus.NormalExit else 1)
 
         proc.readyReadStandardOutput.connect(read)
         proc.finished.connect(finished)
-        if catalog.DESKTOP:
-            command = catalog.desktop.helper_command() + ["--helper"] + args
-            proc.start(command[0], command[1:])
-        else:
-            proc.start("pkexec", [helper] + args)
+        command = catalog.desktop.helper_command() + ["--helper"] + args
+        proc.start(command[0], command[1:])
 
     def show_error(self, message, output):
         reason = catalog.explain_failure(output)
@@ -1647,7 +1667,7 @@ class CanOpener(QDialog):
             self.run("flatpak", args, lambda ok, out: self.flatpak_done(name, before, ok, out))
         else:
             self.say(f"Installing {name}…")
-            self.run("pkexec", [HELPER, "install", path], lambda ok, out: self.package_done(path, ok, out))
+            self.store.run_helper(None, ["install", path], lambda ok, out: self.package_done(path, ok, out), say=self.say)
 
     def run(self, program, args, done):
         proc = QProcess(self)
@@ -1663,8 +1683,6 @@ class CanOpener(QDialog):
 
         def finished(code, status):
             read()
-            if code in (126, 127) and not output and program == "pkexec":
-                output.append("The password wasn't entered.")
             done(status == QProcess.ExitStatus.NormalExit and code == 0, "\n".join(output[-30:]))
 
         proc.readyReadStandardOutput.connect(read)
