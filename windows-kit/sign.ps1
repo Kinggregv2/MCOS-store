@@ -10,6 +10,7 @@ $files = foreach ($a in $args) {
 # tried again, then the next one.
 $servers = "http://timestamp.digicert.com", "http://timestamp.sectigo.com", "http://timestamp.acs.microsoft.com"
 foreach ($file in $files) {
+  (Get-Item $file).IsReadOnly = $false  # (jpackage's programs are)
   $done = $false
   for ($try = 0; $try -lt 9 -and -not $done; $try++) {
     if ($try) { Start-Sleep -Seconds (2 * $try) }
