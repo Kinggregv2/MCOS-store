@@ -202,6 +202,8 @@ nobody has to download an APK again. Get it once:
   repository's newest release, with versionCode X*1000000 + Y*1000 + Z.
 - Each file is checked against GitHub's SHA-256 before it's installed. Android itself refuses an
   update signed with another key, so an app's signing key must never simply be swapped.
+- One tap is enough: a download goes on where it stopped (also after leaving the app), and a question
+  Android couldn't show comes up when the updater is open again.
 - Android asks before the first install or update of an app. On Android 12 and newer the next
   updates need no question and happen by themselves on Wi-Fi while the phone isn't used.
 - The updater's own version is `android/version.txt`: raise it when `android/` changes, or phones

@@ -185,4 +185,56 @@ class UpdateTest {
         assertNotNull(phone.wait(Until.findObject(By.text("Install")), 20000))
         assertEquals(null, installed())
     }
+
+    /** Leaving while it downloads: Android's question is there on coming back, without another tap on Update. */
+    @Test
+    fun g_leavingTheApp() {
+        phone.executeShellCommand("pm uninstall $link")
+        phone.executeShellCommand("pm install /data/local/tmp/server-link-0.0.18.apk")
+        publish("0.0.19")
+        openUpdater()
+        tap("Update")
+        phone.pressHome()
+        Thread.sleep(25000)
+        assertEquals("0.0.18", installed())
+        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        sayYes()
+        waitFor("0.0.19")
+        assertTrue(phone.wait(Until.hasObject(By.text("Open")), 60000))
+    }
+
+    /** The internet goes away for a while: the same tap still does it. */
+    @Test
+    fun h_internetDrops() {
+        publish("0.0.20")
+        openUpdater()
+        try {
+            phone.executeShellCommand("svc wifi disable")
+            phone.executeShellCommand("svc data disable")
+            Thread.sleep(3000)
+            tap("Update")
+            Thread.sleep(20000)
+            assertEquals("0.0.19", installed())
+        } finally {
+            phone.executeShellCommand("svc wifi enable")
+            phone.executeShellCommand("svc data enable")
+        }
+        if (Build.VERSION.SDK_INT < 31) sayYes()
+        waitFor("0.0.20")
+    }
+
+    /** A download that was cut off goes on where it stopped. */
+    @Test
+    fun i_goesOnWhereItStopped() {
+        val e = Entry(link, "Server Link", "", "0.0.18",
+            "https://github.com/MCOperatingSystem/Server-Link/releases/download/v0.0.18/server-link-0.0.18.apk", 9348724, sums.getValue("0.0.18"))
+        val whole = File("/data/local/tmp/server-link-0.0.18.apk").readBytes()
+        val file = File(context.cacheDir, "apks/$link-${e.sha256.take(16)}.apk")
+        file.parentFile!!.mkdirs()
+        file.writeBytes(whole.copyOf(6_000_000))
+        var first = -1f
+        assertTrue(Download.get(e) { if (first < 0) first = it }.readBytes().contentEquals(whole))
+        assertTrue("it started over ($first)", first > 0.6f)
+        Download.forget(link)
+    }
 }

@@ -53,6 +53,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,8 +70,9 @@ import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
     private val app get() = App.app
-    /** Asked for before this app was allowed to install apps: goes on once it is. */
-    private var afterAllowed: List<Entry> = emptyList()
+    /** The apps that had an update when the list was last looked at: they keep their place at the top
+     *  while others finish, so a button never moves away under a finger. */
+    private var onTop by mutableStateOf<Set<String>>(emptySet())
     private var allowed by mutableStateOf(true)
     private var canNotify by mutableStateOf(true)
     private val askNotify = registerForActivityResult(ActivityResultContracts.RequestPermission()) { canNotify = it || !shouldAskNotify() }
@@ -97,8 +99,8 @@ class MainActivity : ComponentActivity() {
         allowed = packageManager.canRequestPackageInstalls()
         canNotify = !shouldAskNotify()
         Installer.cameBack()
-        if (allowed && afterAllowed.isNotEmpty()) Installer.install(afterAllowed)
-        afterAllowed = emptyList()
+        if (allowed) Installer.goOn()
+        if (app.status.isEmpty()) onTop = app.items.filter { it.hasUpdate }.map { it.app.id }.toSet()
         if (System.currentTimeMillis() - app.checkedAt > 60_000) app.check()
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
     }
@@ -114,7 +116,7 @@ class MainActivity : ComponentActivity() {
 
     private fun install(apps: List<Entry>) {
         if (allowed) Installer.install(apps) else {
-            afterAllowed = apps
+            Wanted.add(apps.map { it.id })  // (goes on in onResume, once it's allowed)
             startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
         }
     }
@@ -129,6 +131,7 @@ class MainActivity : ComponentActivity() {
         val here = app.items.filter { it.installed != null }
         val more = app.items.filter { it.installed == null }
         val updates = here.filter { it.hasUpdate }
+        LaunchedEffect(updates.map { it.app.id }) { onTop = onTop + updates.map { it.app.id } }
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
         ) { pad ->
@@ -147,7 +150,7 @@ class MainActivity : ComponentActivity() {
                     if (!allowed) item {
                         Note("Let MCOS Updater install apps", "Android asks for this once. Turn on \"Allow from this source\".", "Allow") { install(emptyList()) }
                     }
-                    items(here.sortedByDescending { it.hasUpdate }, key = { it.app.id }) { AppCard(it) }
+                    items(here.sortedByDescending { it.hasUpdate || it.app.id in onTop }, key = { it.app.id }) { AppCard(it) }
                     if (more.isNotEmpty()) item { Heading("Get more") }
                     items(more, key = { it.app.id }) { AppCard(it) }
                     item { Heading("Settings") }
@@ -224,7 +227,7 @@ class MainActivity : ComponentActivity() {
                     is Status.Downloading -> Progress("Downloading ${(status.part * 100).toInt()}% of ${Formatter.formatShortFileSize(this@MainActivity, e.size)}", status.part)
                     Status.Installing -> Progress("Installing…", null)
                     Status.Waiting -> Progress("Waiting for the others…", null)
-                    is Status.Failed -> Text(status.why, Modifier.padding(top = 10.dp), color = c.error, style = MaterialTheme.typography.bodyMedium)
+                    is Status.Failed -> Text(status.why, Modifier.padding(top = 10.dp), color = if (status.mild) c.onSurfaceVariant else c.error, style = MaterialTheme.typography.bodyMedium)
                     else -> {}
                 }
             }
