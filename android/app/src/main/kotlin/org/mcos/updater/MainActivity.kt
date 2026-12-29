@@ -111,6 +111,11 @@ class MainActivity : ComponentActivity() {
         app.visible = false
     }
 
+    override fun onStop() {
+        super.onStop()
+        Installer.leaving()  // (the question itself only pauses this screen)
+    }
+
     private fun shouldAskNotify() = Build.VERSION.SDK_INT >= 33 &&
         checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
 

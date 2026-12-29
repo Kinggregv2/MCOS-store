@@ -37,6 +37,11 @@ object Installer {
     private val waiting = ConcurrentHashMap<String, CompletableFuture<Outcome>>()
     /** Android's question that's on the screen now. */
     @Volatile private var asked: Pair<String, Intent>? = null
+    private var askedAgain = false
+    /** The person left the app while the question was there. */
+    private var wentAway = false
+
+    fun leaving() { if (asked != null) wentAway = true }
 
     private val app get() = App.app
     private fun set(id: String, s: Status?) = app.main.post { if (s == null) app.status.remove(id) else app.status[id] = s }
@@ -192,6 +197,7 @@ object Installer {
             code == PackageInstaller.STATUS_FAILURE_STORAGE -> final("There isn't enough free space on this phone.")
             code == PackageInstaller.STATUS_FAILURE_BLOCKED -> final("This phone's protection blocked the install.")
             code == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> final("This version doesn't run on this phone.")
+            "PACKAGE_CHANGED" in detail -> final("The app was changed or removed meanwhile, so it wasn't installed.")
             else -> Outcome.Failed(Status.Failed("Android couldn't install it" + (if (detail.isEmpty()) "." else " ($detail).")), again = true)
         }
     }
@@ -199,6 +205,8 @@ object Installer {
     /** Shows Android's own "install this app?" question. */
     fun ask(id: String, question: Intent) {
         asked = id to question
+        askedAgain = false
+        wentAway = false
         app.status[id] = Status.Installing
         try {
             app.startActivity(question.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -218,14 +226,22 @@ object Installer {
     /** Back on the screen: when Android says nothing for a while, its question was left open. */
     fun cameBack() {
         val (id, question) = asked ?: return askNext()
+        // (left with Home and gone since: show it once more. Otherwise it was probably answered, and Android is installing)
+        val again = wentAway && !askedAgain
+        wentAway = false
         app.main.postDelayed({
             if (asked?.second === question && app.visible && app.status[id] is Status.Installing) {
                 asked = null
-                app.status[id] = Status.NeedsOk(question, shown = true)
-                answer(id, Outcome.Open)
-                askNext()
+                if (again) {
+                    ask(id, question)
+                    askedAgain = true
+                } else {
+                    app.status[id] = Status.NeedsOk(question, shown = true)
+                    answer(id, Outcome.Open)
+                    askNext()
+                }
             }
-        }, 15000)
+        }, if (again) 5000 else 15000)
     }
 }
 

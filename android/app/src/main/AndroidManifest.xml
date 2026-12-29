@@ -31,10 +31,11 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="false">
 
+        <!-- (not singleTask: coming back with the app's icon would close Android's install question on top of it) -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTask">
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

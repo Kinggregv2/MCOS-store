@@ -30,7 +30,7 @@ class KeepGoing : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val tap = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val tap = PendingIntent.getActivity(this, 1, App.app.icon(), PendingIntent.FLAG_IMMUTABLE)
         val note = Notification.Builder(this, App.WORKING)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentTitle("Installing apps").setProgress(0, 0, true)

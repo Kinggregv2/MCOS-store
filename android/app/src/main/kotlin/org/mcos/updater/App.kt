@@ -94,10 +94,13 @@ class App : Application() {
         "Couldn't look for updates. Check the internet connection and try again."
     }
 
+    /** Opens this app just like its icon does: back to where it was, with Android's question still on top. */
+    fun icon(): Intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        .setClass(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
     /** One notification for everything that needs the person; it opens the app. */
-    fun notify(title: String, text: String, open: Intent = Intent(this, MainActivity::class.java)) {
-        val tap = PendingIntent.getActivity(this, 0, open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    fun notify(title: String, text: String) {
+        val tap = PendingIntent.getActivity(this, 0, icon(), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle(title).setContentText(text)

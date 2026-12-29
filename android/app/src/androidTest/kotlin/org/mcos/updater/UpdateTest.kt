@@ -57,7 +57,7 @@ class UpdateTest {
 
     private fun openUpdater() {
         // (no Home press first: on a slow phone it's handled after the start, and covers the app again)
-        val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        val open = App.app.icon().addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         val opened = (1..3).any {
             phone.waitForIdle()
             context.startActivity(open)
@@ -91,6 +91,9 @@ class UpdateTest {
         val end = System.currentTimeMillis() + 120000
         while (installed() != version && System.currentTimeMillis() < end) Thread.sleep(300)
         assertEquals(version, installed())
+        // (the new version shows a moment before Android is done and says so)
+        while (App.app.status.isNotEmpty() && System.currentTimeMillis() < end) Thread.sleep(100)
+        assertTrue("not done: ${App.app.status.toMap()}", App.app.status.isEmpty())
     }
 
     private fun shot(name: String) {
@@ -194,10 +197,10 @@ class UpdateTest {
         publish("0.0.19")
         openUpdater()
         tap("Update")
-        phone.pressHome()
+        phone.pressHome()  // (before the question comes, or while it's there: both have to work)
         Thread.sleep(25000)
         assertEquals("0.0.18", installed())
-        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(App.app.icon())
         sayYes()
         waitFor("0.0.19")
         assertTrue(phone.wait(Until.hasObject(By.text("Open")), 60000))
