@@ -650,7 +650,7 @@ DEFAULT_CATEGORIES = {
     "seed-map": ["Minecraft"], "splicefinder": ["Minecraft"],
     "texture-pack-merger": ["Minecraft"], "worldpainter": ["Minecraft"],
     "audio-nodes": ["General"], "local-ai": ["General"], "offlinewiki": ["General"],
-    "server-link": ["General"], "mcos-store": ["General"],
+    "server-link": ["General"], "mcos-store": ["General"], "openfy": ["General"],
     "opendex": ["Artist"], "blender": ["Artist"], "simulated": ["Artist"],
 }
 
