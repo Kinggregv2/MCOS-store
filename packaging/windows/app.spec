@@ -9,7 +9,7 @@ signing_root = os.path.join(root, "data", "mcos-signing-root.crt")
 if os.path.exists(signing_root):
     datas.append((signing_root, "."))
 a = Analysis([os.path.join(src, "mcos-store")], pathex=[src],
-             hiddenimports=["mcos_store_catalog", "mcos_store_extensions", "mcos_store_github", "mcos_store_desktop"], datas=datas,
+             hiddenimports=["mcos_store_admin", "mcos_store_catalog", "mcos_store_extensions", "mcos_store_github", "mcos_store_desktop"], datas=datas,
              excludes=["tkinter"], runtime_hooks=[os.path.join(SPECPATH, "runtime.py")])
 pyz = PYZ(a.pure)
 utf8 = [("X utf8_mode=1", None, "OPTION")]  # files are UTF-8, like on Linux

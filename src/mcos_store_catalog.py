@@ -121,6 +121,14 @@ def blocked(name):
 # What a failed install/remove usually means, in plain words (first match wins). The raw
 # package-manager output still goes under "Show Details" for anyone who wants it.
 _FAILURES = [
+    (r"not in the sudoers|not allowed to (run|execute)|may not run sudo",
+     "This account isn't an administrator of this computer. Log in with the account that is, "
+     "and install it there."),
+    (r"password was wrong 3 times",
+     "The password was wrong 3 times, so nothing was changed. Wait 10 minutes and try again."),
+    (r"password window didn't open",
+     "Your computer didn't open its password window, so nothing was changed. Restart the computer "
+     "and try again."),
     (r"no space left on device|not enough free (disk )?space|insufficient space|need .* more space",
      "The disk is full. Free up some space (empty the Trash, remove apps or old Minecraft "
      "worlds you don't need) and try again."),

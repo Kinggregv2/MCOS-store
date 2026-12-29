@@ -65,7 +65,7 @@ jobs:
         run: |
           bash -n src/mcos-store-helper
           bash -n src/mcos-store-update-helper
-          python3 -m py_compile src/mcos-store src/mcos_store_catalog.py src/mcos_store_extensions.py src/mcos_store_github.py
+          python3 -m py_compile src/mcos-store src/mcos_store_admin.py src/mcos_store_catalog.py src/mcos_store_extensions.py src/mcos_store_github.py
           python3 -m unittest discover -s tests -v
       - name: Update everything works (dnf)
         run: bash src/mcos-store-helper upgrade
