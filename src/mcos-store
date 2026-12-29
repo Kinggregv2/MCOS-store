@@ -20,6 +20,7 @@ import time
 
 sys.path.insert(0, os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"))
 import mcos_store_catalog as catalog  # noqa: E402
+import mcos_store_extensions as extensions  # noqa: E402
 import mcos_store_github as github  # noqa: E402
 
 from PyQt6.QtCore import QEvent, QObject, QProcess, QProcessEnvironment, Qt, QTimer, pyqtSignal  # noqa: E402
@@ -60,6 +61,8 @@ class Signals(QObject):
     download_failed = pyqtSignal(str, str)
     download_progress = pyqtSignal(str, int, int)
     signed_in = pyqtSignal(str)           # GitHub login name ("" when the saved sign-in was gone)
+    extension_done = pyqtSignal(str, bool, bool, str)  # card key, updating, it worked, message
+    extension_removed = pyqtSignal(str, bool, str)
     source_done = pyqtSignal(str, str, str)  # repo, saved file ("" when it failed), message
 
 
@@ -187,7 +190,7 @@ class Card(QFrame):
         self.build.setFlat(True)
         self.build.setToolTip("Build the newest code on this computer and install it, without waiting for the release")
         self.build.clicked.connect(lambda: BuildDialog(self.store, self).exec())
-        self.build.setVisible(not catalog.DESKTOP and bool(app.get("package")) and app.get("asset") is not None
+        self.build.setVisible(not catalog.DESKTOP and not catalog.is_extension(app) and bool(app.get("package")) and app.get("asset") is not None
                               and "github.com/" in (app.get("asset") or {}).get("url", ""))
         rows = QVBoxLayout()
         rows.setContentsMargins(0, 0, 0, 0)
@@ -228,10 +231,14 @@ class Card(QFrame):
 
     def refresh(self):
         self.state = catalog.state(self.app)
+        # an extension: what it needs first (MC-Browser or Blender)
+        self.missing = extensions.missing(self.app) if catalog.is_extension(self.app) and self.app.get("asset") else None
         have = catalog.installed_version(self.app["package"])
         # (the store can't remove itself)
         self.remove.setVisible(self.state in ("installed", "update") and self.app.get("package") != catalog.STORE_PACKAGE)
         self.update_button.setVisible(self.state == "installed")
+        # (an extension can come out in an app's release: its own version, not the release's)
+        newest = (not catalog.is_extension(self.app) and self.app["tag"]) or self.app["version"]
         maker = self.app.get("author") or "the maker"
         outside = self.app.get("link") or (self.app.get("asset") and "github.com/" not in self.app["asset"]["url"])
         where = f" · from {maker}'s website" if outside and self.state != "link" else ""
@@ -244,17 +251,22 @@ class Card(QFrame):
             self.main.setToolTip(self.app["link"])
             self.note.setText(f"Made by {maker}. Opens their download page." if self.app.get("author")
                               else "Opens the maker's download page.")
+        elif self.missing and self.state != "installed":  # an extension, without its program
+            self.main.setText(self.missing[0])
+            self.note.setText(self.missing[1])
         elif self.state == "install":
             size = self.app["asset"].get("size") or 0
             self.main.setText("Install")
-            self.note.setText(f"Version {self.app['tag'] or self.app['version']}"
+            self.note.setText(f"Version {newest}"
                               + (f" · {human_size(size)}" if size else "") + where)
         elif self.state == "update":
             self.main.setText("Update")
-            self.note.setText(f"Version {self.app['tag'] or self.app['version']} is out (you have {have})" + where)
+            self.note.setText(f"Version {newest} is out (you have {have})" + where)
         else:
             self.main.setText("Open" if catalog.launchers(self.app["package"]) else "Installed")
             self.note.setText(f"Installed · version {have}" + where)
+            if catalog.is_extension(self.app):
+                self.note.setText(f"{extensions.note(self.app['package'])} · version {have}")
         if catalog.SYSTEM == "mac" and self.state in ("install", "update"):
             self.note.setText(self.note.text() + " · not tested on Mac")
         if self.app.get("gone"):
@@ -280,6 +292,11 @@ class Card(QFrame):
     def main_clicked(self):
         if getattr(self, "queued", False):
             self.store.unqueue(self)
+        elif self.missing and self.state != "installed":
+            if self.missing[2]:
+                QDesktopServices.openUrl(QUrl(self.missing[2]))
+            else:  # it's in the store: show it
+                self.store.find_app("Blender")
         elif self.state in ("install", "update"):
             self.store.install(self)
         elif self.state == "link":
@@ -829,7 +846,7 @@ class Store(QMainWindow):
         self.section = QComboBox()
         self.section.setToolTip("Show one kind of app")
         self.section.addItem("All apps", "")
-        for name in catalog.CATEGORIES:
+        for name in (*catalog.CATEGORIES, *extensions.SECTIONS.values()):
             self.section.addItem(name, name)
         self.section.setCurrentIndex(max(0, self.section.findData(self.settings.value("section", "", type=str))))
         self.section.currentIndexChanged.connect(self.section_changed)
@@ -945,15 +962,21 @@ class Store(QMainWindow):
             self.account.setText("Signed in")
             background(self.check_login, token)
         self.sig.source_done.connect(self.source_done)
+        self.sig.extension_done.connect(self.extension_done)
+        self.sig.extension_removed.connect(self.extension_removed)
         self.pending = None  # a list that came in while an app was installing
         saved = catalog.saved_list()
         if saved:  # what was there last time, at once (also with no internet)
-            self.loaded(saved[0], saved[1], saved=True)
+            self.loaded(self.together(saved[0], catalog.saved_extensions()), saved[1], saved=True)
         QTimer.singleShot(0, self.load)
         # look for new versions every hour while the store is open (and mcos-store-check.timer when it isn't)
         self.recheck = QTimer(self)
         self.recheck.timeout.connect(lambda: None if self.working else self.load())
         self.recheck.start(60 * 60 * 1000)
+        # how the extensions are doing: MC-Browser answers within seconds, Blender when it's closed
+        self.extension_check = QTimer(self)
+        self.extension_check.timeout.connect(self.check_extensions)
+        self.extension_check.start(5 * 1000)
         # the hourly auto-update may install a newer store while this window is open
         self.restart_check = QTimer(self)
         self.restart_check.timeout.connect(self.check_restart)
@@ -1113,8 +1136,21 @@ class Store(QMainWindow):
                 self.sig.failed.emit(f"Something went wrong: {err}")
                 return
             catalog.save_list(apps, store_app)
-            self.sig.loaded.emit(apps, store_app)
+            try:
+                found = catalog.extensions()
+                extensions.blender()  # (asking Blender its version takes a moment: not in the window's thread)
+            except Exception:  # (the apps still show)
+                found = None
+            if found is None:
+                found = catalog.saved_extensions()
+            else:
+                catalog.save_extensions(found)
+            self.sig.loaded.emit(self.together(apps, found), store_app)
         background(work)
+
+    @staticmethod
+    def together(apps, found):
+        return sorted(apps + found, key=lambda a: a["name"].lower())
 
     def failed(self, message):
         self.loading = False
@@ -1197,7 +1233,7 @@ class Store(QMainWindow):
         elif tab == 1:
             pool = [c for c in every if c.state in ("installed", "update")]
         else:
-            pool = [c for c in every if c.state == "update"]
+            pool = [c for c in every if c.state == "update" and not c.missing]
         section = self.section.currentData()
         if section and tab != 2:  # (the Updates tab always shows every update)
             pool = [c for c in pool if section in (c.app.get("categories") or
@@ -1284,6 +1320,9 @@ class Store(QMainWindow):
         updating = card.state in ("update", "installed")
         card.bar.setRange(0, 0)
         card.note.setText("Updating…" if updating else "Installing…")
+        if catalog.is_extension(card.app):
+            self.install_extension(card, path, updating)
+            return
         url = (card.app.get("asset") or {}).get("url") or ""
         if updating and UPDATE_HELPER and UPDATE_URL.match(url):
             # an update from the app's own GitHub releases: no password on MC OS
@@ -1293,6 +1332,47 @@ class Store(QMainWindow):
             return
         self.run_helper(card, ["install", path],
                         lambda ok, out: self.installed(card, path, updating, ok, out))
+
+    # extensions for MC-Browser and Blender: no package and no password
+
+    def install_extension(self, card, path, updating):
+        key, app = catalog.key(card.app), card.app
+
+        def work():
+            try:
+                self.sig.extension_done.emit(key, updating, True, extensions.install(app, path) or "")
+            except Exception as err:
+                self.sig.extension_done.emit(key, updating, False, str(err))
+        background(work)
+
+    def extension_done(self, key, updating, ok, message):
+        card = self.card_for(key)
+        if ok and card:
+            catalog.remember_installed(card.app)
+        if card:
+            self.finish(card)
+        if not ok and card:
+            QMessageBox.warning(self, APP_NAME, f"{card.app['name']} wasn't {'updated' if updating else 'installed'}."
+                                                f"\n\n{message}")
+
+    def extension_removed(self, key, ok, message):
+        card = self.card_for(key)
+        if card:
+            self.finish(card)
+            if not ok:
+                QMessageBox.warning(self, APP_NAME, f"{card.app['name']} wasn't removed.\n\n{message}")
+
+    def check_extensions(self):
+        for card in self.all_cards():
+            if catalog.is_extension(card.app) and not card.busy:
+                card.refresh()
+        if not self.working and catalog._load_json("blender-pending.json"):
+            background(extensions.finish_pending)
+
+    def find_app(self, name):
+        self.section.setCurrentIndex(0)
+        self.tabs.setCurrentIndex(0)
+        self.search.setText(name)
 
     def installed(self, card, path, updating, ok, output):
         if ok:
@@ -1308,7 +1388,9 @@ class Store(QMainWindow):
             self.show_error(f"{card.app['name']} wasn't {what}.", output)
 
     def remove(self, card):
-        answer = QMessageBox.question(self, APP_NAME, f"Remove {card.app['name']} from this computer?")
+        answer = QMessageBox.question(self, APP_NAME, f"Remove {card.app['name']} from "
+                                      + (extensions.KINDS[card.app["extension"]] if catalog.is_extension(card.app)
+                                         else "this computer") + "?")
         if answer != QMessageBox.StandardButton.Yes:
             return
         card.busy = True
@@ -1316,6 +1398,17 @@ class Store(QMainWindow):
         card.bar.setRange(0, 0)
         card.bar.show()
         card.note.setText("Removing…")
+        if catalog.is_extension(card.app):
+            key, package = catalog.key(card.app), card.app["package"]
+
+            def work():
+                try:
+                    extensions.remove(package)
+                    self.sig.extension_removed.emit(key, True, "")
+                except Exception as err:
+                    self.sig.extension_removed.emit(key, False, str(err))
+            background(work)
+            return
         self.run_helper(card, ["remove", card.app["package"]], lambda ok, out: self.removed(card, ok, out))
 
     def removed(self, card, ok, output):
@@ -1401,7 +1494,7 @@ class Store(QMainWindow):
 
     def pending_updates(self):
         cards = self.cards + ([self.store_card] if self.store_card else [])
-        return [c for c in cards if c.state == "update" and not c.busy]
+        return [c for c in cards if c.state == "update" and not c.busy and not c.missing]
 
     def show_updates(self):
         pending = self.pending_updates()

@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.environ.get("MCOS_STORE_LIB", "/usr/share/mcos-store"))
 import mcos_store_catalog as catalog  # noqa: E402
+import mcos_store_extensions as extensions  # noqa: E402
 
 AUTOUPDATE = next((p for p in ("/usr/libexec/mcos-store-autoupdate", "/usr/lib/mcos-store/mcos-store-autoupdate")
                    if os.path.exists(p)), None)
@@ -28,6 +29,29 @@ def install_updates():
     except (OSError, subprocess.TimeoutExpired):
         return []
     return [line[len("updated "):] for line in r.stdout.splitlines() if line.startswith("updated ")]
+
+
+def update_extensions():
+    """Extensions of MC-Browser and Blender: (names updated, the ones still left)."""
+    done, left = [], []
+    try:
+        extensions.finish_pending()
+        found = catalog.extensions()
+        if found is None:
+            return done, left
+        catalog.save_extensions(found)
+        ready = [a for a in found if catalog.state(a) == "update" and not extensions.missing(a)]
+    except Exception:  # (never in the way of the apps' updates)
+        return done, left
+    for app in ready:
+        try:
+            if not catalog.auto_update():
+                raise catalog.StoreError("updates are off")
+            extensions.install(app, catalog.download(app))
+            done.append(app["name"])
+        except Exception:
+            left.append(app)
+    return done, left
 
 
 def tell(title, text):
@@ -46,11 +70,14 @@ def main():
         return 0
     catalog.save_list(apps, store_app)  # (the store then opens with this list)
     ready = [a for a in apps + ([store_app] if store_app else []) if catalog.state(a) == "update"]
-    if ready and catalog.auto_update():
-        done = install_updates()
+    done, left = update_extensions()
+    if done or (ready and catalog.auto_update()):
+        if ready and catalog.auto_update():
+            done += install_updates()
         if done:
             tell("1 app updated" if len(done) == 1 else f"{len(done)} apps updated", ", ".join(done))
         ready = [a for a in ready if catalog.state(a) == "update"]  # what's still left (a failed one)
+    ready += left
     keys = [f"{catalog.key(a)}@{a['version']}" for a in ready]
     seen = catalog._load_json("notified.json") or []
     try:
