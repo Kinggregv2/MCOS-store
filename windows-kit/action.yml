@@ -1,0 +1,15 @@
+name: Sign an MCOS app for Windows
+description: >-
+  Run this before the app's packaging/windows/build.ps1. It sets MCOS_SIGN (a script that signs the
+  .exe files it's given) and MCOS_ISCC (what Inno Setup needs to sign the installer and the uninstaller).
+  Without a key both stay unset and the app is built unsigned.
+inputs:
+  key: {description: "The secret MCOS_SIGNING_KEY. Pull requests get a throwaway key instead", default: ""}
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      env:
+        KEY: ${{ inputs.key }}
+        KIT: ${{ github.action_path }}
+      run: '& "$env:KIT/setup.ps1"'

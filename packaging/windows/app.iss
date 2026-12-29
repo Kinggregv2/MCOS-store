@@ -32,8 +32,15 @@ WizardStyle=modern
 UninstallDisplayName=MCOS Store
 CloseApplications=force
 RestartApplications=no
+#ifdef Sign
+SignTool=mcos
+#endif
 
 [Tasks]
+#if FileExists(SourcePath + "..\..\data\mcos-signing-root.crt")
+#define Trust
+Name: "trust"; Description: "Let Windows show ""Verified publisher: MCOS"" for MCOS apps, not ""Unknown"" (it asks for an administrator). This adds the certificate ""MCOS Signing Root"" to this PC. It only counts for programs signed by MCOS, and goes away when you remove the store."
+#endif
 Name: "desktopicon"; Description: "Put MCOS Store on the desktop"; Flags: unchecked
 
 [InstallDelete]
@@ -50,6 +57,10 @@ Name: "{autodesktop}\MCOS Store"; Filename: "{app}\MCOS Store.exe"; Tasks: deskt
 [Run]
 ; looks for updates every hour (and installs them, unless that's turned off in the store)
 Filename: "{sys}\schtasks.exe"; Parameters: "/Create /F /SC HOURLY /TN ""MCOS Store updates"" /TR ""\""{app}\MCOS Store.exe\"" --check"""; Flags: runhidden
+#ifdef Trust
+; (only when a person installs it: an update by itself never asks for an administrator)
+Filename: "{app}\MCOS Store.exe"; Parameters: "--helper trust add"; Tasks: trust; Flags: skipifsilent; StatusMsg: "Telling Windows who makes the MCOS apps…"
+#endif
 ; the store updated itself: open it again
 Filename: "{app}\MCOS Store.exe"; Flags: nowait; Check: Relaunch
 Filename: "{app}\MCOS Store.exe"; Description: "Open MCOS Store"; Flags: nowait postinstall skipifsilent
@@ -62,3 +73,18 @@ function Relaunch(): Boolean;
 begin
   Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
 end;
+
+#ifdef Trust
+// Take the MCOS signature out of Windows again (before the program that does it is gone).
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Code: Integer;
+begin
+  if CurUninstallStep <> usUninstall then
+    Exit;
+  while not (Exec(ExpandConstant('{app}\MCOS Store.exe'), '--helper trust remove', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0)) do
+    if SuppressibleMsgBox('Windows still trusts the MCOS signature. Taking it out needs an administrator to say yes. Try again?',
+                          mbConfirmation, MB_YESNO, IDNO) <> IDYES then
+      Exit;
+end;
+#endif

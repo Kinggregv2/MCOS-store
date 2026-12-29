@@ -8,6 +8,7 @@ Nobody has tried the Mac versions on a real Mac, and the store says so there.
 
 Command line, how the store's window starts its longer jobs:
   --helper install FILE | remove PACKAGE       --check   (the hourly look for updates)
+  --helper trust add | remove                  (Windows: whether it knows the MCOS signature)
 No Qt in here (except for the notification on Windows)."""
 
 import glob
@@ -92,7 +93,7 @@ def _windows_apps():
     return out
 
 
-def _run_elevated(program, args):
+def _run_elevated(program, args, show=1):
     """For an installer that needs an administrator: Windows asks the person, then it runs."""
     import ctypes
     from ctypes import wintypes
@@ -104,7 +105,7 @@ def _run_elevated(program, args):
                     ("lpIDList", ctypes.c_void_p), ("lpClass", wintypes.LPCWSTR), ("hkeyClass", wintypes.HKEY),
                     ("dwHotKey", wintypes.DWORD), ("hIcon", wintypes.HANDLE), ("hProcess", wintypes.HANDLE)]
     info = Info(cbSize=ctypes.sizeof(Info), fMask=0x40, lpVerb="runas", lpFile=program,
-                lpParameters=subprocess.list2cmdline(args), nShow=1)
+                lpParameters=subprocess.list2cmdline(args), nShow=show)
     if not ctypes.windll.shell32.ShellExecuteExW(ctypes.byref(info)):
         print("the password wasn't entered")
         return 1
@@ -125,10 +126,76 @@ def _run(program, args):
         return _run_elevated(program, args)
 
 
+# The MCOS signature. Windows only believes signatures of companies on Microsoft's list, and of those this
+# PC was told about. Adding MCOS (an administrator has to say yes) makes Windows show "Verified publisher:
+# MCOS" for MCOS apps, next to everything it believed before. The certificate can only vouch for programs,
+# not for websites. SmartScreen and Smart App Control don't listen to it, and stay as they are.
+
+TRUST_TEXT = ("Windows doesn't know who makes the MCOS apps, so when one of them needs an administrator it warns about "
+              "an unknown publisher. The store can add the MCOS signature to the ones Windows already trusts. Then it "
+              "says \"Verified publisher: MCOS\".\n\n"
+              "This adds the certificate \"MCOS Signing Root\" for everyone on this PC. It only counts for programs "
+              "signed by MCOS. Nothing in Windows' own protection is turned off. Removing the store removes it again.")
+
+
+def signing_root():
+    """The certificate file that comes with the store (None: this store came without one)."""
+    here = getattr(sys, "_MEIPASS", None) or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+    path = os.path.join(here, "mcos-signing-root.crt")
+    return os.path.abspath(path) if os.path.isfile(path) else None
+
+
+def _thumbprint(path):
+    import hashlib
+    import ssl
+    with open(path, encoding="ascii") as f:
+        return hashlib.sha1(ssl.PEM_cert_to_DER_cert(f.read().strip())).hexdigest().upper()
+
+
+def trusted():
+    """Whether Windows trusts the MCOS signature on this PC. None: that can't be set up here."""
+    path = signing_root() if WINDOWS else None
+    if not path:
+        return None
+    import winreg
+    try:
+        winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\SystemCertificates\ROOT\Certificates" + "\\"
+                       + _thumbprint(path), 0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY).Close()
+        return True
+    except OSError:
+        return False
+
+
+def trust(on):
+    """Adds the MCOS signature to the ones Windows trusts, or takes it out. Windows asks for an administrator."""
+    now = trusted()
+    if now is None or now == on:
+        return 0
+    path = signing_root()
+    tool = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "certutil.exe")
+    code = _run_elevated(tool, ["-f", "-addstore", "Root", path] if on else ["-delstore", "Root", _thumbprint(path)],
+                         show=0)
+    return code if code else (0 if trusted() == on else 1)
+
+
+def tampered(path):
+    """Whether a signed file was changed after it was signed. (Unsigned: that can't be known.)"""
+    shell = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), r"System32\WindowsPowerShell\v1.0\powershell.exe")
+    # (started from PowerShell 7, this older one would pick up the newer one's modules and fail)
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+    r = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command",
+                        "(Get-AuthenticodeSignature -LiteralPath $env:MCOS_FILE).Status"],
+                       capture_output=True, text=True, env=dict(env, MCOS_FILE=path))
+    return r.stdout.strip() == "HashMismatch"
+
+
 QUIET = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
 
 
 def _install_windows(path, package):
+    if tampered(path):
+        print("The file was changed after MCOS signed it: its signature doesn't match.")
+        return 1
     log = os.path.join(tempfile.gettempdir(), "mcos-store-setup.log")
     if package == "mcos-store":
         # it closes this program to replace it, and opens the new one
@@ -344,14 +411,16 @@ def remove(package):
 
 
 def helper(args):
-    """--helper install FILE | remove PACKAGE"""
+    """--helper install FILE | remove PACKAGE | trust add | trust remove"""
+    if len(args) == 2 and args[0] == "trust" and args[1] in ("add", "remove"):
+        return trust(args[1] == "add")
     if len(args) == 2 and args[0] == "install":
         print("## Installing…", flush=True)
         return install(args[1])
     if len(args) == 2 and args[0] == "remove":
         print("## Removing…", flush=True)
         return remove(args[1])
-    print("install FILE | remove PACKAGE")
+    print("install FILE | remove PACKAGE | trust add | trust remove")
     return 2
 
 
@@ -457,6 +526,8 @@ def install_store(path):
     """A newer store in the background: put in, without opening its window."""
     if MAC:
         return install(path)
+    if tampered(path):
+        return 1
     subprocess.Popen([path] + QUIET, creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP,
                      close_fds=True)
     return 0

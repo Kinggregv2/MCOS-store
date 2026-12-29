@@ -30,6 +30,10 @@ for _ in $(seq 30); do   # (a new emulator is sometimes without internet for its
   adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null || true
   adb shell cat /data/local/tmp/ui.xml > test/ui.xml || true
   if grep -q 'text="Server Link"' test/ui.xml; then opened=yes; break; fi
+  # (the question was there before the setting above: it goes away with the home screen that hangs)
+  if grep -q "isn't responding\|isn&apos;t responding" test/ui.xml; then
+    adb shell am force-stop com.google.android.apps.nexuslauncher
+  fi
 done
 adb shell screencap -p /data/local/tmp/screens/0-released-build.png
 adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:$me
