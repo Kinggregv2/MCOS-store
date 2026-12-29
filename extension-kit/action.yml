@@ -1,0 +1,22 @@
+name: Sign MCOS browser extensions
+description: Puts the MCOS signature on .xpi files (in place), so MC-Browser takes them and the MCOS Store lists them
+inputs:
+  files: {description: "The .xpi files (a pattern is fine)", required: true}
+  key: {description: "secrets.MCOS_SIGNING_KEY", required: false, default: ""}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MCOS_SIGNING_KEY: ${{ inputs.key }}
+        FILES: ${{ inputs.files }}
+        KIT: ${{ github.action_path }}
+      run: |
+        shopt -s nullglob
+        files=($FILES)
+        [ ${#files[@]} -gt 0 ] || { echo "::error::no files match $FILES"; exit 1; }
+        if [ -z "$MCOS_SIGNING_KEY" ]; then
+          echo "::warning::MCOS_SIGNING_KEY isn't set (or this is a pull request from outside): the extension stays unsigned, so MC-Browser won't take it and the MCOS Store won't list it"
+          exit 0
+        fi
+        for f in "${files[@]}"; do python3 "$KIT/sign.py" "$f"; done

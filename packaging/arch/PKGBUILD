@@ -16,7 +16,7 @@ package() {
     install -Dm755 "$src/src/mcos-store-helper" "$pkgdir/usr/lib/mcos-store/mcos-store-helper"
     install -Dm755 "$src/src/mcos-store-update-helper" "$pkgdir/usr/lib/mcos-store/mcos-store-update-helper"
     install -Dm755 "$src/src/mcos-store-autoupdate" "$pkgdir/usr/lib/mcos-store/mcos-store-autoupdate"
-    install -Dm644 -t "$pkgdir/usr/share/mcos-store" "$src/src/mcos_store_catalog.py" "$src/src/mcos_store_github.py"
+    install -Dm644 -t "$pkgdir/usr/share/mcos-store" "$src/src/mcos_store_catalog.py" "$src/src/mcos_store_extensions.py" "$src/src/mcos_store_github.py"
     echo pacman > "$pkgdir/usr/share/mcos-store/system"
     install -Dm755 "$src/src/mcos-store-check" "$pkgdir/usr/share/mcos-store/mcos-store-check"
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$src/data/mcos-store-check.service" "$src/data/mcos-store-check.timer"

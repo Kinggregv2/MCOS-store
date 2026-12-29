@@ -663,6 +663,23 @@ def categories(name, topics=None):
     return DEFAULT_CATEGORIES.get((name or "").lower(), ["General"])
 
 
+# Extensions for other programs (mcos_store_extensions has the rest), by their file's name in a release:
+EXTENSION_FILES = {
+    # mcos-ai-link-1.0.0.xpi
+    "browser": re.compile(r"^(?P<stem>.+?)-(?P<version>\d+(?:\.\d+)*)(?P<platform>(?!))?\.xpi$"),
+    # gravity_pack-1.3.0.zip, or svg_textures-1.0.1-linux_x64.zip (as Blender's own build command names them)
+    "blender": re.compile(r"^(?P<stem>[A-Za-z0-9_]+)-(?P<version>\d+(?:\.\d+)+)"
+                          r"(?:-(?P<platform>(?:linux|windows|macos)_(?:x64|arm64)))?\.zip$"),
+}
+
+
+def only_extensions(release):
+    """A release with extensions for MC-Browser or Blender and no app."""
+    names = [a.get("name", "") for a in (release or {}).get("assets") or []]
+    return any(p.match(n) for n in names for p in EXTENSION_FILES.values()) \
+        and not any(n.endswith(PACKAGE_ENDINGS) for n in names)
+
+
 def assemble(item, package=None):
     """The store entry (an app) for one item of the app list, for this computer, or None.
     package: the entry for that package of the release (a repository with several apps)."""
@@ -688,6 +705,8 @@ def assemble(item, package=None):
             asset, app["package"], app["version"] = picked
             app["asset"] = {"name": asset["name"], "url": asset["browser_download_url"],
                             "size": asset.get("size", 0)}
+        elif only_extensions(release):
+            return None  # (in the list of extensions instead)
         else:
             app["other_computer"] = other_kind(release.get("assets"), package)
     if package:
@@ -734,6 +753,10 @@ def refresh_app(app):
         release = web_release(f"{owner}/{name}", tag) if tag else None
         if not release:
             return app
+    if is_extension(app):
+        import mcos_store_extensions as extensions
+        extensions.point_at(app, release or {})
+        return app
     picked = pick_package((release or {}).get("assets"), package=app.get("only_package"))
     if picked and picked[1] == app["package"]:
         asset, _, app["version"] = picked
@@ -843,20 +866,35 @@ def build_index(progress=None):
         else:
             print(f"not listed: {repo.get('name')}", file=sys.stderr)
     items.sort(key=lambda it: it["name"].lower())
+    import mcos_store_extensions
+    extensions = []
+    for it in items:
+        try:
+            found = None if it.get("mod") else mcos_store_extensions.gather(it)
+        except StoreError as err:  # (one file that can't be had)
+            print(f"extensions of {it['name']}: {err}", file=sys.stderr)
+            continue
+        if found:
+            extensions.append(found)
+    # (a repository with only an extension isn't an app: stores from before extensions would show
+    # it as "Not for this computer")
+    only = {e["name"] for e in extensions if only_extensions(e["release"])}
+    items = [it for it in items if it["name"] not in only]
     store = _slim(_api_release(None, STORE_REPO))
     # (mods in a list of their own: stores from before the Mods tab only read "apps";
     # "launcher_mods" are the mods left out of the store, which only the MCOS launcher reads)
     return {"version": INDEX_VERSION, "org": ORG, "apps": [it for it in items if not it.get("mod") and not it.get("phone_only")],
             "mods": [it for it in items if it.get("mod") and not it.get("store_hidden")],
             "launcher_mods": [it for it in items if it.get("mod") and it.get("store_hidden")],
+            "extensions": extensions,
             "store": store,
             "android": android_apps([it.get("release") for it in items if not it.get("mod")] + [store])}
 
 
-def read_index():
+def read_index(fresh=True):
     """The published app list file, or None when it can't be had."""
     try:
-        body = fetch(INDEX_URL, accept="application/json", fresh=True)
+        body = fetch(INDEX_URL, accept="application/json", fresh=fresh)
         data = json.loads(body) if body else None
     except (StoreError, ValueError):
         return None
@@ -935,6 +973,26 @@ def catalog(progress=None, with_store=False, with_mods=False):
     return (apps, store, mods) if with_mods else (apps, store)
 
 
+def extensions():
+    """The extensions for MC-Browser and Blender, sorted by name (from the same file, which catalog()
+    just read). Apart from the apps, because everything that installs apps by their package can't
+    install these. None when the list can't be had."""
+    import mcos_store_extensions
+    index = read_index(fresh=False)
+    if index is None:
+        return None
+    items = [it for it in index.get("extensions") or [] if isinstance(it, dict) and it.get("full_name")
+             and isinstance(it.get("extensions"), list)]
+    _newer(items)
+    found = []
+    for item in items:
+        try:
+            found += mcos_store_extensions.assemble(item)
+        except Exception:  # one odd entry mustn't hide the others
+            continue
+    return sorted(found, key=lambda a: a["name"].lower())
+
+
 # ---------------------------------------------------------------------------- saved on this computer
 #
 # The last list that loaded, and every app the store installed: the store opens with them
@@ -994,6 +1052,19 @@ def saved_list():
     return apps, store, data.get("time", 0), mods
 
 
+def save_extensions(found):
+    try:
+        _save_json("extensions.json", found)
+    except OSError:
+        pass
+
+
+def saved_extensions():
+    data = _load_json("extensions.json")
+    return [a for a in data if isinstance(a, dict) and a.get("repo") and a.get("name") and a.get("extension")
+            and a.get("package") and not blocked(a["repo"].rpartition("/")[2])] if isinstance(data, list) else []
+
+
 def remember_installed(app):
     known = [a for a in (_load_json("installed.json") or []) if isinstance(a, dict) and a.get("repo")
              and key(a) != key(app)]
@@ -1020,10 +1091,18 @@ def saved_cover(url):
 
 # ---------------------------------------------------------------------------- this computer
 
+def is_extension(app):
+    """For another program (MC-Browser, Blender): mcos_store_extensions installs it, without a password."""
+    return bool(app.get("extension"))
+
+
 def installed_version(package):
     """The installed package's version ("version-release"), or None."""
     if not package:
         return None
+    if package.startswith("ext:"):
+        import mcos_store_extensions as extensions
+        return extensions.installed_version(package)
     if DESKTOP:
         return desktop.installed_version(package)
     cmd = {"rpm": ["rpm", "-q", "--qf", "%{VERSION}-%{RELEASE}", "--", package],
@@ -1138,6 +1217,8 @@ def state(app):
     have = installed_version(app["package"])
     if have is None:
         return "install"
+    if is_extension(app):
+        return "update" if compare_evr(app["version"], have, "rpm") > 0 else "installed"
     newer = compare_evr(app["version"], have) > 0 and (not DESKTOP or desktop.is_update(app["version"], have))
     return "update" if newer else "installed"
 
@@ -1239,6 +1320,8 @@ def flatpak_apps():
 
 def launchers(package):
     """The app menu entries the package brings (.desktop files)."""
+    if (package or "").startswith("ext:"):
+        return []
     if DESKTOP:
         return desktop.launchers(package)
     cmd = {"rpm": ["rpm", "-ql", "--", package], "deb": ["dpkg", "-L", "--", package],
@@ -1264,7 +1347,7 @@ def _download_problem(err):
 def download(app, progress=None):
     """Downloads the app's package into the cache; returns its path."""
     asset = app["asset"]
-    folder = os.path.join(CACHE, "downloads", app["package"])
+    folder = os.path.join(CACHE, "downloads", app["package"].replace(":", "-"))
     shutil.rmtree(folder, ignore_errors=True)
     target = os.path.join(folder, os.path.basename(asset["name"]))
     req = urllib.request.Request(asset["url"], headers={"User-Agent": USER_AGENT})
@@ -1288,6 +1371,13 @@ def download(app, progress=None):
     except (urllib.error.URLError, OSError) as err:
         _drop(target + ".part")
         raise StoreError(_download_problem(err)) from err
+    digest = asset.get("digest") or ""
+    if is_extension(app) and digest.startswith("sha256:"):
+        with open(target + ".part", "rb") as f:
+            if hashlib.sha256(f.read()).hexdigest() != digest.removeprefix("sha256:"):
+                f.close()
+                _drop(target + ".part")
+                raise StoreError("The download was damaged. Press Install again to download it fresh.")
     os.replace(target + ".part", target)
     # Where it came from, like a browser would note it: MC-OS Update reads this to keep
     # the app updated from the same GitHub project (mcos-github-apps remember).

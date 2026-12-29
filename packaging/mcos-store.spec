@@ -32,6 +32,7 @@ install -Dm755 src/mcos-store-helper %{buildroot}%{_libexecdir}/mcos-store-helpe
 install -Dm755 src/mcos-store-update-helper %{buildroot}%{_libexecdir}/mcos-store-update-helper
 install -Dm755 src/mcos-store-autoupdate %{buildroot}%{_libexecdir}/mcos-store-autoupdate
 install -Dm644 src/mcos_store_catalog.py %{buildroot}%{_datadir}/mcos-store/mcos_store_catalog.py
+install -Dm644 src/mcos_store_extensions.py %{buildroot}%{_datadir}/mcos-store/mcos_store_extensions.py
 install -Dm644 src/mcos_store_github.py %{buildroot}%{_datadir}/mcos-store/mcos_store_github.py
 install -Dm755 src/mcos-store-check %{buildroot}%{_datadir}/mcos-store/mcos-store-check
 install -Dm644 -t %{buildroot}%{_userunitdir} data/mcos-store-check.service data/mcos-store-check.timer

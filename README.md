@@ -44,6 +44,24 @@ Every repository of the MCOperatingSystem organization is one app:
   `mcos-store-hidden` hides it from the store only.
 - Archived repositories are left out.
 
+### Extensions for MC-Browser and Blender
+
+An extension in a repository's newest release is found by its file name, also next to an app's packages. Its id, name,
+description and version come from the file itself (one version in both places, or it isn't listed):
+
+- MC-Browser: `NAME-VERSION.xpi`, **with an MCOS signature** (one without isn't listed). In the repository's release workflow:
+
+  ```yaml
+  - uses: Kinggregv2/MCOS-store/extension-kit@main
+    with: {files: "dist/*.xpi", key: "${{ secrets.MCOS_SIGNING_KEY }}"}
+  ```
+
+- Blender: `ID-VERSION.zip`, as `blender --command extension build` names it (`ID-VERSION-linux_x64.zip` and so on when there is
+  one per system).
+
+Install needs no password. MC-Browser adds the extension within seconds, and checks its signature again itself; Blender's own
+command puts it in and turns it on. `src/mcos_store_extensions.py` has the details.
+
 ### Apps made by someone else (All Rights Reserved)
 
 When an app's maker doesn't allow anyone else to hand out their files, don't upload them.
