@@ -162,6 +162,17 @@ class Catalog(unittest.TestCase):
         self.fetch = mock.patch.object(c, "fetch", side_effect=lambda url, accept=None, fresh=False: json.dumps(files[url]).encode())
         self.fetch.start()
         self.addCleanup(self.fetch.stop)
+        # MC OS's own apps outside the organization
+        for name in ("MC-Browser", "MCOS-media-writer"):
+            answers[f"/repos/Kinggregv2/{name}"] = {"name": name, "full_name": f"Kinggregv2/{name}", "topics": []}
+            answers[f"/repos/Kinggregv2/{name}/contents"] = [{"name": "README.md", "type": "file"}]
+        answers["/repos/Kinggregv2/MC-Browser/releases/latest"] = {
+            "tag_name": "v162.0-2", "assets": [asset("mcbrowser-162.0-1.x86_64.rpm"), asset("mcbrowser_162.0-1_amd64.deb"),
+                                               asset("mcbrowser-162.0-1.en-US.linux-x86_64.tar.xz")]}
+        answers["/repos/Kinggregv2/MCOS-media-writer/releases/latest"] = {
+            "tag_name": "v5.3.52", "assets": [asset("mcos-mediawriter-5.3.52-1.fc45.x86_64.rpm"),
+                                              asset("mcos-mediawriter-5.3.52-1-x86_64.pkg.tar.zst"),
+                                              asset("mcos-mediawriter-5.3.52-windows-setup.exe")]}
         answers["/repos/Kinggregv2/MCOS-store/releases/latest"] = {
             "tag_name": "v0.2.0", "assets": [asset("mcos-store-0.2.0-1.noarch.rpm")]}
         self.patch = mock.patch.object(c, "fetch_json", side_effect=lambda p, fresh=False: answers[p])
@@ -175,9 +186,14 @@ class Catalog(unittest.TestCase):
 
     def test_catalog(self):
         apps = c.catalog()
-        self.assertEqual([a["name"] for a in apps], ["Cool-App", "mcos-launcher", "Server Link", "Server Link Server",
+        self.assertEqual([a["name"] for a in apps], ["Cool-App", "MC-Browser", "mcos-launcher", "MCOS-media-writer",
+                                                     "Server Link", "Server Link Server",
                                                      "Their-Pkg", "Their-Tool"])
-        cool, launcher, link, link_server, pkg, tool = apps  # ("upcoming" has no release yet: not shown)
+        cool, browser, launcher, writer, link, link_server, pkg, tool = apps  # ("upcoming" has no release yet: not shown)
+        self.assertEqual((browser["repo"], browser["package"], browser["version"]),
+                         ("Kinggregv2/MC-Browser", "mcbrowser", "162.0-1"))
+        self.assertEqual((writer["repo"], writer["package"], writer["version"]),
+                         ("Kinggregv2/MCOS-media-writer", "mcos-mediawriter", "5.3.52-1.fc45"))
         # one repository, two apps: each its own package, name, description and key
         self.assertEqual((link["package"], link["asset"]["name"], link["description"], c.key(link)),
                          ("server-link", "server-link-0.1.1-1.fc45.noarch.rpm", "Use a home server",
