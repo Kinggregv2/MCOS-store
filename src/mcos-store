@@ -43,7 +43,7 @@ HELPER = os.environ.get("MCOS_STORE_HELPER") or next(
 UPDATE_HELPER = next(
     (p for p in ("/usr/libexec/mcos-store-update-helper", "/usr/lib/mcos-store/mcos-store-update-helper")
      if os.path.exists(p)), None)
-UPDATE_URL = re.compile(r"^https://github\.com/(MCOperatingSystem/[A-Za-z0-9._-]+|Kinggregv2/MCOS-store)"
+UPDATE_URL = re.compile(r"^https://github\.com/(MCOperatingSystem/[A-Za-z0-9._-]+|Kinggregv2/(MCOS-store|MC-Browser|MCOS-media-writer))"
                         r"/releases/download/[A-Za-z0-9._+-]+/[A-Za-z0-9._+-]+\.(rpm|deb|pkg\.tar\.(zst|xz|gz))$", re.IGNORECASE)
 GITHUB_APPS = "/usr/libexec/mcos-github-apps"
 # Shown when a repository has no "cover image" (drawn by the MC OS maintainer)

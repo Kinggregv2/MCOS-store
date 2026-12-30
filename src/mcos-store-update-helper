@@ -5,7 +5,7 @@
 #
 #   update URL    URL is the new release's package on GitHub:
 #                 https://github.com/MCOperatingSystem/REPO/releases/download/TAG/FILE
-#                 (or the MCOS Store's own releases). This helper downloads it itself, as
+#                 (or a release of the MCOS Store, MC-Browser or MCOS Media Writer). This helper downloads it itself, as
 #                 root, and installs it only if that app is already installed: so it can
 #                 only UPDATE store apps, from the store's own GitHub source. MC OS lets its
 #                 admin users run this without a password (MC OS's polkit rule); installing a
@@ -15,7 +15,7 @@ export LANG=C.UTF-8
 
 url=${2:-}
 [[ ${1:-} == update && $# -eq 2 ]] || { echo "usage: $0 update URL" >&2; exit 2; }
-re='^https://github\.com/(MCOperatingSystem/[A-Za-z0-9._-]+|Kinggregv2/MCOS-store)/releases/download/[A-Za-z0-9._+-]+/[A-Za-z0-9._+-]+\.(rpm|deb|pkg\.tar\.(zst|xz|gz))$'
+re='^https://github\.com/(MCOperatingSystem/[A-Za-z0-9._-]+|Kinggregv2/(MCOS-store|MC-Browser|MCOS-media-writer))/releases/download/[A-Za-z0-9._+-]+/[A-Za-z0-9._+-]+\.(rpm|deb|pkg\.tar\.(zst|xz|gz))$'
 shopt -s nocasematch
 [[ $url =~ $re ]] || { echo "not an MCOS Store release package: $url"; exit 2; }
 

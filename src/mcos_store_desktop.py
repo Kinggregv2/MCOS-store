@@ -84,7 +84,7 @@ def _windows_apps():
                                 except OSError:
                                     return ""
                             app = {"name": get("DisplayName"), "version": get("DisplayVersion"),
-                                   "folder": get("InstallLocation").rstrip("\\"), "uninstall": get("UninstallString"),
+                                   "folder": get("InstallLocation").strip('"').rstrip("\\"), "uninstall": get("UninstallString"),
                                    "maker": get("URLInfoAbout")}
                     except OSError:
                         continue
@@ -189,7 +189,8 @@ def tampered(path):
     return r.stdout.strip() == "HashMismatch"
 
 
-QUIET = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
+# (/S: the same for MC OS Media Writer's installer, which is made with NSIS, not Inno Setup)
+QUIET = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/S"]
 
 
 def _install_windows(path, package):

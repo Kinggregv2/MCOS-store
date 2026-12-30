@@ -6,7 +6,8 @@ installs them, and updates them when a newer version comes out.
 
 ## How an app gets into the store
 
-Every repository of the MCOperatingSystem organization is one app:
+Every repository of the MCOperatingSystem organization is one app (and so are the two in `OUTSIDE_REPOS` in
+`src/mcos_store_catalog.py`, MC-Browser and MCOS Media Writer, which live outside it):
 
 | In the store | Comes from |
 | --- | --- |

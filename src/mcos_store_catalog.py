@@ -38,6 +38,9 @@ import urllib.request
 from urllib.parse import quote
 
 ORG = "MCOperatingSystem"
+# MC OS's own apps that live outside the organization (the maintainer asked for these two, Dec 30). Also in
+# UPDATE_URL (mcos-store) and mcos-store-update-helper, which update apps without a password.
+OUTSIDE_REPOS = ("Kinggregv2/MC-Browser", "Kinggregv2/MCOS-media-writer")
 API = "https://api.github.com"
 USER_AGENT = "MCOS-Store"
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "mcos-store")
@@ -268,6 +271,11 @@ def org_repos():
         if len(batch) < 100:
             break
         page += 1
+    if repos:
+        for full_name in OUTSIDE_REPOS:
+            repo = fetch_json(f"/repos/{full_name}")
+            if repo:
+                repos.append(repo)
     return repos
 
 
@@ -318,9 +326,9 @@ def latest_release(repo_name, full_name=None):
     return release
 
 
-def repo_files(repo_name):
+def repo_files(full_name):
     """The repository's top folder: GitHub's list of its files."""
-    listing = fetch_json(f"/repos/{ORG}/{quote(repo_name)}/contents")
+    listing = fetch_json(f"/repos/{quote(full_name)}/contents")
     return listing if isinstance(listing, list) else []
 
 
@@ -551,11 +559,11 @@ def gather(repo, check_tag=True, keep_store_hidden=False):
     if store_hidden and not keep_store_hidden:
         return None
     get = latest_release if check_tag else _api_release
-    release = get(repo["name"])
+    release = get(repo["name"], repo["full_name"])
     item = {"name": repo["name"], "full_name": repo["full_name"], "description": repo.get("description") or "",
             "html_url": repo.get("html_url", ""), "topics": topics, "release": _slim(release),
             "cover_url": None, "manifest": None, "source": None}
-    files = repo_files(repo["name"])
+    files = repo_files(repo["full_name"])
     if not files and not release:
         return None  # an empty repository: nothing to show yet
     item["cover_url"] = cover_url(files)
@@ -658,7 +666,8 @@ DEFAULT_CATEGORIES = {
     "seed-map": ["Minecraft"], "splicefinder": ["Minecraft"],
     "texture-pack-merger": ["Minecraft"], "worldpainter": ["Minecraft"],
     "audio-nodes": ["General"], "local-ai": ["General"], "offlinewiki": ["General"],
-    "server-link": ["General"], "mcos-store": ["General"], "openfy": ["General"],
+    "server-link": ["General"], "mc-browser": ["General"], "mcos-media-writer": ["General"],
+    "mcos-store": ["General"], "openfy": ["General"],
     "opendex": ["Artist"], "blender": ["Artist"], "simulated": ["Artist"],
 }
 
