@@ -20,10 +20,10 @@ sealed interface Status {
     data object Waiting : Status
     data class Downloading(val part: Float) : Status
     data object Installing : Status
-    /** Android asked "install this?" and the person left without answering. */
-    data class NeedsOk(val question: Intent) : Status
-    /** otherKey: the copy on the phone was signed by someone else, so it has to go first. */
-    data class Failed(val why: String, val otherKey: Boolean = false) : Status
+    /** Android asks "install this?". Not shown yet: it is as soon as the app is open. Shown: left without an answer. */
+    data class NeedsOk(val question: Intent, val shown: Boolean) : Status
+    /** otherKey: the copy on the phone was signed by someone else, so it has to go first. mild: nothing went wrong. */
+    data class Failed(val why: String, val otherKey: Boolean = false, val mild: Boolean = false) : Status
 }
 
 /** What the screen shows. Changed on the main thread only. */
@@ -31,6 +31,7 @@ class App : Application() {
     companion object {
         lateinit var app: App
         private const val CHANNEL = "updates"
+        const val WORKING = "working"
         private const val NOTE = 1
     }
 
@@ -53,8 +54,10 @@ class App : Application() {
         auto = prefs.getBoolean("auto", true)
         checkedAt = prefs.getLong("checked", 0)
         items = Catalog.onPhone(this, Catalog.savedList(this))
-        getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CHANNEL, "Updates", NotificationManager.IMPORTANCE_DEFAULT))
+        val notes = getSystemService(NotificationManager::class.java)
+        notes.createNotificationChannel(NotificationChannel(CHANNEL, "Updates", NotificationManager.IMPORTANCE_DEFAULT))
+        notes.createNotificationChannel(NotificationChannel(WORKING, "While installing", NotificationManager.IMPORTANCE_LOW))
+        Thread { Download.clean() }.start()
         CheckJob.schedule(this)
     }
 
@@ -91,10 +94,13 @@ class App : Application() {
         "Couldn't look for updates. Check the internet connection and try again."
     }
 
+    /** Opens this app just like its icon does: back to where it was, with Android's question still on top. */
+    fun icon(): Intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        .setClass(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
     /** One notification for everything that needs the person; it opens the app. */
-    fun notify(title: String, text: String, open: Intent = Intent(this, MainActivity::class.java)) {
-        val tap = PendingIntent.getActivity(this, 0, open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    fun notify(title: String, text: String) {
+        val tap = PendingIntent.getActivity(this, 0, icon(), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle(title).setContentText(text)
