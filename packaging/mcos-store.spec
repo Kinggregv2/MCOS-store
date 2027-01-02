@@ -43,6 +43,7 @@ ln -s ../mcos-store-check.timer %{buildroot}%{_userunitdir}/timers.target.wants/
 echo rpm > %{buildroot}%{_datadir}/mcos-store/system
 install -Dm644 data/no-cover.png %{buildroot}%{_datadir}/mcos-store/no-cover.png
 install -Dm644 data/mcos-store.desktop %{buildroot}%{_datadir}/applications/mcos-store.desktop
+install -Dm644 data/mcos-store.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/mcos-store.svg
 install -Dm644 data/org.mcos.store.policy %{buildroot}%{_datadir}/polkit-1/actions/org.mcos.store.policy
 install -Dm644 data/org.mcos.store.update.policy %{buildroot}%{_datadir}/polkit-1/actions/org.mcos.store.update.policy
 
@@ -58,6 +59,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/mcos-store.desktop
 %{_libexecdir}/mcos-store-autoupdate
 %{_datadir}/mcos-store/
 %{_datadir}/applications/mcos-store.desktop
+%{_datadir}/icons/hicolor/scalable/apps/mcos-store.svg
 %{_userunitdir}/mcos-store-check.service
 %{_userunitdir}/mcos-store-check.timer
 %{_userunitdir}/timers.target.wants/mcos-store-check.timer

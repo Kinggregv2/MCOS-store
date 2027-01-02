@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-vc-generated-classes="cls:2" viewBox="0 0 1024 1024">
+  <defs>
+    <style>
+      .cls-1{fill:#005751;stroke:#000000;stroke-width:5;stroke-miterlimit:10}
+      .cls-2{fill:#288c6a;stroke:#000000;stroke-width:10;stroke-miterlimit:10}
+    </style>
+  </defs>
+  <title>Artboard 1</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <circle cx="512" cy="512" r="512" class="cls-1"/>
+    <polygon points="545.799,0 545.799,501.752 686.377,501.752 512,803.781 337.623,501.752 478.201,501.752 478.201,0" class="cls-2"/>
+  </g>
+</svg>

@@ -24,6 +24,7 @@ package() {
     ln -s ../mcos-store-check.timer "$pkgdir/usr/lib/systemd/user/timers.target.wants/mcos-store-check.timer"
     install -Dm644 "$src/data/no-cover.png" "$pkgdir/usr/share/mcos-store/no-cover.png"
     install -Dm644 "$src/data/mcos-store.desktop" "$pkgdir/usr/share/applications/mcos-store.desktop"
+    install -Dm644 "$src/data/mcos-store.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/mcos-store.svg"
     sed 's|/usr/libexec/|/usr/lib/mcos-store/|' "$src/data/org.mcos.store.policy" |
         install -Dm644 /dev/stdin "$pkgdir/usr/share/polkit-1/actions/org.mcos.store.policy"
     sed 's|/usr/libexec/mcos-store-update-helper|/usr/lib/mcos-store/mcos-store-update-helper|' "$src/data/org.mcos.store.update.policy" |
