@@ -5,6 +5,6 @@ GenericName=App store
 Comment=Install and update apps made for MC OS
 Exec=/usr/bin/mcos-store %f
 MimeType=application/x-rpm;application/vnd.debian.binary-package;application/x-debian-package;application/vnd.appimage;application/x-iso9660-appimage;application/vnd.flatpak;application/vnd.flatpak.ref;
-Icon=system-software-install
+Icon=mcos-store
 Categories=System;PackageManager;
 Keywords=store;install;apps;minecraft;update;
