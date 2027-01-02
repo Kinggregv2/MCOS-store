@@ -837,7 +837,7 @@ ANDROID_APPS = {
     "mcshare": ("org.mcos.mcshare", "MC Share", "Torrents, made simple"),
     "mcos-server": ("org.mcos.server", "MC OS Server", "Your Minecraft servers"),
     "openfy": ("org.mcos.openfy", "Openfy", "Music from YouTube, with a small AI as your DJ"),
-    "blender-android": ("org.mcos.blender", "Blender", "The full Blender, for phones and tablets"),
+    "blender-android": ("org.mcos.blender", "Blender Viewer", "Looks at Blender files and other 3D models"),
 }
 APK = re.compile(r"^(?P<name>.+)-(?P<version>\d+\.\d+\.\d+)\.apk$")
 
